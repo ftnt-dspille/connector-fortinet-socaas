@@ -55,14 +55,21 @@ def test_start_steps_deliver_their_inputs():
         start = pb["steps"][0]
         assert start["type"] == "start", pb["name"]
         assert start.get("module") == "alerts", pb["name"]
-        inputs = start.get("inputVariables") or []
-        names = [v.get("name") for v in inputs]
-        assert "source_id" in names, pb["name"] + ": no source_id input (the SOCaaS alert UUID)"
-        # connector steps reference the input through vars.input.params.<name>
         body = json.dumps(pb["steps"])
-        for name in names:
-            assert "vars.input.params.%s" % name in body, \
-                pb["name"] + ": input " + name + " is never read"
+        inputs = [v.get("name") for v in (start.get("inputVariables") or [])]
+        if pb["name"].endswith("Get Alert Details and Comments"):
+            # Record-driven: no input prompt (a prompted trigger never lists in
+            # a record's Execute menu), and the SOCaaS alert UUID comes from
+            # the triggered alert's sourceId field.
+            assert inputs == [], pb["name"] + ": should not prompt for inputs"
+            assert "vars.input.records[0]['sourceId']" in body, \
+                pb["name"] + ": never reads the alert's sourceId"
+        else:
+            assert "source_id" in inputs, pb["name"] + ": no source_id input (the SOCaaS alert UUID)"
+            # connector steps reference the input through vars.input.params.<name>
+            for name in inputs:
+                assert "vars.input.params.%s" % name in body, \
+                    pb["name"] + ": input " + name + " is never read"
 
 
 def test_compiled_json_matches_the_yaml():

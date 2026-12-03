@@ -19,16 +19,14 @@
           "aliasName": null,
           "tag": "",
           "recordTags": [],
-          "description": "Pulls the full SOCaaS alert (correlated events, indicators, assets, endpoints, forensic analysis, attachments) and its comment thread, and returns both as the playbook result. Read-only: nothing is written.",
+          "description": "Pulls the full SOCaaS alert (correlated events, indicators, assets, endpoints, forensic analysis, attachments) and its comment thread, and returns both as the playbook result. Read-only: nothing is written. Runs on an ingested SOCaaS alert and keys on its sourceId (the SOCaaS alert UUID the Data Ingestion collection stored).",
           "isActive": false,
           "debug": false,
           "singleRecordExecution": false,
           "remoteExecutableFlag": 0,
-          "parameters": [
-            "source_id"
-          ],
+          "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796267151,
+          "lastModifyDate": 1796269898,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/8ea0fc24-2982-5608-82af-0cc7cdc4df87",
@@ -38,28 +36,22 @@
               "name": "Start",
               "description": null,
               "arguments": {
-                "inputVariables": [
-                  {
-                    "name": "source_id"
-                  }
-                ],
                 "title": "SOCaaS - Get Alert Details and Comments",
                 "resources": [
                   "alerts"
                 ],
                 "route": "97f93497-992c-58bc-b542-403febee1671",
+                "inputVariables": [],
                 "step_variables": {
                   "input": {
-                    "params": {
-                      "source_id": "{{vars.request.data[\"source_id\"]}}"
-                    },
+                    "params": [],
                     "records": "{{vars.input.records}}"
                   }
                 },
                 "triggerOnSource": true,
                 "triggerOnReplicate": false,
-                "noRecordExecution": true,
-                "singleRecordExecution": false,
+                "noRecordExecution": false,
+                "singleRecordExecution": true,
                 "__triggerLimit": true,
                 "executeButtonText": "Execute",
                 "showToasterMessage": {
@@ -91,7 +83,7 @@
                 "operation": "get_alert_details",
                 "config": "",
                 "params": {
-                  "alert_uuid": "{{ vars.input.params.source_id }}"
+                  "alert_uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "{\n  \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n  \"id\": 43871,\n  \"name\": \"Sample SOCaaS alert\",\n  \"status\": \"Confirmed\",\n  \"severity\": \"High\",\n  \"sla\": \"Met\",\n  \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n  \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n  \"client_name\": \"sample-client@sample.invalid\",\n  \"events\": [],\n  \"indicators\": [],\n  \"assets\": [],\n  \"endpoints\": [],\n  \"event_users\": [],\n  \"forensic_analysis\": [],\n  \"attachments\": [\n    {\n      \"portal_uuid\": \"cfae1dc1-1201-47e9-8100-e1e97ed9e4d2\",\n      \"created_date\": \"2026-01-01T00:00:00Z\",\n      \"file\": {\n        \"portal_uuid\": \"2b3f59cf-5043-467c-b2db-641ad11adcd0\",\n        \"fsr_uuid\": \"00000000-0000-0000-0000-000000000000\",\n        \"content_type\": \"image/png\",\n        \"filename\": \"sample-evidence.png\",\n        \"size\": 100748\n      }\n    }\n  ],\n  \"alerts\": []\n}",
                 "version": "1.0.0"
@@ -113,7 +105,7 @@
                 "config": "",
                 "params": {
                   "module": "alerts",
-                  "uuid": "{{ vars.input.params.source_id }}"
+                  "uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\"\n  }\n]",
                 "version": "1.0.0"
@@ -257,7 +249,7 @@
             "closure_notes"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796267151,
+          "lastModifyDate": 1796269898,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/886f9fd2-54a3-5725-b7cb-3e2d92ed0061",
@@ -489,7 +481,7 @@
             "overrideIfNoMatch"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796267152,
+          "lastModifyDate": 1796269899,
           "collection": "/api/3/workflow_collections/eff772c2-2aff-56cd-b532-9d3e8d7ad8e6",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/f6527230-3601-5bbf-8775-58d18c513c19",
@@ -710,7 +702,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796267152,
+          "lastModifyDate": 1796269899,
           "collection": "/api/3/workflow_collections/eff772c2-2aff-56cd-b532-9d3e8d7ad8e6",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/36ba85dd-e326-5607-96a4-34b365999434",
@@ -1160,7 +1152,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796267152,
+          "lastModifyDate": 1796269899,
           "collection": "/api/3/workflow_collections/eff772c2-2aff-56cd-b532-9d3e8d7ad8e6",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/2af32182-cfc4-52c3-a48c-0767199279dc",

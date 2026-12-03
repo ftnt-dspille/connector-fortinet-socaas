@@ -2,15 +2,18 @@
 #
 # Build with `python3 playbooks/build.py`; do not hand-edit playbooks.json.
 #
-# Delivery: start steps declare module + inputVariables, so values arrive as
-# vars.input.params.<name> when run with top-level body keys (pyfsr
-# run_and_wait(env={...})). Every connector step carries mock_result, the
-# operation's real output shape (tests/test_playbooks.py validates each against
-# typed/models.py).
-#
-# Every playbook keys on source_id, the SOCaaS alert UUID that the Data
-# Ingestion collection stores in the alert's sourceId. Run them from an
-# ingested SOCaaS alert's Execute menu with the SOCaaS UUID as source_id.
+# Delivery:
+# - "Get Alert Details and Comments" is record-driven: its trigger requires a
+#   record (single-record execution, no input prompt), so it lists in an
+#   ingested SOCaaS alert's Execute menu, and it reads the SOCaaS alert UUID
+#   from that alert's sourceId field (written by the Data Ingestion
+#   collection). Every connector step carries mock_result, the operation's
+#   real output shape (tests/test_playbooks.py validates each against
+#   typed/models.py).
+# - "Update Alert Status" needs analyst input (status + closure notes), so it
+#   declares input variables and runs from the playbook's own Execute (no
+#   record context): source_id, status, closure_notes arrive as
+#   vars.input.params.<name>.
 #
 # connectors: fortinet-socaas
 
@@ -34,18 +37,15 @@ playbooks:
   description: >-
     Pulls the full SOCaaS alert (correlated events, indicators, assets,
     endpoints, forensic analysis, attachments) and its comment thread, and
-    returns both as the playbook result. Read-only: nothing is written.
+    returns both as the playbook result. Read-only: nothing is written. Runs
+    on an ingested SOCaaS alert and keys on its sourceId (the SOCaaS alert
+    UUID the Data Ingestion collection stored).
   is_active: false
-  parameters:
-    source_id: string
   steps:
   - name: Start
     type: start
     module: alerts
-    requires_record: false
     button_label: SOCaaS - Get Alert Details and Comments
-    inputVariables:
-      - {name: source_id}
     next: Get Alert Details
 
   - name: Get Alert Details
@@ -54,7 +54,7 @@ playbooks:
     operation: get_alert_details
     config: ""
     params:
-      alert_uuid: "{{ vars.input.params.source_id }}"
+      alert_uuid: "{{ vars.input.records[0]['sourceId'] }}"
     mock_result:
       uuid: 3a90b295-c110-4333-a361-469789cb5b16
       id: 43871
@@ -90,7 +90,7 @@ playbooks:
     config: ""
     params:
       module: alerts
-      uuid: "{{ vars.input.params.source_id }}"
+      uuid: "{{ vars.input.records[0]['sourceId'] }}"
     mock_result:
       - content: comment from the SOCaaS portal
         tag: ""
