@@ -1,0 +1,3 @@
+# The Fortinet FortiGuard SOCaaS connector runs on the platform stack alone:
+# requests (HTTP) and pydantic (typed models) are already present on the
+# FortiSOAR appliance. Nothing extra to install.

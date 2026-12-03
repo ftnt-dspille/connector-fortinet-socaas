@@ -1,0 +1,6 @@
+[run]
+omit =
+    tests/*
+    tools/*
+    playbooks/*
+    .venv/*

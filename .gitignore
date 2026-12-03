@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Local-only work: box IPs, credentials, live-run notes (never tracked)
+scratch/
+.env*
+!.env.example
+
+# Build output
+.cache/
+dist/
+playbooks/playbooks.json
+
+# Tooling
+.pytest_cache/
+.coverage
+htmlcov/

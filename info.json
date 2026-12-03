@@ -1,0 +1,658 @@
+{
+  "name": "fortinet-socaas",
+  "title": "Fortinet FortiGuard SOCaaS",
+  "label": "Fortinet FortiGuard SOCaaS",
+  "version": "1.0.0",
+  "description": "This connector facilitates automated interactions with the FortiGuard SOCaaS (Security Operations Center as a Service) Portal API. It ingests the SOC alerts the Fortinet SOC team escalates, reads alert details with their correlations, updates alert statuses, works comments and attachments, raises and tracks service requests, and downloads SOC reports. MSSP accounts can scope every operation to a client and submit client onboarding requests.",
+  "category": "Threat Detection",
+  "publisher": "Fortinet",
+  "help_online": "https://docs.fortinet.com/document/forticloud-socaas/latest/user-guide/162337",
+  "icon_large_name": "large.png",
+  "icon_small_name": "small.png",
+  "cs_approved": true,
+  "cs_compatible": true,
+  "ingestion_supported": true,
+  "ingestion_modes": [
+    "scheduled"
+  ],
+  "configuration": {
+    "fields": [
+      {
+        "title": "API Server URL",
+        "type": "text",
+        "name": "server",
+        "required": true,
+        "editable": true,
+        "visible": true,
+        "value": "https://socaas.mss.fortinet.com",
+        "description": "Specify the SOCaaS Portal API server URL to connect and perform automated operations.",
+        "tooltip": "Specify the SOCaaS Portal API server URL to connect and perform automated operations. The default is the production server documented on the FortiAPI SOCaaS page."
+      },
+      {
+        "title": "API User",
+        "type": "text",
+        "name": "username",
+        "required": true,
+        "editable": true,
+        "visible": true,
+        "description": "Specify the FortiCloud API user ID created for SOCaaS API access.",
+        "tooltip": "Specify the FortiCloud API user ID created for SOCaaS API access. Create it in FortiCloud under Services > IAM with a permission profile that includes SOCaaS; the credentials ZIP lists it as the API ID."
+      },
+      {
+        "title": "Password",
+        "type": "password",
+        "name": "password",
+        "required": true,
+        "editable": true,
+        "visible": true,
+        "description": "Specify the password of the FortiCloud API user.",
+        "tooltip": "Specify the encrypted password of the FortiCloud API user, from the credentials ZIP you downloaded in FortiCloud."
+      },
+      {
+        "title": "Client ID",
+        "type": "text",
+        "name": "client_id",
+        "required": true,
+        "editable": true,
+        "visible": true,
+        "value": "socaas",
+        "description": "Specify the FortiCloud service ID used as the OAuth client_id when requesting a token.",
+        "tooltip": "Specify the FortiCloud service ID used as the OAuth client_id when requesting a token. For the SOCaaS Portal API this is socaas, as documented in the example queries on the FortiAPI SOCaaS page."
+      },
+      {
+        "title": "Verify SSL",
+        "type": "checkbox",
+        "name": "verify_ssl",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "value": true,
+        "description": "Specifies whether the SSL certificate for the server is to be verified.",
+        "tooltip": "Specifies whether the SSL certificate for the server is to be verified. By default, this option is set to True."
+      }
+    ]
+  },
+  "operations": [
+    {
+      "operation": "get_alert_list",
+      "title": "Get Alert List",
+      "category": "collection",
+      "annotation": "get_alert_list",
+      "description": "Retrieves the list of SOC alerts the Fortinet SOCaaS team escalated, with their correlations. Optionally window the list on the alert creation date, pick a single alert by its numeric ID, or scope an MSSP account to one client.",
+      "parameters": [
+        {
+          "title": "Alert ID",
+          "name": "alert_id",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Retrieve a single alert by its numeric alert ID.",
+          "tooltip": "Retrieve a single alert by its numeric alert ID, for example 62691."
+        },
+        {
+          "title": "Created Date From",
+          "name": "created_date_from",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "placeholder": "2025-10-01T00:00:00Z",
+          "description": "Filter alerts created from this date (RFC3339 format).",
+          "tooltip": "Filter alerts created from this date (RFC3339 format), for example 2025-10-01T00:00:00Z."
+        },
+        {
+          "title": "Created Date To",
+          "name": "created_date_to",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "placeholder": "2025-11-01T00:00:00Z",
+          "description": "Filter alerts created up to this date (RFC3339 format).",
+          "tooltip": "Filter alerts created up to this date (RFC3339 format), for example 2025-11-01T00:00:00Z."
+        },
+        {
+          "title": "Client UUID",
+          "name": "client_uuid",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "For MSSP accounts, scope the list to the client with this UUID.",
+          "tooltip": "For MSSP accounts, scope the list to the client with this UUID, as returned by the Get Client List operation."
+        }
+      ],
+      "output_schema": {
+        "uuid": "",
+        "id": 0,
+        "name": "",
+        "severity": "",
+        "type": "",
+        "status": "",
+        "sla": "",
+        "description": "",
+        "closure_notes": "",
+        "analysis_recommendation": "",
+        "escalation_path": "",
+        "affected_endpoint": "",
+        "client_uuid": "",
+        "client_name": "",
+        "fc_account_id": 0,
+        "fc_client_name": "",
+        "created_date": "",
+        "modified_date": "",
+        "self_fc_account_id": 0,
+        "mssp_fc_account_id": 0
+      },
+      "enabled": true
+    },
+    {
+      "operation": "get_alert_details",
+      "title": "Get Alert Details",
+      "category": "investigation",
+      "annotation": "get_alert_details",
+      "description": "Retrieves the full details of one alert by its UUID, including the correlated events, indicators, assets, endpoints, event users, forensic analysis and attachments.",
+      "parameters": [
+        {
+          "title": "Alert UUID",
+          "name": "alert_uuid",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the UUID of the alert to retrieve.",
+          "tooltip": "Specify the UUID of the alert to retrieve, as returned by the Get Alert List operation."
+        }
+      ],
+      "output_schema": {
+        "uuid": "",
+        "id": 0,
+        "name": "",
+        "status": "",
+        "severity": "",
+        "description": "",
+        "detected_date": "",
+        "escalation_date": "",
+        "events": [
+          {}
+        ],
+        "indicators": [
+          {}
+        ],
+        "assets": [
+          {}
+        ],
+        "endpoints": [
+          {}
+        ],
+        "event_users": [
+          {}
+        ],
+        "forensic_analysis": [
+          {}
+        ],
+        "attachments": [
+          {}
+        ],
+        "alerts": [
+          {}
+        ]
+      },
+      "enabled": true
+    },
+    {
+      "operation": "update_alert_status",
+      "title": "Update Alert Status",
+      "category": "response",
+      "annotation": "update_alert_status",
+      "description": "Updates the status of an alert, optionally with closure notes. Accepted statuses follow the SOCaaS closure workflow: inprogress, confirmed, closed(duplicate), closed(falsepositive), closed(riskaccepted), closed(resolved).",
+      "parameters": [
+        {
+          "title": "Alert UUID",
+          "name": "alert_uuid",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the UUID of the alert to update.",
+          "tooltip": "Specify the UUID of the alert to update, as returned by the Get Alert List operation."
+        },
+        {
+          "title": "Status",
+          "name": "status",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "options": [
+            "inprogress",
+            "confirmed",
+            "closed(duplicate)",
+            "closed(falsepositive)",
+            "closed(riskaccepted)",
+            "closed(resolved)"
+          ],
+          "description": "Select the new status for the alert.",
+          "tooltip": "Select the new status for the alert. SOCaaS rejects other statuses with InvalidRequest, for example changing the status of an alert the SOCaaS team has closed."
+        },
+        {
+          "title": "Closure Notes",
+          "name": "closure_notes",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Optionally add notes describing why the alert was closed or confirmed.",
+          "tooltip": "Optionally add notes describing why the alert was closed or confirmed. The SOCaaS team sees these notes in the SOCaaS portal."
+        }
+      ],
+      "output_schema": {},
+      "enabled": true
+    },
+    {
+      "operation": "get_comment_list",
+      "title": "Get Comment List",
+      "category": "investigation",
+      "annotation": "get_comment_list",
+      "description": "Retrieves the comments on one alert (module 'alerts') or one service request (module 'service_request'), identified by its UUID.",
+      "parameters": [
+        {
+          "title": "Module",
+          "name": "module",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "options": [
+            "alerts",
+            "service_request"
+          ],
+          "value": "alerts",
+          "description": "Select the object type the comments belong to.",
+          "tooltip": "Select the object type the comments belong to: alerts or service_request."
+        },
+        {
+          "title": "UUID",
+          "name": "uuid",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the UUID of the alert or service request whose comments to retrieve.",
+          "tooltip": "Specify the UUID of the alert or service request whose comments to retrieve."
+        }
+      ],
+      "output_schema": [
+        {
+          "content": "",
+          "tag": "",
+          "create_user": "",
+          "created_date": ""
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "operation": "create_comment",
+      "title": "Create Comment",
+      "category": "response",
+      "annotation": "create_comment",
+      "description": "Creates a comment on an alert or a service request. The Fortinet SOC team sees the comment in the SOCaaS portal.",
+      "parameters": [
+        {
+          "title": "Module",
+          "name": "module",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "options": [
+            "alerts",
+            "service_request"
+          ],
+          "value": "alerts",
+          "description": "Select the object type to comment on.",
+          "tooltip": "Select the object type to comment on: alerts or service_request."
+        },
+        {
+          "title": "UUID",
+          "name": "uuid",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the UUID of the alert or service request to comment on.",
+          "tooltip": "Specify the UUID of the alert or service request to comment on."
+        },
+        {
+          "title": "Content",
+          "name": "content",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the comment text.",
+          "tooltip": "Specify the comment text the SOCaaS team will read."
+        },
+        {
+          "title": "Tag",
+          "name": "tag",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Optionally specify a language tag for the comment (for example lang-en).",
+          "tooltip": "Optionally specify a language tag for the comment (translated, lang-xx, lang-xxx or lang-xx-xx). Leave empty for no tag."
+        }
+      ],
+      "output_schema": {
+        "content": "",
+        "tag": "",
+        "create_user": "",
+        "modify_user": "",
+        "created_date": "",
+        "modified_date": ""
+      },
+      "enabled": true
+    },
+    {
+      "operation": "download_file",
+      "title": "Download File",
+      "category": "investigation",
+      "annotation": "download_file",
+      "description": "Downloads an alert attachment (module 'attachment') or a SOC report (module 'report') by its file portal UUID. The file comes back base64 encoded in file_content, with its filename and content type.",
+      "parameters": [
+        {
+          "title": "Module",
+          "name": "module",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "options": [
+            "attachment",
+            "report"
+          ],
+          "value": "attachment",
+          "description": "Select whether to download an alert attachment or a SOC report.",
+          "tooltip": "Select whether to download an alert attachment or a SOC report."
+        },
+        {
+          "title": "File Portal UUID",
+          "name": "file_portal_uuid",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the portal UUID of the file to download.",
+          "tooltip": "Specify the portal UUID of the file to download, as listed in the alert details attachments or the report list."
+        }
+      ],
+      "output_schema": {
+        "filename": "",
+        "content_type": "",
+        "file_content": ""
+      },
+      "enabled": true
+    },
+    {
+      "operation": "get_service_request_list",
+      "title": "Get Service Request List",
+      "category": "investigation",
+      "annotation": "get_service_request_list",
+      "description": "Retrieves the list of service requests raised with the Fortinet SOCaaS team. MSSP accounts can scope the list to one client.",
+      "parameters": [
+        {
+          "title": "Client UUID",
+          "name": "client_uuid",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "For MSSP accounts, scope the list to the client with this UUID.",
+          "tooltip": "For MSSP accounts, scope the list to the client with this UUID, as returned by the Get Client List operation."
+        }
+      ],
+      "output_schema": [
+        {
+          "uuid": "",
+          "id": 0,
+          "portal_uuid": "",
+          "fsr_uuid": "",
+          "name": "",
+          "description": "",
+          "notification": "",
+          "status": "",
+          "type": "",
+          "closure_notes": "",
+          "complete_date": "",
+          "created_date": "",
+          "modified_date": "",
+          "client_uuid": "",
+          "client_name": ""
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "operation": "create_service_request",
+      "title": "Create Service Request",
+      "category": "response",
+      "annotation": "create_service_request",
+      "description": "Raises a new service request with the Fortinet SOCaaS team, for example a whitelist request or a new monitoring request. The client_name parameter is only required for MSSP accounts managing multiple clients.",
+      "parameters": [
+        {
+          "title": "Title",
+          "name": "title",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the title of the service request.",
+          "tooltip": "Specify the title of the service request."
+        },
+        {
+          "title": "Type",
+          "name": "type",
+          "type": "select",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "options": [
+            "devicedecommissioning",
+            "escalationmatrixupdate",
+            "newmonitoringrequest",
+            "newreportrequest",
+            "portalaccess",
+            "servicedecommissioning",
+            "serviceenquiry",
+            "technicalassitance",
+            "whitelistrequest",
+            "others"
+          ],
+          "description": "Select the type of the service request.",
+          "tooltip": "Select the type of the service request, for example whitelistrequest or technicalassitance."
+        },
+        {
+          "title": "Notification Email",
+          "name": "notification",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the email address that receives the service request notifications.",
+          "tooltip": "Specify the email address that receives the service request notifications."
+        },
+        {
+          "title": "Notes",
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Optionally specify the request notes.",
+          "tooltip": "Optionally specify the request notes describing what you need from the SOCaaS team."
+        },
+        {
+          "title": "Client Name",
+          "name": "client_name",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "For MSSP accounts, specify the client the request belongs to.",
+          "tooltip": "For MSSP accounts, specify the client the request belongs to. Not required for direct customer accounts."
+        },
+        {
+          "title": "Attachment Files",
+          "name": "attachment_files",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "Optionally specify a JSON list of files to attach: objects with filename, content_type and file_content (base64).",
+          "tooltip": "Optionally specify a JSON list of files to attach, for example [{\"filename\": \"evidence.png\", \"content_type\": \"image/png\", \"file_content\": \"<base64>\"}]."
+        }
+      ],
+      "output_schema": {
+        "id": 0,
+        "portal_uuid": "",
+        "fsr_uuid": "",
+        "name": "",
+        "status": "",
+        "type": "",
+        "created_date": ""
+      },
+      "enabled": true
+    },
+    {
+      "operation": "get_service_request_details",
+      "title": "Get Service Request Details",
+      "category": "investigation",
+      "annotation": "get_service_request_details",
+      "description": "Retrieves the details of one service request by its UUID, including its onboarding timeline and attachments.",
+      "parameters": [
+        {
+          "title": "Service Request UUID",
+          "name": "uuid",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the UUID of the service request to retrieve.",
+          "tooltip": "Specify the UUID of the service request to retrieve, as returned by the Get Service Request List operation."
+        }
+      ],
+      "output_schema": {
+        "uuid": "",
+        "id": 0,
+        "name": "",
+        "description": "",
+        "status": "",
+        "type": "",
+        "timeline": {
+          "onboarding_requested_on": "",
+          "device_onboarding_on": "",
+          "log_collection_on": "",
+          "log_analysis_on": "",
+          "onboarding_completed_on": ""
+        },
+        "attachments": [
+          {}
+        ]
+      },
+      "enabled": true
+    },
+    {
+      "operation": "get_report_list",
+      "title": "Get Report List",
+      "category": "investigation",
+      "annotation": "get_report_list",
+      "description": "Retrieves the list of SOC reports available for download. MSSP accounts can scope the list to one client.",
+      "parameters": [
+        {
+          "title": "Client UUID",
+          "name": "client_uuid",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "For MSSP accounts, scope the list to the client with this UUID.",
+          "tooltip": "For MSSP accounts, scope the list to the client with this UUID, as returned by the Get Client List operation."
+        }
+      ],
+      "output_schema": [
+        {
+          "uuid": "",
+          "name": "",
+          "created_date": "",
+          "file": {
+            "portal_uuid": "",
+            "filename": "",
+            "content_type": "",
+            "size": 0
+          }
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "operation": "get_client_list",
+      "title": "Get Client List",
+      "category": "investigation",
+      "annotation": "get_client_list",
+      "description": "Retrieves the MSSP client list. The client UUIDs it returns feed the per-client alert, service request and report operations.",
+      "parameters": [],
+      "output_schema": [
+        {
+          "uuid": "",
+          "name": "",
+          "fc_account_id": 0
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "operation": "get_onboarding_info",
+      "title": "Get Onboarding Info",
+      "category": "investigation",
+      "annotation": "get_onboarding_info",
+      "description": "Retrieves the pre-onboarding information (FortiAnalyzer Cloud deployments, collector options and existing contacts) used to compose an MSSP client onboarding request.",
+      "parameters": [],
+      "output_schema": {
+        "country_soc_faz": [
+          {}
+        ],
+        "collector": [
+          {}
+        ],
+        "existing_contact": [
+          {}
+        ]
+      },
+      "enabled": true
+    },
+    {
+      "operation": "create_onboarding_request",
+      "title": "Create Onboarding Request",
+      "category": "response",
+      "annotation": "create_onboarding_request",
+      "description": "Submits an MSSP client onboarding request. Pass the request as the payload parameter following the OpenAPICustomerOnboardingRequest schema documented on the FortiAPI SOCaaS page.",
+      "parameters": [
+        {
+          "title": "Payload",
+          "name": "payload",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify the onboarding request as a JSON object (or a JSON string) following the OpenAPICustomerOnboardingRequest schema.",
+          "tooltip": "Specify the onboarding request as a JSON object following the OpenAPICustomerOnboardingRequest schema on the FortiAPI SOCaaS page: client_name, notification, notes, log_collection, devices, monitoring_subnet and escalation_path."
+        }
+      ],
+      "output_schema": {},
+      "enabled": true
+    }
+  ]
+}
