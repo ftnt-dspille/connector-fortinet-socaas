@@ -85,6 +85,7 @@ a rate-limit response as a clear error naming the limits.
 make setup          # venv with the test deps
 make test           # offline suite against a loopback SOCaaS fake
 make playbooks      # regenerate ingestion.yaml + compile playbooks.json
+make mocks          # regenerate fixtures/mocks from the loopback fake
 make pack           # dist/fortinet-socaas-<version>.tgz
 ```
 
