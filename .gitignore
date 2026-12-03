@@ -12,7 +12,6 @@ scratch/
 # Build output
 .cache/
 dist/
-playbooks/playbooks.json
 
 # Tooling
 .pytest_cache/
