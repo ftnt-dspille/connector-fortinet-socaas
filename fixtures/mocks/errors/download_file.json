@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "SOCaaS error on download file: RecordNotFound (RecordNotFound (no record for the given UUID))"
+}

@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "SOCaaS error on get service request details: RecordNotFound (RecordNotFound (no record for the given UUID))"
+}

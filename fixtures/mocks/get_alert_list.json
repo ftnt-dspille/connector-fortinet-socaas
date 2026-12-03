@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "uuid": "3a90b295-c110-4333-a361-469789cb5b16",
+      "id": 43871,
+      "name": "fake alert one",
+      "severity": "High",
+      "type": "Intrusion detection",
+      "status": "Confirmed",
+      "sla": "Met",
+      "description": "<p>fake alert one body</p>",
+      "closure_notes": "",
+      "analysis_recommendation": "Review the endpoint.",
+      "escalation_path": "email",
+      "affected_endpoint": "host-a.example.invalid",
+      "client_uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
+      "client_name": "fake-client@sample.invalid",
+      "fc_account_id": 1692344,
+      "fc_client_name": "",
+      "created_date": "2026-12-01T03:05:57.071Z",
+      "modified_date": "2026-12-02T03:05:57.071Z",
+      "self_fc_account_id": 1692344,
+      "mssp_fc_account_id": 1692344
+    },
+    {
+      "uuid": "00000000-0000-4000-8000-00000000abcd",
+      "id": 43872,
+      "name": "fake alert two (old)",
+      "severity": "Low",
+      "type": "Policy violation",
+      "status": "New",
+      "sla": "Missed",
+      "description": "fake alert two body",
+      "closure_notes": "",
+      "analysis_recommendation": "",
+      "escalation_path": "portal",
+      "affected_endpoint": "host-b.example.invalid",
+      "client_uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
+      "client_name": "fake-client@sample.invalid",
+      "fc_account_id": 1692344,
+      "fc_client_name": "",
+      "created_date": "2020-01-01T00:00:00.000Z",
+      "modified_date": "2020-01-01T00:00:00.000Z",
+      "self_fc_account_id": 1692344,
+      "mssp_fc_account_id": 1692344
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "category": "SOCaaS - FortiClient Weekly Report",
+      "client_uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
+      "client_name": "fake-client@sample.invalid",
+      "file": {
+        "portal_uuid": "21a43aaa-5043-467c-b2db-641ad11adcd0",
+        "content_type": "application/pdf",
+        "filename": "report-fake.pdf",
+        "upload_date": "2026-12-02T03:05:57.071Z"
+      }
+    }
+  ]
+}

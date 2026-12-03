@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "SOCaaS error on create onboarding request: InvalidRequest (InvalidRequest (for example, changing the status of a closed alert))"
+}

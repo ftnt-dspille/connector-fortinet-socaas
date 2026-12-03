@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "SOCaaS rejected the call: the API rate limit was reached (limits per source IP: 100 GET/minute, 1000 GET/hour, 5 POST/minute, 60 POST/hour). Slow the schedule down and retry."
+}

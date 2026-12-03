@@ -165,9 +165,8 @@ playbooks:
       status: "{{ vars.input.params.status }}"
       closure_notes: "{{ vars.input.params.closure_notes }}"
     mock_result:
-      result:
-        status: 0
-        errorArr: []
+      uuid: 3a90b295-c110-4333-a361-469789cb5b16
+      status: closed(falsepositive)
     next: Comment the Verdict
 
   - name: Comment the Verdict

@@ -24,7 +24,7 @@ ENVRUN := $(if $(LIVE_ENV),envrun $(LIVE_ENV) --,)
 # the fsr-playbook-framework checkout (ingestion template + fsrpb), for regenerating
 FSR_FRAMEWORK ?= $(HOME)/PycharmProjects/fsr-playbook-framework
 
-.PHONY: setup test playbooks pack deploy configure healthcheck smoke probe ingestion-setup ingestion
+.PHONY: setup test playbooks mocks pack deploy configure healthcheck smoke probe ingestion-setup ingestion
 
 setup: $(VENV)/.installed
 
@@ -40,9 +40,14 @@ test: setup
 playbooks: setup
 	PYTHONPATH="$(FSR_FRAMEWORK):$(HOME)/PycharmProjects/pyfsr" \
 		$(FSR_FRAMEWORK)/.venv/bin/python playbooks/ingestion_spec.py
-	PATH="$(FSR_FRAMEWORK)/.venv/bin:$(PATH)" $(PYTHON) playbooks/build.py
+	PATH="$(FSR_FRAMEWORK)/.venv/bin:$(PATH)" \
+		PYTHONPATH="$(HOME)/PycharmProjects/pyfsr" \
+		$(HOME)/PycharmProjects/pyfsr/.venv/bin/python playbooks/build.py
 	$(FSR_FRAMEWORK)/.venv/bin/fsrpb graph playbooks/ingestion.yaml
 	$(FSR_FRAMEWORK)/.venv/bin/fsrpb graph playbooks/playbooks.yaml
+
+mocks: setup
+	$(PYTHON) tools/build_mocks.py
 
 pack: setup
 	$(PYFSR) connector package .

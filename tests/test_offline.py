@@ -102,7 +102,8 @@ def test_download_file_returns_base64(fake, config, ops):
 
 def test_get_client_list(fake, config, ops):
     data = call(ops, config, "get_client_list", {})
-    assert validate("get_client_list", data)[0].name
+    client = validate("get_client_list", data)[0]
+    assert client.client_uuid and client.client_name
 
 
 def test_get_service_request_list_and_details(fake, config, ops):
@@ -117,6 +118,7 @@ def test_get_report_list(fake, config, ops):
     data = call(ops, config, "get_report_list", {})
     report = validate("get_report_list", data)[0]
     assert report.file.filename == "report-fake.pdf"
+    assert report.category.startswith("SOCaaS")
 
 
 def test_get_onboarding_info(fake, config, ops):

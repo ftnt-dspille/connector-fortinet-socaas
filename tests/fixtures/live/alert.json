@@ -1,0 +1,22 @@
+{
+  "uuid": "00000000-0000-4000-8000-000000000001",
+  "id": 40001,
+  "name": "Device(s) stopped sending logs to SOCaaS ",
+  "severity": "High",
+  "type": "Logging",
+  "status": "Escalated",
+  "sla": "Met",
+  "description": "Fortinet SOC has detected Device Logging Issue for the sample device",
+  "closure_notes": "",
+  "analysis_recommendation": "Identify the affected device(s) and resolve the issue to resume monitoring.",
+  "escalation_path": "Endpoint Escalation",
+  "affected_endpoint": "sample-fgt.sample.invalid",
+  "client_uuid": "00000000-0000-4000-8000-0000000000aa",
+  "client_name": "sample-client@sample.invalid",
+  "fc_account_id": 100001,
+  "fc_client_name": "",
+  "created_date": "2026-04-27T21:59:04Z",
+  "modified_date": "2026-05-04T00:41:14.084908Z",
+  "self_fc_account_id": 100001,
+  "mssp_fc_account_id": 100001
+}

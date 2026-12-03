@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "data": {
+    "uuid": "04ad3519-e1a2-438f-b2b5-1299ea32893c",
+    "id": 161404,
+    "portal_uuid": "04ad3519-e1a2-438f-b2b5-1299ea32893c",
+    "fsr_uuid": "edb5985b-de79-4345-8c58-b6681e7ce60a",
+    "name": "fake service request",
+    "description": "fake notes",
+    "notification": "user@sample.invalid",
+    "status": "New",
+    "type": "Whitelist Request",
+    "closure_notes": "",
+    "complete_date": "1970-01-01T00:00:00.000Z",
+    "created_date": "2026-12-01T03:05:57.071Z",
+    "modified_date": "2026-12-02T03:05:57.071Z",
+    "client_uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
+    "client_name": "fake-client@sample.invalid",
+    "created_user": "",
+    "attachments": [],
+    "timeline": {
+      "status": "",
+      "onboarding_requested_on": "1970-01-01T00:00:00.000Z",
+      "device_onboarding_on": "1970-01-01T00:00:00.000Z",
+      "log_collection_on": "1970-01-01T00:00:00.000Z",
+      "log_analysis_on": "1970-01-01T00:00:00.000Z",
+      "onboarding_completed_on": "1970-01-01T00:00:00.000Z"
+    }
+  }
+}

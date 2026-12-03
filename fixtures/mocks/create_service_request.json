@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "data": {
+    "uuid": "f00baa11-e1a2-438f-b2b5-1299ea32999a",
+    "id": 161405,
+    "portal_uuid": "f00baa11-e1a2-438f-b2b5-1299ea32999a",
+    "fsr_uuid": "00000000-0000-0000-0000-000000000000",
+    "name": "api-whitelistrequest",
+    "description": "please whitelist",
+    "notification": "user@sample.invalid",
+    "status": "New",
+    "type": "Whitelist Request",
+    "closure_notes": "",
+    "complete_date": "1970-01-01T00:00:00.000Z",
+    "created_date": "2026-12-03T03:05:57.113Z",
+    "modified_date": "2026-12-03T03:05:57.113Z",
+    "client_uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
+    "client_name": "fake-client@sample.invalid",
+    "attachments": []
+  }
+}

@@ -584,14 +584,14 @@
       ],
       "output_schema": [
         {
-          "uuid": "",
-          "name": "",
-          "created_date": "",
+          "category": "",
+          "client_uuid": "",
+          "client_name": "",
           "file": {
             "portal_uuid": "",
             "filename": "",
             "content_type": "",
-            "size": 0
+            "upload_date": ""
           }
         }
       ],
@@ -606,9 +606,9 @@
       "parameters": [],
       "output_schema": [
         {
-          "uuid": "",
-          "name": "",
-          "fc_account_id": 0
+          "client_uuid": "",
+          "client_name": "",
+          "modify_date": ""
         }
       ],
       "enabled": true

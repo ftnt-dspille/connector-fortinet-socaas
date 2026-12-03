@@ -125,22 +125,22 @@ class FakeSOCAAS:
         ]
         self.reports = [
             {
-                "uuid": "21a43aaa-5043-467c-b2db-641ad11adcd0",
-                "name": "SOC report fake-2026-01",
-                "created_date": _iso(modified),
+                "category": "SOCaaS - FortiClient Weekly Report",
+                "client_uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
+                "client_name": "fake-client@sample.invalid",
                 "file": {
                     "portal_uuid": "21a43aaa-5043-467c-b2db-641ad11adcd0",
-                    "content_type": "pdf",
+                    "content_type": "application/pdf",
                     "filename": "report-fake.pdf",
-                    "size": 4096,
+                    "upload_date": _iso(modified),
                 },
             },
         ]
         self.clients = [
             {
-                "uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
-                "name": "fake-client@sample.invalid",
-                "fc_account_id": 1692344,
+                "client_uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
+                "client_name": "fake-client@sample.invalid",
+                "modify_date": _iso(modified),
             },
         ]
         self.attachments = {

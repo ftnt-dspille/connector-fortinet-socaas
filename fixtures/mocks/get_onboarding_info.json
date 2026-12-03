@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "data": {
+    "country_soc_faz": [
+      {
+        "country": "United States",
+        "soc_faz": "FortiAnalyzer Cloud"
+      }
+    ],
+    "collector": [
+      {
+        "name": "fake-collector",
+        "region": "us-east-1"
+      }
+    ],
+    "existing_contact": []
+  }
+}

@@ -37,12 +37,11 @@ REPO = __file__.rsplit("/tools/", 1)[0] if "/tools/" in __file__ else "."
 sys.path.insert(0, REPO)
 
 
+
 def token() -> str:
     import requests
 
-    import socaas.constants as constants
-
-    url = os.environ.get("SOCAAS_AUTH_URL") or constants.FC_AUTH_TOKEN_URL
+    url = os.environ.get("SOCAAS_AUTH_URL") or "https://customerapiauth.fortinet.com/api/v1/oauth/token/"
     resp = requests.post(url, json={
         "username": os.environ["SOCAAS_API_USER"],
         "password": os.environ["SOCAAS_PASSWORD"],

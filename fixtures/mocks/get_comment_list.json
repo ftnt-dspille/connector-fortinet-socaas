@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "content": "comment from the fake portal",
+      "tag": "",
+      "create_user": "soc-analyst@fortinet.example",
+      "created_date": "2026-12-02T03:05:57.071Z"
+    }
+  ]
+}
