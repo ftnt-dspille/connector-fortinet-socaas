@@ -17,6 +17,7 @@ VENV ?= .venv
 PY ?= python3
 PYTHON := $(VENV)/bin/python
 PYFSR ?= pyfsr
+PYFSR_PY ?= $(HOME)/PycharmProjects/pyfsr/.venv/bin/python
 INSTANCE ?=
 LIVE_ENV ?=
 ENVRUN := $(if $(LIVE_ENV),envrun $(LIVE_ENV) --,)
@@ -58,23 +59,23 @@ deploy:
 
 configure:
 	@test -n "$(INSTANCE)" || { echo "usage: make configure INSTANCE=<pyfsr-alias>" >&2; exit 2; }
-	$(ENVRUN) env $(PYTHON) tools/setup_config.py --instance $(INSTANCE)
+	$(ENVRUN) env $(PYFSR_PY) tools/setup_config.py --instance $(INSTANCE)
 
 healthcheck:
 	@test -n "$(INSTANCE)" || { echo "usage: make healthcheck INSTANCE=<pyfsr-alias>" >&2; exit 2; }
-	$(ENVRUN) env $(PYTHON) tools/healthcheck.py --instance $(INSTANCE)
+	$(ENVRUN) env $(PYFSR_PY) tools/healthcheck.py --instance $(INSTANCE)
 
 smoke:
 	@test -n "$(INSTANCE)" || { echo "usage: make smoke INSTANCE=<pyfsr-alias>" >&2; exit 2; }
-	$(ENVRUN) env $(PYTHON) tools/smoke_ops.py --instance $(INSTANCE)
+	$(ENVRUN) env $(PYFSR_PY) tools/smoke_ops.py --instance $(INSTANCE)
 
 probe: setup
 	$(ENVRUN) env $(PYTHON) tools/probe_socaas.py $(ARGS)
 
 ingestion-setup: setup
 	@test -n "$(INSTANCE)" || { echo "usage: make ingestion-setup INSTANCE=<pyfsr-alias>" >&2; exit 2; }
-	$(ENVRUN) env PYFSR_INSTANCE=$(INSTANCE) $(PYTHON) tools/ingestion_setup.py
+	$(ENVRUN) env PYFSR_INSTANCE=$(INSTANCE) $(PYFSR_PY) tools/ingestion_setup.py
 
 ingestion: setup
 	@test -n "$(INSTANCE)" || { echo "usage: make ingestion INSTANCE=<pyfsr-alias>" >&2; exit 2; }
-	$(ENVRUN) env PYFSR_INSTANCE=$(INSTANCE) $(PYTHON) tools/live_ingestion.py
+	$(ENVRUN) env PYFSR_INSTANCE=$(INSTANCE) $(PYFSR_PY) tools/live_ingestion.py

@@ -12,6 +12,10 @@ writes a field whose value differs.
 Environment (read at run time, never printed):
   PYFSR_INSTANCE  pyfsr instance alias of the FortiSOAR box (required)
   LIVE_CONFIG     connector configuration name (default "SOCaaS")
+  LIVE_CLIENT_UUID   optional: scope ingestion to one MSSP client
+  LIVE_BACKFILL_DAYS optional: override the Initial Backfill (Days) start field
+                     (use a wider window when the account's newest alert is
+                     older than the default 7 days)
 
 Usage (through make): make ingestion-setup INSTANCE=<alias>
 """
@@ -81,6 +85,8 @@ def main() -> int:
     values: dict[str, str] = {}
     if os.environ.get("LIVE_CLIENT_UUID"):
         values["client_uuid"] = os.environ["LIVE_CLIENT_UUID"]
+    if os.environ.get("LIVE_BACKFILL_DAYS"):
+        values["backfill_days"] = os.environ["LIVE_BACKFILL_DAYS"]
     changed = prime_fetch_inputs(c, status.playbooks.fetch.uuid, values) if values else []
     print(json.dumps({"existed": result.existed, "configured": status.configured,
                       "schedule_enabled": status.schedule_enabled,

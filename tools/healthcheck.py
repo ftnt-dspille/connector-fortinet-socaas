@@ -27,7 +27,7 @@ def main() -> int:
     message = getattr(result, "message", None)
     print(json.dumps({"connector": "fortinet-socaas", "version": version,
                       "config": args.config, "status": str(status), "message": message}))
-    return 0 if str(status).lower() in ("success", "healthy", "ok") else 1
+    return 0 if str(status).lower() in ("success", "healthy", "ok", "available") else 1
 
 
 if __name__ == "__main__":

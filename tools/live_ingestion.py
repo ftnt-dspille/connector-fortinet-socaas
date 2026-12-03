@@ -41,7 +41,7 @@ CONFIG_DEFAULT = "SOCaaS"
 OK_RUN = {"Succeeded", "finished"}
 FETCH = f"> {LABEL} > Fetch"
 MACRO_STEM = "FortinetFortiGuardSOCaaSLastPullTime_"
-BACKFILL_DAYS = 7
+BACKFILL_DAYS = int(os.environ.get("LIVE_BACKFILL_DAYS") or "7")
 MAX_ITEMS = 1000
 WAIT_S = 900
 EVIDENCE = Path(os.environ.get("LIVE_INGEST_EVIDENCE") or REPO / "scratch" / "ingestion-evidence.json")
@@ -61,6 +61,9 @@ class Harness:
         if not status.configured:
             raise SystemExit("ingestion is not set up for this configuration: run make ingestion-setup first")
         self.status = status
+        # the macro name: the Configuration step stores the runtime template
+        # ({{vars['audit_info']['cyops_playbook_iri']...}}), which resolves to
+        # the fetch playbook's own uuid with dashes replaced by underscores
         self.macro = MACRO_STEM + status.playbooks.fetch.uuid.replace("-", "_")
         self.checks: list[dict] = []
         self.runs: list[dict] = []
@@ -117,9 +120,9 @@ class Harness:
     def trigger_and_wait(self, label: str) -> dict:
         started = time.time()
         task = self.c.connectors.trigger_ingestion(CONNECTOR, config=self.config)
-        task_id = task.get("task_id") if isinstance(task, dict) else getattr(task, "task_id", None)
-        node = self.c.playbooks.wait_for_task(task_id, timeout=WAIT_S, poll_interval=5)
-        rec = {"label": label, "task_id": task_id, "status": getattr(node, "status", None),
+        task_id = getattr(task, "task_id", None)
+        summary = self.c.playbooks.wait_for_task(task_id, timeout=WAIT_S, poll_interval=5)
+        rec = {"label": label, "task_id": task_id, "status": getattr(summary, "status", None),
                "seconds": round(time.time() - started, 1)}
         self.runs.append(rec)
         self.evidence["runs"].append(rec)
@@ -197,19 +200,17 @@ class Harness:
         ingest_uuid = self.status.playbooks.ingest.uuid
         resp = self.c.post(f"/api/triggers/1/notrigger/{ingest_uuid}", data={"request": {"env_setup": True}})
         tid = resp.get("task_id") or (resp.get("task_ids") or [None])[0]
-        node = self.c.playbooks.wait(tid, timeout=WAIT_S, interval=5)
-        tree = self.c.playbooks.run_tree(tid)
-        status = getattr(node, "status", None) or getattr(tree, "status", None)
-        steps = {}
-        try:
-            steps = self.c.playbooks.run_env(str(tree.pk)).steps
-        except Exception:  # noqa: BLE001 - step results need debug logging; the step names still come back
-            steps = {}
-        raw = steps.get("Return Sample").result if steps.get("Return Sample") else None
+        summary = self.c.playbooks.wait(tid, timeout=WAIT_S, interval=5)
+        status = getattr(summary, "status", None)
+        env = self.c.playbooks.run_env(summary)
+        steps = env.steps or {}
+        sample_step = steps.get("Return Sample")
+        raw = getattr(sample_step, "result", None) if sample_step is not None else None
         sample = raw.get("sample") if isinstance(raw, dict) else None
         after = self.fs_alerts()
         wm_after = self.watermark()
-        create_status = steps.get("Create Record").status if steps.get("Create Record") else "not run"
+        create_step = steps.get("Create Record")
+        create_status = getattr(create_step, "status", "not run") if create_step is not None else "not run"
         sample_ok = isinstance(sample, dict) and bool(sample.get("uuid") or sample.get("name"))
         self.check("C4 mapping preview returns a sample, skips Create Record, moves nothing",
                    status in OK_RUN and sample_ok and create_status in ("not run", "skipped")
