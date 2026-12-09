@@ -38,7 +38,7 @@ def fsrpb():
 
 
 # Messages that mean the catalog copy is behind the connector, not that the source is wrong.
-STALE_CATALOG_MARKERS = ("unknown connector", "[unknown_param]")
+STALE_CATALOG_MARKERS = ("unknown connector", "unknown operation", "[unknown_param]")
 
 
 def compile_source(base, src, out):

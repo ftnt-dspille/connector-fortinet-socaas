@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "files must be a list of file portal UUIDs"
+}

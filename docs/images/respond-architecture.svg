@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#55555c"/>
+    </marker>
+  </defs>
+
+  <!-- boxes -->
+  <g stroke="#c9c9d1" stroke-width="1.5" rx="10">
+    <rect x="24" y="140" width="192" height="96" rx="10" fill="#eef3fb"/>
+    <rect x="292" y="128" width="216" height="120" rx="10" fill="#fdf0ee" stroke="#e0a49c"/>
+    <rect x="584" y="140" width="168" height="96" rx="10" fill="#f4f4f6"/>
+    <rect x="812" y="140" width="124" height="96" rx="10" fill="#f6f6ef"/>
+  </g>
+
+  <!-- box labels -->
+  <g text-anchor="middle" fill="#1c1c21">
+    <text x="120" y="172" font-size="15" font-weight="600">FortiGuard SOCaaS</text>
+    <text x="120" y="192" font-size="12" fill="#55555c">portal + SOC team</text>
+    <text x="120" y="210" font-size="11" fill="#8a2a20">escalates verified threats</text>
+
+    <text x="400" y="158" font-size="15" font-weight="600">FortiSOAR</text>
+    <text x="400" y="178" font-size="12" fill="#55555c">ingests alerts · use-case playbooks</text>
+    <text x="400" y="196" font-size="12" fill="#55555c">Execute menu on the alert</text>
+    <text x="400" y="222" font-size="11" fill="#8a2a20">SOCaaS - Respond on FortiGate</text>
+
+    <text x="668" y="172" font-size="15" font-weight="600">Execution agent</text>
+    <text x="668" y="192" font-size="12" fill="#55555c">runs the fortigatev2</text>
+    <text x="668" y="210" font-size="12" fill="#55555c">connector where the gate is reachable</text>
+
+    <text x="874" y="166" font-size="14" font-weight="600">Customer FortiGate</text>
+    <text x="874" y="186" font-size="11.5" fill="#55555c">URL filter block table</text>
+    <text x="874" y="203" font-size="11.5" fill="#55555c">address group + deny policy</text>
+    <text x="874" y="222" font-size="11" fill="#8a2a20">blocks where traffic flows</text>
+  </g>
+
+  <!-- SOCaaS <-> FortiSOAR -->
+  <g stroke="#55555c" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+    <line x1="216" y1="166" x2="288" y2="166"/>
+    <line x1="292" y1="224" x2="220" y2="224"/>
+  </g>
+  <g font-size="11.5" fill="#3c3c44" text-anchor="middle">
+    <text x="252" y="152">escalated alerts</text>
+    <text x="252" y="242">comments · status</text>
+  </g>
+
+  <!-- FortiSOAR -> agent -->
+  <g stroke="#55555c" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+    <line x1="508" y1="182" x2="580" y2="182"/>
+  </g>
+  <text x="544" y="170" font-size="11.5" fill="#3c3c44" text-anchor="middle">runs the response</text>
+
+  <!-- agent <-> FortiGate -->
+  <g stroke="#55555c" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+    <line x1="752" y1="168" x2="808" y2="168"/>
+    <line x1="808" y1="216" x2="756" y2="216"/>
+  </g>
+  <g font-size="11.5" fill="#3c3c44" text-anchor="middle">
+    <text x="782" y="154">REST API</text>
+    <text x="782" y="236">result</text>
+  </g>
+
+  <!-- receipt back to FortiSOAR -->
+  <path d="M 668 240 L 668 306 L 400 306 L 400 252" stroke="#8a2a20" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+  <text x="534" y="298" font-size="11.5" fill="#8a2a20" text-anchor="middle">receipt: blocked · already blocked · skipped</text>
+
+  <!-- convention note -->
+  <g font-size="12" fill="#3c3c44">
+    <rect x="24" y="336" width="912" height="44" rx="8" fill="#fafafa" stroke="#e2e2e6"/>
+    <text x="40" y="354" font-weight="600">One playbook, many gates.</text>
+    <text x="228" y="354">The alert's SOCaaS asset names the device; the fortigatev2 configuration named after that device carries the block.</text>
+    <text x="40" y="371">Internal (RFC1918) addresses are never blocked — they are reported in the receipt instead. No configuration for the device: the run ends with a note, not a half-applied block.</text>
+  </g>
+</svg>

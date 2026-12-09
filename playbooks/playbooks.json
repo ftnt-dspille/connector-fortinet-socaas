@@ -3,7 +3,7 @@
     {
       "@type": "WorkflowCollection",
       "name": "SOC Use Cases - Fortinet FortiGuard SOCaaS",
-      "description": "Use-case playbooks for the Fortinet FortiGuard SOCaaS connector: pull the details and comment thread of an escalated SOCaaS alert into FortiSOAR, and push a triage verdict back to the SOCaaS portal so the Fortinet SOC team sees it.",
+      "description": "Use-case playbooks for the Fortinet FortiGuard SOCaaS connector: act on an escalated SOCaaS alert (Take Triage), push a triage verdict back to the SOCaaS portal (Update Alert Status), and contain the indicators on the customer's FortiGate (Respond on FortiGate). The data movement between analyst actions - the two-way comment feed, status sync, indicator and evidence refresh, asset records - is the Sync playbook in the Data Ingestion collection.",
       "visible": true,
       "image": null,
       "uuid": "3897547f-dc80-5eb6-9b6c-f0059368005f",
@@ -15,32 +15,32 @@
       "workflows": [
         {
           "@type": "Workflow",
-          "name": "SOCaaS - Get Alert Details and Comments",
+          "name": "SOCaaS - Take Triage",
           "aliasName": null,
           "tag": "",
           "recordTags": [],
-          "description": "Pulls the full SOCaaS alert (correlated events, indicators, assets, endpoints, forensic analysis, attachments) and its comment thread, and returns both as the playbook result. Read-only: nothing is written. Runs on an ingested SOCaaS alert and keys on its sourceId (the SOCaaS alert UUID the Data Ingestion collection stored).",
+          "description": "The analyst action on an ingested SOCaaS alert. Pulls the current SOCaaS alert detail and comment thread (fresher than the ingestion snapshot), creates the triage task that carries the Fortinet SOC's recommendation and correlations, links it to the alert, and acknowledges the escalation on the SOCaaS portal so the SOC team sees FortiSOAR picked it up. Runs from the alert's Execute menu; keys on the alert's sourceId.",
           "isActive": false,
           "debug": false,
           "singleRecordExecution": false,
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796269898,
+          "lastModifyDate": 1796830822,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/8ea0fc24-2982-5608-82af-0cc7cdc4df87",
+          "triggerStep": "/api/3/workflow_steps/bd09e40c-f292-5613-b028-d5ba7521156c",
           "steps": [
             {
               "@type": "WorkflowStep",
               "name": "Start",
               "description": null,
               "arguments": {
-                "title": "SOCaaS - Get Alert Details and Comments",
+                "title": "SOCaaS - Take Triage",
                 "resources": [
                   "alerts"
                 ],
-                "route": "97f93497-992c-58bc-b542-403febee1671",
+                "route": "bf819fa8-f7ea-5d97-a72b-ada15f74fda6",
                 "inputVariables": [],
                 "step_variables": {
                   "input": {
@@ -72,11 +72,38 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "8ea0fc24-2982-5608-82af-0cc7cdc4df87"
+              "uuid": "bd09e40c-f292-5613-b028-d5ba7521156c"
             },
             {
               "@type": "WorkflowStep",
-              "name": "Get Alert Details",
+              "name": "Is SOCaaS Alert",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "SOCaaS alert",
+                    "condition": "{{ (vars.input.records[0].sourceId | default('', true)) != '' }}",
+                    "step_iri": "/api/3/workflow_steps/27ab3bd1-8893-57e9-9bd5-4260cc52f35d",
+                    "step_name": "Get Fresh Details"
+                  },
+                  {
+                    "option": "Not a SOCaaS alert",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/76fbe19b-4558-50b0-a04c-1cfba4d99887",
+                    "step_name": "Not SOCaaS"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "3eec3016-9902-5d9f-a80c-5d8fda708fa9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Fresh Details",
               "description": null,
               "arguments": {
                 "connector": "fortinet-socaas",
@@ -85,19 +112,23 @@
                 "params": {
                   "alert_uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
-                "mock_result": "{\n  \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n  \"id\": 43871,\n  \"name\": \"Sample SOCaaS alert\",\n  \"status\": \"Confirmed\",\n  \"severity\": \"High\",\n  \"sla\": \"Met\",\n  \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n  \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n  \"client_name\": \"sample-client@sample.invalid\",\n  \"events\": [],\n  \"indicators\": [],\n  \"assets\": [],\n  \"endpoints\": [],\n  \"event_users\": [],\n  \"forensic_analysis\": [],\n  \"attachments\": [\n    {\n      \"portal_uuid\": \"cfae1dc1-1201-47e9-8100-e1e97ed9e4d2\",\n      \"created_date\": \"2026-01-01T00:00:00Z\",\n      \"file\": {\n        \"portal_uuid\": \"2b3f59cf-5043-467c-b2db-641ad11adcd0\",\n        \"fsr_uuid\": \"00000000-0000-0000-0000-000000000000\",\n        \"content_type\": \"image/png\",\n        \"filename\": \"sample-evidence.png\",\n        \"size\": 100748\n      }\n    }\n  ],\n  \"alerts\": []\n}",
-                "version": "1.0.0"
+                "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"id\": 43871,\n    \"name\": \"Sample SOCaaS alert\",\n    \"status\": \"Confirmed\",\n    \"severity\": \"High\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n    \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"IPS\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"name\": \"sample-asset\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [\n      {\n        \"portal_uuid\": \"cfae1dc1-1201-47e9-8100-e1e97ed9e4d2\",\n        \"created_date\": \"2026-01-01T00:00:00Z\",\n        \"file\": {\n          \"portal_uuid\": \"2b3f59cf-5043-467c-b2db-641ad11adcd0\",\n          \"fsr_uuid\": \"00000000-0000-0000-0000-000000000000\",\n          \"content_type\": \"image/png\",\n          \"filename\": \"sample-evidence.png\",\n          \"size\": 100748\n        }\n      }\n    ],\n    \"alerts\": []\n  }\n}",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Get Alert Details",
+                "step_variables": [],
+                "pickFromTenant": false
               },
               "status": null,
-              "top": "250",
+              "top": "380",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "5b325b58-ac41-5a21-99fd-61b5e814db78"
+              "uuid": "27ab3bd1-8893-57e9-9bd5-4260cc52f35d"
             },
             {
               "@type": "WorkflowStep",
-              "name": "Get Comments",
+              "name": "Get Portal Thread",
               "description": null,
               "arguments": {
                 "connector": "fortinet-socaas",
@@ -108,127 +139,296 @@
                   "uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\"\n  }\n]",
-                "version": "1.0.0"
-              },
-              "status": null,
-              "top": "380",
-              "left": "200",
-              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
-              "group": null,
-              "uuid": "5cfc6d71-2d96-5363-9a06-0399c7f391ad"
-            },
-            {
-              "@type": "WorkflowStep",
-              "name": "Summarize",
-              "description": null,
-              "arguments": {
-                "summary": "SOCaaS alert {{ vars.steps.Get_Alert_Details.data.uuid | default('', true) }} ({{ vars.steps.Get_Alert_Details.data.id | default('', true) }}) - status {{ vars.steps.Get_Alert_Details.data.status | default('unknown', true) | e }}, severity {{ vars.steps.Get_Alert_Details.data.severity | default('unknown', true) | e }}, SLA {{ vars.steps.Get_Alert_Details.data.sla | default('unknown', true) | e }}. Correlations: {{ (vars.steps.Get_Alert_Details.data.events | default([], true) | length) }} events, {{ (vars.steps.Get_Alert_Details.data.indicators | default([], true) | length) }} indicators, {{ (vars.steps.Get_Alert_Details.data.assets | default([], true) | length) }} assets, {{ (vars.steps.Get_Alert_Details.data.endpoints | default([], true) | length) }} endpoints, {{ (vars.steps.Get_Alert_Details.data.attachments | default([], true) | length) }} attachments. SOCaaS recommendation: {{ vars.steps.Get_Alert_Details.data.analysis_recommendation | default('none', true) | striptags | e }} {{ vars.steps.Get_Comments.data | default([], true) | length }} comment(s) on the SOCaaS portal."
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Get Comment List",
+                "step_variables": [],
+                "pickFromTenant": false
               },
               "status": null,
               "top": "510",
               "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "8975ce33-e294-5540-ac11-5b53c62b3865"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Triage Task",
+              "description": null,
+              "arguments": {
+                "mock_result": "{\n  \"uuid\": \"00000000-0000-4000-8000-0000000000t1\",\n  \"name\": \"[SOCaaS] Sample SOCaaS alert\",\n  \"status\": \"Open\",\n  \"priority\": \"High\"\n}",
+                "resource": {
+                  "name": "[SOCaaS] {{ vars.input.records[0].name | default('alert', true) | string | truncate(200) }}",
+                  "priority": "{{ 'TaskPriority' | picklist({'Critical': 'Urgent', 'High': 'High', 'Medium': 'Medium', 'Low': 'Low'}.get((vars.input.records[0].severity.itemValue | default('', true)) if vars.input.records[0].severity is mapping else (vars.input.records[0].severity | default('', true) | string), 'Medium')) }}",
+                  "status": "{{ 'TaskStatus' | picklist('Open') }}",
+                  "description": "<p>SOCaaS alert {{ vars.steps.Get_Fresh_Details.data.id | default('', true) }} ({{ vars.steps.Get_Fresh_Details.data.uuid | default('', true) }}), SOCaaS status {{ vars.steps.Get_Fresh_Details.data.status | default('unknown', true) | e }}, SLA {{ vars.steps.Get_Fresh_Details.data.sla | default('unknown', true) | e }}.</p> <p>SOC recommendation: {{ vars.steps.Get_Fresh_Details.data.analysis_recommendation | default('none', true) | striptags | e }}</p> <p>Detected: {{ vars.steps.Get_Fresh_Details.data.detected_date | default('unknown', true) | e }}. Escalated: {{ vars.steps.Get_Fresh_Details.data.escalation_date | default('unknown', true) | e }}. Affected endpoint: {{ vars.steps.Get_Fresh_Details.data.endpoints | default([], true) | map(attribute='name') | join(', ') | default('none', true) | e }}.</p> <p>Correlations: {{ vars.steps.Get_Fresh_Details.data.events | default([], true) | length }} event(s), {{ vars.steps.Get_Fresh_Details.data.indicators | default([], true) | length }} indicator(s), {{ vars.steps.Get_Fresh_Details.data.assets | default([], true) | length }} asset(s), {{ vars.steps.Get_Fresh_Details.data.attachments | default([], true) | length }} attachment(s).</p> <p>Indicators: {% set inds = vars.steps.Get_Fresh_Details.data.indicators | default([], true) %} {% for i in inds[:10] %}{{ (i.value | default('?', true) | string) | e }} ({{ i.type | default('unknown', true) | e }}){% if not loop.last %}, {% endif %}{% endfor %} {% if inds | length > 10 %} and {{ inds | length - 10 }} more{% endif %}.</p> <p>Portal thread: {{ vars.steps.Get_Portal_Thread.data | default([], true) | length }} comment(s). {% for c in vars.steps.Get_Portal_Thread.data | default([], true) %}<br>{{ c.create_user | default('unknown', true) | e }} @ {{ c.created_date | default('', true) | e }}: {{ c.content | default('', true) | striptags | truncate(200) | e }}{% endfor %}</p>",
+                  "alerts": [
+                    "{{ vars.input.records[0]['@id'] }}"
+                  ]
+                },
+                "collection": "/api/3/tasks"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "7f478fca-b2fc-5170-81ae-a55113ba0ac6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Acknowledge on Portal",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-socaas",
+                "operation": "create_comment",
+                "config": "",
+                "params": {
+                  "module": "alerts",
+                  "uuid": "{{ vars.input.records[0]['sourceId'] }}",
+                  "content": "From FortiSOAR \u00b7 Triage task opened for alert \"{{ vars.input.records[0].name | default('unnamed alert', true) | e }}\"."
+                },
+                "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Triage task opened for alert \\\"Sample SOCaaS alert\\\".\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Create Comment",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "af13c175-4120-5563-99d9-4bd285efd82a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Not SOCaaS",
+              "description": null,
+              "arguments": {
+                "triage_summary": "Not a SOCaaS alert (no sourceId on the triggered record); nothing was pulled or written."
+              },
+              "status": null,
+              "top": "380",
+              "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "a53463bc-ae29-54e1-8a02-5c59d30d1cae"
+              "uuid": "76fbe19b-4558-50b0-a04c-1cfba4d99887"
             },
             {
               "@type": "WorkflowStep",
               "name": "DONE",
               "description": null,
               "arguments": {
-                "socaas_details": "{{ vars.steps.Get_Alert_Details.data }}",
-                "socaas_comments": "{{ vars.steps.Get_Comments.data }}"
+                "triage_summary": "Triage task \"{{ vars.steps.Create_Triage_Task.data.name | default('created', true) | e }}\" linked to the alert; acknowledgement posted to the SOCaaS portal."
               },
               "status": null,
-              "top": "640",
+              "top": "900",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "7e3feee7-bba5-534b-9d7d-5043f910cad7"
+              "uuid": "36b332a8-050d-5fdc-89ff-779662600db2"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
-              "name": "Start -> Get Alert Details",
-              "targetStep": "/api/3/workflow_steps/5b325b58-ac41-5a21-99fd-61b5e814db78",
-              "sourceStep": "/api/3/workflow_steps/8ea0fc24-2982-5608-82af-0cc7cdc4df87",
+              "name": "Start -> Is SOCaaS Alert",
+              "targetStep": "/api/3/workflow_steps/3eec3016-9902-5d9f-a80c-5d8fda708fa9",
+              "sourceStep": "/api/3/workflow_steps/bd09e40c-f292-5613-b028-d5ba7521156c",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "a8adf575-7890-53d0-a217-c21b9d2d0c4d"
+              "uuid": "51424281-11c3-53e4-a967-654e1a56b047"
             },
             {
               "@type": "WorkflowRoute",
-              "name": "Get Alert Details -> Get Comments",
-              "targetStep": "/api/3/workflow_steps/5cfc6d71-2d96-5363-9a06-0399c7f391ad",
-              "sourceStep": "/api/3/workflow_steps/5b325b58-ac41-5a21-99fd-61b5e814db78",
-              "label": null,
+              "name": "Is SOCaaS Alert -> Get Fresh Details",
+              "targetStep": "/api/3/workflow_steps/27ab3bd1-8893-57e9-9bd5-4260cc52f35d",
+              "sourceStep": "/api/3/workflow_steps/3eec3016-9902-5d9f-a80c-5d8fda708fa9",
+              "label": "SOCaaS alert",
               "isExecuted": false,
               "group": null,
-              "uuid": "7a63ad54-1270-51ec-88b0-6f3fce3c93b2"
+              "uuid": "29b9927f-f7b0-5e41-b112-e314117ab44d"
             },
             {
               "@type": "WorkflowRoute",
-              "name": "Get Comments -> Summarize",
-              "targetStep": "/api/3/workflow_steps/a53463bc-ae29-54e1-8a02-5c59d30d1cae",
-              "sourceStep": "/api/3/workflow_steps/5cfc6d71-2d96-5363-9a06-0399c7f391ad",
-              "label": null,
+              "name": "Is SOCaaS Alert -> Not SOCaaS",
+              "targetStep": "/api/3/workflow_steps/76fbe19b-4558-50b0-a04c-1cfba4d99887",
+              "sourceStep": "/api/3/workflow_steps/3eec3016-9902-5d9f-a80c-5d8fda708fa9",
+              "label": "Not a SOCaaS alert",
               "isExecuted": false,
               "group": null,
-              "uuid": "81787fe3-81cb-5754-a64a-027ee3e2d332"
+              "uuid": "473cffb7-c35c-5458-ac92-e8951781939a"
             },
             {
               "@type": "WorkflowRoute",
-              "name": "Summarize -> DONE",
-              "targetStep": "/api/3/workflow_steps/7e3feee7-bba5-534b-9d7d-5043f910cad7",
-              "sourceStep": "/api/3/workflow_steps/a53463bc-ae29-54e1-8a02-5c59d30d1cae",
+              "name": "Get Fresh Details -> Get Portal Thread",
+              "targetStep": "/api/3/workflow_steps/8975ce33-e294-5540-ac11-5b53c62b3865",
+              "sourceStep": "/api/3/workflow_steps/27ab3bd1-8893-57e9-9bd5-4260cc52f35d",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "c1e1cdb3-1708-5693-8364-4a2cee66f8a7"
+              "uuid": "3cc126c7-1332-5563-b991-7c302b9f384a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Portal Thread -> Create Triage Task",
+              "targetStep": "/api/3/workflow_steps/7f478fca-b2fc-5170-81ae-a55113ba0ac6",
+              "sourceStep": "/api/3/workflow_steps/8975ce33-e294-5540-ac11-5b53c62b3865",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "050a35d8-74e8-5c91-bfd1-af4b520f7f83"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create Triage Task -> Acknowledge on Portal",
+              "targetStep": "/api/3/workflow_steps/af13c175-4120-5563-99d9-4bd285efd82a",
+              "sourceStep": "/api/3/workflow_steps/7f478fca-b2fc-5170-81ae-a55113ba0ac6",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "90ba525d-427d-57f4-9d25-730fb3db0087"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Acknowledge on Portal -> DONE",
+              "targetStep": "/api/3/workflow_steps/36b332a8-050d-5fdc-89ff-779662600db2",
+              "sourceStep": "/api/3/workflow_steps/af13c175-4120-5563-99d9-4bd285efd82a",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f026a22a-493a-5304-a7f5-472c28b37a7f"
             }
           ],
           "groups": [
             {
               "@type": "WorkflowGroup",
-              "name": "Note: Summarize",
-              "description": "One text the reader can scan: the SOCaaS status and SLA, what the SOC team correlated, and their comment thread. Every value is escaped.",
+              "name": "Note: Is SOCaaS Alert",
+              "description": "The action only means something on an ingested SOCaaS alert; on any other alert there is no portal UUID to act on, so the run stops with a note instead of a connector error.",
               "type": "note",
               "isCollapsed": false,
               "hasTriggerStep": false,
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "510",
+              "top": "250",
+              "left": "880",
+              "height": "116",
+              "width": "440",
+              "uuid": "81629b13-85f9-532e-9ddd-34acc8b2ab97",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Get Fresh Details",
+              "description": "The SOCaaS side as it stands NOW: the ingestion snapshot in sourcedata can be hours old, this is what the analyst triages against. No ignore_errors: a failed call fails the run visibly so the analyst can retry, rather than triaging silently stale data.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "386",
+              "left": "880",
+              "height": "160",
+              "width": "440",
+              "uuid": "848cae3e-dc4b-5970-b6a1-79b670485163",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Get Portal Thread",
+              "description": "The SOCaaS comment thread as it stands now, so the task body carries the conversation and not just the ingest-time snapshot.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "702",
               "left": "540",
               "height": "116",
               "width": "440",
-              "uuid": "86291e45-3764-5a8c-85a5-81780e616ea2",
+              "uuid": "b3fc1b97-c7c3-502f-98dc-b29ed205bc0d",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Create Triage Task",
+              "description": "The actual triage work item: the SOC's own recommendation, the correlations and the portal thread, linked to the alert so it shows on the alert's Tasks tab. Priority follows the SOCaaS severity.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "838",
+              "left": "540",
+              "height": "138",
+              "width": "440",
+              "uuid": "9b86537b-fbfe-5c0b-82ec-77ab9b5d9f35",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Acknowledge on Portal",
+              "description": "Closes the loop the other way: the Fortinet SOC team sees, next to their alert, that FortiSOAR picked it up and where the work lives. The content leads with the \"From FortiSOAR\" attribution, which the Sync from Portal playbook never mirrors back (loop prevention, side 1): the portal does not store comment tags (a non-empty tag is rejected with InvalidRequest), so the attribution rides in the text. SOCaaS allows 5 POST requests per minute per source IP; this playbook sends exactly one.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "996",
+              "left": "540",
+              "height": "248",
+              "width": "440",
+              "uuid": "0004f263-184b-5d76-b46a-4b2bccef6607",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Not SOCaaS",
+              "description": "Terminal step for the guard branch: the triggered alert has no sourceId, so there is nothing to triage against the portal.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "566",
+              "left": "540",
+              "height": "116",
+              "width": "440",
+              "uuid": "d9302b2a-7914-502d-9979-6afd768e0d0c",
               "recordTags": []
             },
             {
               "@type": "WorkflowGroup",
               "name": "Note: DONE",
-              "description": "Terminal step. Reads no step output (Summarize already collapsed the branch), so the run ends cleanly with the details and comments in the result.",
+              "description": "Terminal step. One line the analyst can scan: the task that now exists and the acknowledgement the SOC team will see.",
               "type": "note",
               "isCollapsed": false,
               "hasTriggerStep": false,
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "646",
+              "top": "1264",
               "left": "540",
               "height": "116",
               "width": "440",
-              "uuid": "3407ceeb-3bbc-5df1-9fc6-411c5df58382",
+              "uuid": "3424fd0e-06a8-58d4-b604-8ac95cf94115",
               "recordTags": []
             }
           ],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "0cb018f1-1a0a-5cbd-9243-29648e85d299",
+          "uuid": "2134e1cb-fd62-515b-9088-8603310a28aa",
           "owners": [],
           "isPrivate": false
         },
@@ -249,7 +449,7 @@
             "closure_notes"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796269898,
+          "lastModifyDate": 1796830822,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/886f9fd2-54a3-5725-b7cb-3e2d92ed0061",
@@ -261,13 +461,25 @@
               "arguments": {
                 "inputVariables": [
                   {
-                    "name": "source_id"
+                    "name": "source_id",
+                    "formType": "text",
+                    "label": "Source Id",
+                    "dataType": "text",
+                    "type": "string"
                   },
                   {
-                    "name": "status"
+                    "name": "status",
+                    "formType": "text",
+                    "label": "Status",
+                    "dataType": "text",
+                    "type": "string"
                   },
                   {
-                    "name": "closure_notes"
+                    "name": "closure_notes",
+                    "formType": "text",
+                    "label": "Closure Notes",
+                    "dataType": "text",
+                    "type": "string"
                   }
                 ],
                 "title": "SOCaaS - Update Alert Status",
@@ -324,8 +536,12 @@
                   "status": "{{ vars.input.params.status }}",
                   "closure_notes": "{{ vars.input.params.closure_notes }}"
                 },
-                "mock_result": "{\n  \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n  \"status\": \"closed(falsepositive)\"\n}",
-                "version": "1.0.0"
+                "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"status\": \"closed(falsepositive)\"\n  }\n}",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Update Alert Status",
+                "step_variables": [],
+                "pickFromTenant": false
               },
               "status": null,
               "top": "250",
@@ -345,10 +561,14 @@
                 "params": {
                   "module": "alerts",
                   "uuid": "{{ vars.input.params.source_id }}",
-                  "content": "Status set to {{ vars.input.params.status | default('unknown', true) | e }} from FortiSOAR. {{ vars.input.params.closure_notes | default('', true) | e }}"
+                  "content": "From FortiSOAR \u00b7 Status set to {{ vars.input.params.status | default('unknown', true) | e }}. {{ vars.input.params.closure_notes | default('', true) | e }}"
                 },
-                "mock_result": "{\n  \"content\": \"Status set to closed(falsepositive) from FortiSOAR. Sample note.\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.0.0"
+                "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Status set to closed(falsepositive). Sample note.\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Create Comment",
+                "step_variables": [],
+                "pickFromTenant": false
               },
               "status": null,
               "top": "380",
@@ -446,16 +666,624 @@
           "uuid": "ad685a79-68a0-5ef7-9897-a2f50a0d6b36",
           "owners": [],
           "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "SOCaaS - Respond on FortiGate",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "The containment action on an ingested SOCaaS alert: blocks the threat indicators the SOC correlated, on the FortiGate they were detected by, through the execution agent - so the block lands on the customer's gate even though this FortiSOAR cannot reach it directly. The gate is keyed off the alert's SOCaaS assets (the device the SOC saw the event on) and resolved to the fortigatev2 configuration named after that device's hostname; an alert for a gate this FortiSOAR has no configuration for ends with a note instead of a half-applied block. URLs (the host of each event URL, into the gate's urlfilter block table) and public IPs (into the gate's FSR_Blocked_IPs address group, enforced by the gate's FSR_Deny_Blocked_IPs deny policy - see the gate onboarding notes) are blocked; internal/RFC1918 addresses are never blocked, only reported. Each block step leaves a note on the alert, and the portal gets one \"From FortiSOAR\" comment so the SOC team sees the containment (and the Sync from Portal feed never mirrors it back). Runs from the alert's Execute menu; keys on the alert's sourceId.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1796830822,
+          "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/243abf40-4dda-5d39-aa2b-544cf88e2838",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "title": "SOCaaS - Respond on FortiGate",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "0086c193-a551-50fe-a8cb-2624ca10b63e",
+                "inputVariables": [],
+                "step_variables": {
+                  "input": {
+                    "params": [],
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": false,
+                "singleRecordExecution": true,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "243abf40-4dda-5d39-aa2b-544cf88e2838"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Is SOCaaS Alert",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "SOCaaS alert",
+                    "condition": "{{ (vars.input.records[0].sourceId | default('', true)) != '' }}",
+                    "step_iri": "/api/3/workflow_steps/dda6d30c-8031-5694-a52d-1154bb10f6c7",
+                    "step_name": "Get Fresh Details"
+                  },
+                  {
+                    "option": "Not a SOCaaS alert",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/88aea541-923a-51ab-9a45-c14ba04404ec",
+                    "step_name": "Not SOCaaS"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "14e3556c-1ac4-5744-9e11-d1bf83b1aae2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Fresh Details",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-socaas",
+                "operation": "get_alert_details",
+                "config": "",
+                "params": {
+                  "alert_uuid": "{{ vars.input.records[0]['sourceId'] }}"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"uuid\": \"1194a2e7-67ac-4c88-8a6d-73ae12b856a0\",\n    \"id\": 806857,\n    \"name\": \"Malware EICAR_TEST_FILE detected by Fortigate AV\",\n    \"status\": \"Open\",\n    \"severity\": \"Medium\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Fortinet SOC detected Malware Download for Endpoints.</p>\",\n    \"client_uuid\": \"479bb006-ce5c-489c-93b4-e88891187545\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"Malware\",\n        \"url\": \"http://203.0.113.9/eicar.com.txt\",\n        \"source_ip\": \"10.0.1.50\",\n        \"destination_ip\": \"203.0.113.9\",\n        \"resolved_ip\": \"\",\n        \"source_device_name\": \"FGT_DunderMifflin\",\n        \"threat_name\": \"EICAR_TEST_FILE\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"hostname\": \"FGT_DunderMifflin\",\n        \"device_sn\": \"FGVM000000000000\",\n        \"device_type\": \"FortiGate\",\n        \"criticality\": \"Medium\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [],\n    \"alerts\": []\n  }\n}",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Get Alert Details",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "dda6d30c-8031-5694-a52d-1154bb10f6c7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Collect Respond Targets",
+              "description": null,
+              "arguments": {
+                "targets": "{%- set d = vars.steps.Get_Fresh_Details.data | default({}, true) -%} {%- set evs = d.events | default([], true) -%} {%- set urls = [] -%} {%- set ips = [] -%} {%- set internal = [] -%} {%- set public_src = [] -%} {%- for e in evs -%}\n  {%- set u = ((e.url if e is mapping else '') | default('', true) | string | trim) -%}\n  {%- if u -%}\n    {%- set host = (u.split('://')[-1]).split('/')[0].split(':')[0] | trim -%}\n    {%- if host and host not in urls %}{% set _ = urls.append(host) %}{% endif -%}\n  {%- endif -%}\n  {%- for key in ['destination_ip', 'resolved_ip', 'source_ip'] -%}\n    {%- set raw = ((e.get(key, '') if e is mapping else '') | default('', true) | string | trim) -%}\n    {%- set ip = raw.split('/')[0].split(':')[0] | trim -%}\n    {%- if ip -%}\n      {%- set o = ip.split('.') -%}\n      {%- set priv = false -%}\n      {%- if o | length == 4 -%}\n        {%- set a = o[0] | int -%}\n        {%- set b = o[1] | int -%}\n        {%- if a == 10 or a == 127 or (a == 169 and b == 254) or (a == 172 and b >= 16 and b <= 31) or (a == 192 and b == 168) or a >= 224 %}{% set priv = true %}{% endif -%}\n      {%- endif -%}\n      {%- if ip.startswith('fe80') or ip == '::1' %}{% set priv = true %}{% endif -%}\n      {%- if priv -%}\n        {%- if ip not in internal %}{% set _ = internal.append(ip) %}{% endif -%}\n      {%- elif key == 'source_ip' -%}\n        {%- if ip not in public_src %}{% set _ = public_src.append(ip) %}{% endif -%}\n      {%- elif ip not in ips %}{% set _ = ips.append(ip) %}{% endif -%}\n    {%- endif -%}\n  {%- endfor -%}\n{%- endfor -%} {%- set gates = [] -%} {%- for a in d.assets | default([], true) -%}\n  {%- if (gates | length == 0) and a is mapping and ((a.device_sn | default('', true) | string | trim) != '') -%}\n    {%- set _ = gates.append({'gate_name': (a.hostname | default('', true) | string | trim), 'device_sn': (a.device_sn | default('', true) | string | trim)}) -%}\n  {%- endif -%}\n{%- endfor -%} {%- set g = gates[0] if gates else {} -%} {%- set gate = g.get('gate_name', '') -%} {%- set sn = g.get('device_sn', '') -%} {{ {'gate_name': gate, 'device_sn': sn, 'cfg_name': gate, 'urls': urls, 'ips': ips, 'skipped_internal': internal, 'public_source_not_blocked': public_src} }}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "86269ccb-99a9-574e-a08f-ce017d95e004"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Gate Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Gate wired",
+                    "condition": "{{ (vars.targets.cfg_name | default('', true)) != '' }}",
+                    "step_iri": "/api/3/workflow_steps/49e5132f-32d5-5b3d-982a-9169c0215bd3",
+                    "step_name": "Block URLs"
+                  },
+                  {
+                    "option": "No gate wired",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/54fdbb60-2c81-54a9-9107-5e7cd639f14a",
+                    "step_name": "No Gate Wired"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "1789a6d8-1d68-5b7f-a719-8ebb3486300c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Block URLs",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "block_url",
+                "config": "{{ vars.targets.cfg_name }}",
+                "params": {
+                  "url": "{{ vars.targets.urls | default([], true) }}"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Block URL",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "49e5132f-32d5-5b3d-982a-9169c0215bd3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Block IPs",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "block_ip",
+                "config": "{{ vars.targets.cfg_name }}",
+                "params": {
+                  "method": "Policy Based",
+                  "ip_type": "IPv4",
+                  "ip": "{{ vars.targets.ips | default([], true) }}",
+                  "ip_group_name": "FSR_Blocked_IPs",
+                  "ip_block_policy": "FSR_Deny_Blocked_IPs"
+                },
+                "ignore_errors": true,
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Block IP Address (Deprecated)",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "43408ef2-db1a-552a-928f-8fbb461059ba"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Response",
+              "description": null,
+              "arguments": {
+                "respond_summary": "Containment on FortiGate {{ vars.targets.gate_name | default('unknown', true) }}: {{ vars.steps.Block_URLs.data.newly_blocked | default([], true) | length }} URL host(s) newly blocked (+{{ vars.steps.Block_URLs.data.already_blocked | default([], true) | length }} already), {{ vars.steps.Block_IPs.data.newly_blocked | default([], true) | length }} IP(s) newly blocked (+{{ vars.steps.Block_IPs.data.already_blocked | default([], true) | length }} already); {{ vars.targets.skipped_internal | default([], true) | length }} internal address(es) skipped ({{ vars.targets.skipped_internal | default([], true) | join(', ') | default('none', true) }}).",
+                "message": {
+                  "tags": [],
+                  "type": "/api/3/picklists/ff599189-3eeb-4c86-acb0-a7915e85ac3b",
+                  "thread": false,
+                  "content": "<p>{{ vars.respond_summary | default('', true) }}</p>",
+                  "records": "{{ vars.input.records[0]['@id'] }}"
+                }
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "3369080f-99cb-5d1d-9a26-9eb2851875d1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Report on Portal",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-socaas",
+                "operation": "create_comment",
+                "config": "",
+                "params": {
+                  "module": "alerts",
+                  "uuid": "{{ vars.input.records[0]['sourceId'] }}",
+                  "content": "From FortiSOAR \u00b7 Containment applied on FortiGate {{ vars.targets.gate_name | default('unknown', true) }}: {{ vars.targets.urls | default([], true) | join(', ') | default('no URLs', true) }}; {{ vars.targets.ips | default([], true) | join(', ') | default('no IPs', true) }}."
+                },
+                "ignore_errors": true,
+                "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Containment applied on FortiGate FGT_DunderMifflin: 203.0.113.9; no IPs.\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Create Comment",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "5a8dcc1a-db29-504e-b51c-636076f49a55"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Gate Wired",
+              "description": null,
+              "arguments": {
+                "respond_summary": "No FortiGate configuration wired for device \"{{ vars.targets.gate_name | default('unknown', true) }}\" (SN {{ vars.targets.device_sn | default('unknown', true) }}); nothing was blocked."
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "54fdbb60-2c81-54a9-9107-5e7cd639f14a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Not SOCaaS",
+              "description": null,
+              "arguments": {
+                "respond_summary": "Not a SOCaaS alert (no sourceId on the triggered record); nothing was blocked."
+              },
+              "status": null,
+              "top": "380",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "88aea541-923a-51ab-9a45-c14ba04404ec"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "DONE",
+              "description": null,
+              "arguments": {
+                "respond_summary": "{{ vars.respond_summary | default('', true) }}"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "30b5f7c2-1b1d-51e7-9a35-d8d88ddc8007"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Is SOCaaS Alert",
+              "targetStep": "/api/3/workflow_steps/14e3556c-1ac4-5744-9e11-d1bf83b1aae2",
+              "sourceStep": "/api/3/workflow_steps/243abf40-4dda-5d39-aa2b-544cf88e2838",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ed9ed682-f436-5067-a5f0-263dde78231b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is SOCaaS Alert -> Get Fresh Details",
+              "targetStep": "/api/3/workflow_steps/dda6d30c-8031-5694-a52d-1154bb10f6c7",
+              "sourceStep": "/api/3/workflow_steps/14e3556c-1ac4-5744-9e11-d1bf83b1aae2",
+              "label": "SOCaaS alert",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5f72cd8b-2a5e-5c8f-b432-1fec6cce86f7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is SOCaaS Alert -> Not SOCaaS",
+              "targetStep": "/api/3/workflow_steps/88aea541-923a-51ab-9a45-c14ba04404ec",
+              "sourceStep": "/api/3/workflow_steps/14e3556c-1ac4-5744-9e11-d1bf83b1aae2",
+              "label": "Not a SOCaaS alert",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c1d613a3-8dee-537b-bc90-2b2e492bb432"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Fresh Details -> Collect Respond Targets",
+              "targetStep": "/api/3/workflow_steps/86269ccb-99a9-574e-a08f-ce017d95e004",
+              "sourceStep": "/api/3/workflow_steps/dda6d30c-8031-5694-a52d-1154bb10f6c7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b438c20b-274d-5e9f-8e85-ab7f1743c8f2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Collect Respond Targets -> Gate Found",
+              "targetStep": "/api/3/workflow_steps/1789a6d8-1d68-5b7f-a719-8ebb3486300c",
+              "sourceStep": "/api/3/workflow_steps/86269ccb-99a9-574e-a08f-ce017d95e004",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "03500ede-42b6-56a8-add4-38a99f282e43"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Gate Found -> Block URLs",
+              "targetStep": "/api/3/workflow_steps/49e5132f-32d5-5b3d-982a-9169c0215bd3",
+              "sourceStep": "/api/3/workflow_steps/1789a6d8-1d68-5b7f-a719-8ebb3486300c",
+              "label": "Gate wired",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4f3366dd-be53-54ea-b45a-3baf37275668"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Gate Found -> No Gate Wired",
+              "targetStep": "/api/3/workflow_steps/54fdbb60-2c81-54a9-9107-5e7cd639f14a",
+              "sourceStep": "/api/3/workflow_steps/1789a6d8-1d68-5b7f-a719-8ebb3486300c",
+              "label": "No gate wired",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fcda6777-5622-5578-8441-26a65dcaed2d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Block URLs -> Block IPs",
+              "targetStep": "/api/3/workflow_steps/43408ef2-db1a-552a-928f-8fbb461059ba",
+              "sourceStep": "/api/3/workflow_steps/49e5132f-32d5-5b3d-982a-9169c0215bd3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f619811f-94c2-5293-806b-e0feb9246dfd"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Block IPs -> Record Response",
+              "targetStep": "/api/3/workflow_steps/3369080f-99cb-5d1d-9a26-9eb2851875d1",
+              "sourceStep": "/api/3/workflow_steps/43408ef2-db1a-552a-928f-8fbb461059ba",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6c6224da-1b3b-5771-8b8e-8fe4e9a9534a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Response -> Report on Portal",
+              "targetStep": "/api/3/workflow_steps/5a8dcc1a-db29-504e-b51c-636076f49a55",
+              "sourceStep": "/api/3/workflow_steps/3369080f-99cb-5d1d-9a26-9eb2851875d1",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9eaecd49-1ac8-5057-8c83-4d4a2487fbac"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Report on Portal -> DONE",
+              "targetStep": "/api/3/workflow_steps/30b5f7c2-1b1d-51e7-9a35-d8d88ddc8007",
+              "sourceStep": "/api/3/workflow_steps/5a8dcc1a-db29-504e-b51c-636076f49a55",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1076fa2a-dbaa-5f00-bc79-8037083c1dd8"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Is SOCaaS Alert",
+              "description": "Same guard as Take Triage: without a sourceId there is no portal alert to read the SOC's correlations from, so the run ends with a note instead of a connector error.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "250",
+              "left": "880",
+              "height": "116",
+              "width": "440",
+              "uuid": "56d0cd94-84fa-5d7a-a674-1419b1836a0f",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Get Fresh Details",
+              "description": "The SOCaaS side as it stands NOW: the ingestion snapshot in sourcedata can be hours old, and containment works on the freshest event list. No ignore_errors: a failed call fails the run visibly so the analyst can retry, rather than blocking from stale data.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "386",
+              "left": "880",
+              "height": "160",
+              "width": "440",
+              "uuid": "04923ad7-6b31-5b31-8232-e3a3f4ee00bd",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Collect Respond Targets",
+              "description": "One pass over the SOC's correlated events builds everything the block steps consume. URLs: the host of each event URL (a full URL would over-specify the urlfilter entry; the host is what a webfilter block matches). IPs: destination_ip and resolved_ip are the block candidates; anything RFC1918, loopback, link-local or multicast is never blocked and lands in skipped_internal instead - containment must not cut the customer's own LAN, and an event's source_ip (often the internal victim) is only ever reported, never blocked. The gate: the first SOCaaS asset that carries a device serial is the device the SOC detected on, and its hostname names the fortigatev2 configuration to run through (the config-naming convention every onboarded gate follows). An alert with no such asset produces an empty cfg_name and the run ends with the No Gate Wired note.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "702",
+              "left": "880",
+              "height": "360",
+              "width": "440",
+              "uuid": "2fb7f85f-966f-514e-a056-d681268ae8b7",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Gate Found",
+              "description": "The many-gates rule: only run block operations when this alert's device maps to a fortigatev2 configuration on this FortiSOAR (the configuration named after the device hostname). Anything else ends with a note that names the device, so onboarding gaps are visible instead of silent.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1082",
+              "left": "540",
+              "height": "160",
+              "width": "440",
+              "uuid": "44bee9cf-a9d0-553d-80e1-54de625d28ba",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Block URLs",
+              "description": "Adds each event-URL host to the gate's urlfilter block table (the url_block_policy the configuration names). Runs on every wired-gate path: with no URL indicators the empty list is a clean no-op result (the connector returns empty already_blocked/newly_blocked buckets), which keeps the run's receipt uniform instead of branching. One bad indicator must not stop the IP half of the containment, so errors do not abort the run; the outcome lands in the receipt either way.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1262",
+              "left": "540",
+              "height": "248",
+              "width": "440",
+              "uuid": "6471c3b9-db68-58c0-bdee-9110e61fe016",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Block IPs",
+              "description": "Adds each public IP to the gate's FSR_Blocked_IPs address group; the gate's FSR_Deny_Blocked_IPs deny policy (top of the policy list) enforces the group. Policy Based method, IPv4. Same no-op-with-empty contract as the URL half.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1688",
+              "left": "540",
+              "height": "138",
+              "width": "440",
+              "uuid": "3cb9833c-21fb-5271-9cf5-2944a6a6ca54",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Record Response",
+              "description": "The run's receipt, also left as a note on the alert: what was blocked where, and what was deliberately not blocked (internal/RFC1918 addresses, and public source IPs - a source IP is often the victim's address, and blocking it would cut a legit user instead of the threat).",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1846",
+              "left": "540",
+              "height": "160",
+              "width": "440",
+              "uuid": "ac65b475-59c0-5be5-ac77-4c46ce6729a9",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Report on Portal",
+              "description": "The SOC team sees, next to their alert, that FortiSOAR contained the indicators on the device they detected on. The content leads with the \"From FortiSOAR\" attribution, which the Sync from Portal playbook never mirrors back (loop prevention). ignore_errors: the containment already happened; a portal hiccup must not fail the run.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2026",
+              "left": "540",
+              "height": "182",
+              "width": "440",
+              "uuid": "07a67ef7-e641-5b82-88ae-8a82282fb7a1",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: No Gate Wired",
+              "description": "Terminal step for the guard branch: the SOC detected this alert on a device this FortiSOAR has no fortigatev2 configuration for. Naming the device and serial makes the onboarding gap actionable.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1530",
+              "left": "880",
+              "height": "138",
+              "width": "440",
+              "uuid": "73859fcf-d999-5e3a-99e9-642893d2eda9",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Not SOCaaS",
+              "description": "Terminal step for the guard branch: the triggered alert has no sourceId, so there is no SOC event list to respond with.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "566",
+              "left": "880",
+              "height": "116",
+              "width": "440",
+              "uuid": "cfd637aa-df3e-541e-b1c9-9d2eef430450",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: DONE",
+              "description": "Terminal step. Whatever branch ran leaves its one-line receipt in respond_summary; DONE passes it through as the run's visible result.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2228",
+              "left": "540",
+              "height": "116",
+              "width": "440",
+              "uuid": "860f25af-a7d0-5051-bf2e-bb5d90883aad",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "022835e0-42f4-5fc3-90ff-30c3b34d8bde",
+          "owners": [],
+          "isPrivate": false
         }
       ]
     },
     {
       "@type": "WorkflowCollection",
-      "name": "Sample - Fortinet FortiGuard SOCaaS Ingestion - 1.0.0",
+      "name": "Sample - Fortinet FortiGuard SOCaaS Ingestion - 1.1.0",
       "description": "Data ingestion playbooks for Fortinet FortiGuard SOCaaS. Generated by fsr_playbooks.ingestion_template; clone before customising.",
       "visible": true,
       "image": null,
-      "uuid": "eff772c2-2aff-56cd-b532-9d3e8d7ad8e6",
+      "uuid": "b82b2480-7eca-5ad9-85ab-9d4c2393d469",
       "recordTags": [
         "fortinet-socaas",
         "dataingestion"
@@ -481,10 +1309,10 @@
             "overrideIfNoMatch"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796269899,
-          "collection": "/api/3/workflow_collections/eff772c2-2aff-56cd-b532-9d3e8d7ad8e6",
+          "lastModifyDate": 1796830823,
+          "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/f6527230-3601-5bbf-8775-58d18c513c19",
+          "triggerStep": "/api/3/workflow_steps/e2c03d8b-6dc1-5f1f-8e8b-d82fc2504a6c",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -502,7 +1330,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
               "group": null,
-              "uuid": "f6527230-3601-5bbf-8775-58d18c513c19"
+              "uuid": "e2c03d8b-6dc1-5f1f-8e8b-d82fc2504a6c"
             },
             {
               "@type": "WorkflowStep",
@@ -528,7 +1356,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "ace0ae9f-e303-5c56-8f43-896a04e75226"
+              "uuid": "b5145086-b99e-5a9e-bbe3-63084df97c11"
             },
             {
               "@type": "WorkflowStep",
@@ -539,13 +1367,13 @@
                   {
                     "option": "Not Exist",
                     "condition": "{{ vars.steps.Get_Macros.data['hydra:totalItems'] == 0 }}",
-                    "step_iri": "/api/3/workflow_steps/9c231c37-6b9b-5d14-852b-76b437c323bb",
+                    "step_iri": "/api/3/workflow_steps/7ba96cd6-24be-56ea-927c-725486e0642e",
                     "step_name": "Create Macro"
                   },
                   {
                     "option": "Exist",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/54485cdb-47fa-5328-af9e-b881d53a90b8",
+                    "step_iri": "/api/3/workflow_steps/357a427d-4958-5c92-b840-ddc7f0d674d1",
                     "step_name": "Fetch Macro Current Value"
                   }
                 ]
@@ -555,7 +1383,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "ef2033fd-1465-554a-9072-e5a93cfbf7d1"
+              "uuid": "97f94c65-0975-568a-b6ea-84c6a0d8dd02"
             },
             {
               "@type": "WorkflowStep",
@@ -581,7 +1409,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "9c231c37-6b9b-5d14-852b-76b437c323bb"
+              "uuid": "7ba96cd6-24be-56ea-927c-725486e0642e"
             },
             {
               "@type": "WorkflowStep",
@@ -595,7 +1423,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "54485cdb-47fa-5328-af9e-b881d53a90b8"
+              "uuid": "357a427d-4958-5c92-b840-ddc7f0d674d1"
             },
             {
               "@type": "WorkflowStep",
@@ -622,66 +1450,66 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "a7f044e8-b9b6-573f-91e2-82da8be343ad"
+              "uuid": "42c67e13-5060-5055-8cbe-48179864d541"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Get Macros",
-              "targetStep": "/api/3/workflow_steps/ace0ae9f-e303-5c56-8f43-896a04e75226",
-              "sourceStep": "/api/3/workflow_steps/f6527230-3601-5bbf-8775-58d18c513c19",
+              "targetStep": "/api/3/workflow_steps/b5145086-b99e-5a9e-bbe3-63084df97c11",
+              "sourceStep": "/api/3/workflow_steps/e2c03d8b-6dc1-5f1f-8e8b-d82fc2504a6c",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "ac946d48-9175-5241-824c-1e66bac7622a"
+              "uuid": "e7b01b5e-3035-5e1b-9ca0-146d2ae895a3"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Get Macros -> Macro Exists",
-              "targetStep": "/api/3/workflow_steps/ef2033fd-1465-554a-9072-e5a93cfbf7d1",
-              "sourceStep": "/api/3/workflow_steps/ace0ae9f-e303-5c56-8f43-896a04e75226",
+              "targetStep": "/api/3/workflow_steps/97f94c65-0975-568a-b6ea-84c6a0d8dd02",
+              "sourceStep": "/api/3/workflow_steps/b5145086-b99e-5a9e-bbe3-63084df97c11",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "91f2511f-049a-510b-976a-cbb4c9a30655"
+              "uuid": "21f750a1-4058-50a4-9e30-97e8677a190c"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Macro Exists -> Create Macro",
-              "targetStep": "/api/3/workflow_steps/9c231c37-6b9b-5d14-852b-76b437c323bb",
-              "sourceStep": "/api/3/workflow_steps/ef2033fd-1465-554a-9072-e5a93cfbf7d1",
+              "targetStep": "/api/3/workflow_steps/7ba96cd6-24be-56ea-927c-725486e0642e",
+              "sourceStep": "/api/3/workflow_steps/97f94c65-0975-568a-b6ea-84c6a0d8dd02",
               "label": "Not Exist",
               "isExecuted": false,
               "group": null,
-              "uuid": "8d925e54-991d-5fd1-8202-051b85baea3d"
+              "uuid": "6ce44044-dc3b-59ed-9132-c3bcbd66a968"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Macro Exists -> Fetch Macro Current Value",
-              "targetStep": "/api/3/workflow_steps/54485cdb-47fa-5328-af9e-b881d53a90b8",
-              "sourceStep": "/api/3/workflow_steps/ef2033fd-1465-554a-9072-e5a93cfbf7d1",
+              "targetStep": "/api/3/workflow_steps/357a427d-4958-5c92-b840-ddc7f0d674d1",
+              "sourceStep": "/api/3/workflow_steps/97f94c65-0975-568a-b6ea-84c6a0d8dd02",
               "label": "Exist",
               "isExecuted": false,
               "group": null,
-              "uuid": "9efb4226-4b85-581e-8d1e-5f82832d20d7"
+              "uuid": "9da90760-0947-5f5e-97ae-f6a6e711aa63"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Fetch Macro Current Value -> Update Macro If Required",
-              "targetStep": "/api/3/workflow_steps/a7f044e8-b9b6-573f-91e2-82da8be343ad",
-              "sourceStep": "/api/3/workflow_steps/54485cdb-47fa-5328-af9e-b881d53a90b8",
+              "targetStep": "/api/3/workflow_steps/42c67e13-5060-5055-8cbe-48179864d541",
+              "sourceStep": "/api/3/workflow_steps/357a427d-4958-5c92-b840-ddc7f0d674d1",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "47bd7054-7d1d-5f67-821a-4da690e8c669"
+              "uuid": "f465abe2-a45d-5fd2-9d38-4b804f2fe65e"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "e8913fab-9318-5d61-bc71-f24902389dff",
+          "uuid": "31ab7d35-2fe9-5a2d-9764-2e3f8a919a9f",
           "owners": [],
           "isPrivate": false
         },
@@ -702,10 +1530,10 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796269899,
-          "collection": "/api/3/workflow_collections/eff772c2-2aff-56cd-b532-9d3e8d7ad8e6",
+          "lastModifyDate": 1796830823,
+          "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/36ba85dd-e326-5607-96a4-34b365999434",
+          "triggerStep": "/api/3/workflow_steps/23ce88fd-ea49-59aa-bbbf-2d8a4baf599e",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -724,7 +1552,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
               "group": null,
-              "uuid": "36ba85dd-e326-5607-96a4-34b365999434"
+              "uuid": "23ce88fd-ea49-59aa-bbbf-2d8a4baf599e"
             },
             {
               "@type": "WorkflowStep",
@@ -741,7 +1569,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "0dff1ed0-ad51-5036-8558-9b585d5b46c6"
+              "uuid": "194be87f-a78f-541d-a21e-b63bfd5f1628"
             },
             {
               "@type": "WorkflowStep",
@@ -767,7 +1595,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "d53b52be-7ef5-5a02-b6e2-68f5e6eb9a26"
+              "uuid": "99aee6bf-1dfa-5082-bdd5-8ec0bbe6092a"
             },
             {
               "@type": "WorkflowStep",
@@ -783,14 +1611,14 @@
                   "FortinetFortiGuardSOCaaSMacroValue": "0",
                   "overrideIfNoMatch": "false"
                 },
-                "workflowReference": "/api/3/workflows/e8913fab-9318-5d61-bc71-f24902389dff"
+                "workflowReference": "/api/3/workflows/31ab7d35-2fe9-5a2d-9764-2e3f8a919a9f"
               },
               "status": null,
               "top": "510",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
               "group": null,
-              "uuid": "dea8a025-0989-5dc1-8793-aca3bb3267fc"
+              "uuid": "9da2d971-4e7a-57ff-bcc2-0e8a1568eb0d"
             },
             {
               "@type": "WorkflowStep",
@@ -798,28 +1626,15 @@
               "description": null,
               "arguments": {
                 "curr_timestamp": "{{ arrow.utcnow().shift(seconds=-300).format('YYYY-MM-DDTHH:mm:ss[Z]') }}",
-                "last_pull_time": "{% if vars.request.env_setup or not vars.steps.Get_Macro_Value.data['hydra:member'] or vars.steps.Get_Macro_Value.data['hydra:member'][0].value == '0' %}{% else %}{{ vars.steps.Get_Macro_Value.data['hydra:member'][0].value }}{% endif %}"
+                "last_pull_time": "{% if vars.request.env_setup or not vars.steps.Get_Macro_Value.data['hydra:member'] or vars.steps.Get_Macro_Value.data['hydra:member'][0].value == '0' %}{% else %}{{ vars.steps.Get_Macro_Value.data['hydra:member'][0].value }}{% endif %}",
+                "window_from": "{% if vars.request.env_setup or not vars.steps.Get_Macro_Value.data['hydra:member'] or vars.steps.Get_Macro_Value.data['hydra:member'][0].value == '0' %}{{ arrow.utcnow().shift(days=-(vars.backfill_days|int)).format('YYYY-MM-DDTHH:mm:ss[Z]') }}{% else %}{{ vars.steps.Get_Macro_Value.data['hydra:member'][0].value }}{% endif %}"
               },
               "status": null,
               "top": "640",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "a87f0c20-711f-5827-968c-1544d996a093"
-            },
-            {
-              "@type": "WorkflowStep",
-              "name": "Set Window",
-              "description": null,
-              "arguments": {
-                "window_from": "{% if vars.last_pull_time %}{{ vars.last_pull_time }}{% else %}{{ arrow.utcnow().shift(days=-(vars.backfill_days|int)).format('YYYY-MM-DDTHH:mm:ss[Z]') }}{% endif %}"
-              },
-              "status": null,
-              "top": "770",
-              "left": "200",
-              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
-              "group": null,
-              "uuid": "699ffda7-3419-5d1e-a976-d48f5f1d2159"
+              "uuid": "6e1e2d78-8ae5-5784-af9e-df57244c09cf"
             },
             {
               "@type": "WorkflowStep",
@@ -835,14 +1650,18 @@
                   "client_uuid": "{{ vars.client_uuid | default('', true) }}"
                 },
                 "mock_result": "{\n  \"data\": [\n    {\n      \"uuid\": \"00000000-0000-4000-8000-000000000001\",\n      \"id\": 40001,\n      \"name\": \"Sample SOCaaS alert (preview)\",\n      \"severity\": \"High\",\n      \"type\": \"Intrusion detection\",\n      \"status\": \"Confirmed\",\n      \"sla\": \"Met\",\n      \"description\": \"Representative SOCaaS alert for the Data Mapping preview.\",\n      \"closure_notes\": \"\",\n      \"analysis_recommendation\": \"Review the affected endpoint and confirm containment.\",\n      \"escalation_path\": \"email\",\n      \"affected_endpoint\": \"sample-host.sample.invalid\",\n      \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n      \"client_name\": \"sample-client@sample.invalid\",\n      \"fc_account_id\": 100001,\n      \"fc_client_name\": \"\",\n      \"created_date\": \"2026-01-01T00:00:00Z\",\n      \"modified_date\": \"2026-01-01T00:05:00Z\",\n      \"self_fc_account_id\": 100001,\n      \"mssp_fc_account_id\": 100001\n    }\n  ]\n}\n",
-                "version": "1.0.0"
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Get Alert List",
+                "step_variables": [],
+                "pickFromTenant": false
               },
               "status": null,
-              "top": "900",
+              "top": "770",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "041ee017-ea9c-5bb9-aa99-1b539159d7c4"
+              "uuid": "0ba34d19-4904-50bb-bd81-45f648fda781"
             },
             {
               "@type": "WorkflowStep",
@@ -853,23 +1672,23 @@
                   {
                     "option": "Over Cap",
                     "condition": "{{ (vars.steps.Fetch.data | default([]) | length) >= (vars.max_items | int) }}",
-                    "step_iri": "/api/3/workflow_steps/2221c6e2-6e63-5e54-a1f8-0fa355519772",
+                    "step_iri": "/api/3/workflow_steps/296f72c1-b418-5ed5-82b0-396309001ec4",
                     "step_name": "Window Over Cap"
                   },
                   {
                     "option": "Within Cap",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/44fe5f19-3c8c-5ac9-9bf7-01be71f1e8bd",
+                    "step_iri": "/api/3/workflow_steps/f7da9364-9564-560f-9819-70317660f22b",
                     "step_name": "Save Result"
                   }
                 ]
               },
               "status": null,
-              "top": "1030",
+              "top": "900",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "22f25183-0c18-5fdd-829c-2735c041e29b"
+              "uuid": "a90c376d-800d-532e-972d-ec928c5e5bd0"
             },
             {
               "@type": "WorkflowStep",
@@ -890,11 +1709,11 @@
                 "pickFromTenant": false
               },
               "status": null,
-              "top": "1160",
+              "top": "1030",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "2221c6e2-6e63-5e54-a1f8-0fa355519772"
+              "uuid": "296f72c1-b418-5ed5-82b0-396309001ec4"
             },
             {
               "@type": "WorkflowStep",
@@ -907,103 +1726,93 @@
                 "client_uuid": "{{ vars.client_uuid }}"
               },
               "status": null,
-              "top": "1160",
+              "top": "1030",
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "44fe5f19-3c8c-5ac9-9bf7-01be71f1e8bd"
+              "uuid": "f7da9364-9564-560f-9819-70317660f22b"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Configuration",
-              "targetStep": "/api/3/workflow_steps/0dff1ed0-ad51-5036-8558-9b585d5b46c6",
-              "sourceStep": "/api/3/workflow_steps/36ba85dd-e326-5607-96a4-34b365999434",
+              "targetStep": "/api/3/workflow_steps/194be87f-a78f-541d-a21e-b63bfd5f1628",
+              "sourceStep": "/api/3/workflow_steps/23ce88fd-ea49-59aa-bbbf-2d8a4baf599e",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "785d0a91-7705-5b8e-bfcc-d97b588790d6"
+              "uuid": "9c00c304-7615-595b-8aad-d4fd194cf4d5"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Configuration -> Get Macro Value",
-              "targetStep": "/api/3/workflow_steps/d53b52be-7ef5-5a02-b6e2-68f5e6eb9a26",
-              "sourceStep": "/api/3/workflow_steps/0dff1ed0-ad51-5036-8558-9b585d5b46c6",
+              "targetStep": "/api/3/workflow_steps/99aee6bf-1dfa-5082-bdd5-8ec0bbe6092a",
+              "sourceStep": "/api/3/workflow_steps/194be87f-a78f-541d-a21e-b63bfd5f1628",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "94f0636c-eaec-5268-b483-ba5258f7300c"
+              "uuid": "e309b68a-dc6a-5df0-ae8a-8b974f0e65d1"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Get Macro Value -> Environment Setup",
-              "targetStep": "/api/3/workflow_steps/dea8a025-0989-5dc1-8793-aca3bb3267fc",
-              "sourceStep": "/api/3/workflow_steps/d53b52be-7ef5-5a02-b6e2-68f5e6eb9a26",
+              "targetStep": "/api/3/workflow_steps/9da2d971-4e7a-57ff-bcc2-0e8a1568eb0d",
+              "sourceStep": "/api/3/workflow_steps/99aee6bf-1dfa-5082-bdd5-8ec0bbe6092a",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "36fc7df6-6b44-501d-9719-bd21b7fea540"
+              "uuid": "9b00cf68-3e7f-5865-88b8-5fadfcdbfc86"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Environment Setup -> Set Time Configuration",
-              "targetStep": "/api/3/workflow_steps/a87f0c20-711f-5827-968c-1544d996a093",
-              "sourceStep": "/api/3/workflow_steps/dea8a025-0989-5dc1-8793-aca3bb3267fc",
+              "targetStep": "/api/3/workflow_steps/6e1e2d78-8ae5-5784-af9e-df57244c09cf",
+              "sourceStep": "/api/3/workflow_steps/9da2d971-4e7a-57ff-bcc2-0e8a1568eb0d",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "caf1370f-7c90-51f8-aa89-f0dfde78f9d8"
+              "uuid": "a0dd612e-b4b3-53bb-9a02-acab14f3d4ea"
             },
             {
               "@type": "WorkflowRoute",
-              "name": "Set Time Configuration -> Set Window",
-              "targetStep": "/api/3/workflow_steps/699ffda7-3419-5d1e-a976-d48f5f1d2159",
-              "sourceStep": "/api/3/workflow_steps/a87f0c20-711f-5827-968c-1544d996a093",
+              "name": "Set Time Configuration -> Fetch",
+              "targetStep": "/api/3/workflow_steps/0ba34d19-4904-50bb-bd81-45f648fda781",
+              "sourceStep": "/api/3/workflow_steps/6e1e2d78-8ae5-5784-af9e-df57244c09cf",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "3a405c32-1773-5865-a76a-d3a08312d330"
-            },
-            {
-              "@type": "WorkflowRoute",
-              "name": "Set Window -> Fetch",
-              "targetStep": "/api/3/workflow_steps/041ee017-ea9c-5bb9-aa99-1b539159d7c4",
-              "sourceStep": "/api/3/workflow_steps/699ffda7-3419-5d1e-a976-d48f5f1d2159",
-              "label": null,
-              "isExecuted": false,
-              "group": null,
-              "uuid": "627394c8-a5fb-52cb-a599-4d96a56e8605"
+              "uuid": "e6077103-3e25-507f-b688-7baf7dfcf5cd"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Fetch -> Within Cap",
-              "targetStep": "/api/3/workflow_steps/22f25183-0c18-5fdd-829c-2735c041e29b",
-              "sourceStep": "/api/3/workflow_steps/041ee017-ea9c-5bb9-aa99-1b539159d7c4",
+              "targetStep": "/api/3/workflow_steps/a90c376d-800d-532e-972d-ec928c5e5bd0",
+              "sourceStep": "/api/3/workflow_steps/0ba34d19-4904-50bb-bd81-45f648fda781",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "3e062212-9188-554a-94c5-d8fc4995a5e1"
+              "uuid": "53aabd99-a797-5e57-8102-6ee7d953f694"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Within Cap -> Window Over Cap",
-              "targetStep": "/api/3/workflow_steps/2221c6e2-6e63-5e54-a1f8-0fa355519772",
-              "sourceStep": "/api/3/workflow_steps/22f25183-0c18-5fdd-829c-2735c041e29b",
+              "targetStep": "/api/3/workflow_steps/296f72c1-b418-5ed5-82b0-396309001ec4",
+              "sourceStep": "/api/3/workflow_steps/a90c376d-800d-532e-972d-ec928c5e5bd0",
               "label": "Over Cap",
               "isExecuted": false,
               "group": null,
-              "uuid": "1894c7e1-1476-5a50-a8c2-4cda363db929"
+              "uuid": "94a2c7d3-2c22-5683-87f5-4e1118cd8ca6"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Within Cap -> Save Result",
-              "targetStep": "/api/3/workflow_steps/44fe5f19-3c8c-5ac9-9bf7-01be71f1e8bd",
-              "sourceStep": "/api/3/workflow_steps/22f25183-0c18-5fdd-829c-2735c041e29b",
+              "targetStep": "/api/3/workflow_steps/f7da9364-9564-560f-9819-70317660f22b",
+              "sourceStep": "/api/3/workflow_steps/a90c376d-800d-532e-972d-ec928c5e5bd0",
               "label": "Within Cap",
               "isExecuted": false,
               "group": null,
-              "uuid": "1447f6f5-87c3-5fb4-8790-9ddec180b539"
+              "uuid": "f260cf74-13d3-574b-9d3f-df327b21dc7e"
             }
           ],
           "groups": [
@@ -1021,7 +1830,7 @@
               "left": "540",
               "height": "138",
               "width": "440",
-              "uuid": "a8a6c657-4595-5981-a29f-26b11b302922",
+              "uuid": "fdbed79f-e415-578a-af16-8cdac89bf2a0",
               "recordTags": []
             },
             {
@@ -1038,7 +1847,7 @@
               "left": "540",
               "height": "138",
               "width": "440",
-              "uuid": "320c29e5-5511-5913-b309-9b206406cb10",
+              "uuid": "20ae8c5b-c7f5-5e25-9cd0-adfd6dd10aa8",
               "recordTags": []
             },
             {
@@ -1055,24 +1864,7 @@
               "left": "540",
               "height": "138",
               "width": "440",
-              "uuid": "43bdd2a7-cb1a-50e9-bf92-9bf7cbecb91e",
-              "recordTags": []
-            },
-            {
-              "@type": "WorkflowGroup",
-              "name": "Note: Set Window",
-              "description": "Its own step because a set_variable step cannot read a var it sets itself (the Defender collection found every pull fell back to the backfill when window_from read last_pull_time in the same step).",
-              "type": "note",
-              "isCollapsed": false,
-              "hasTriggerStep": false,
-              "hideInLogs": true,
-              "metadata": [],
-              "reusable": false,
-              "top": "826",
-              "left": "540",
-              "height": "138",
-              "width": "440",
-              "uuid": "59ab8361-e952-56f4-9d03-a9d2eeb405ae",
+              "uuid": "f85e4e92-14aa-53aa-b7d2-f3946519ffc0",
               "recordTags": []
             },
             {
@@ -1085,11 +1877,11 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "984",
+              "top": "826",
               "left": "880",
               "height": "336",
               "width": "440",
-              "uuid": "1c7f19ae-6508-54db-b051-6f6c99994788",
+              "uuid": "7f20b278-a164-593e-ad49-65756196a6bd",
               "recordTags": []
             },
             {
@@ -1102,11 +1894,11 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "1340",
+              "top": "1182",
               "left": "540",
               "height": "160",
               "width": "440",
-              "uuid": "0c4cf142-7246-59f3-929e-49e94a567d93",
+              "uuid": "06c90fb3-bd60-58ad-8c64-445e65f9218a",
               "recordTags": []
             },
             {
@@ -1119,18 +1911,306 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "1520",
+              "top": "1362",
               "left": "880",
               "height": "94",
               "width": "440",
-              "uuid": "d5ae6d9f-f16a-56d4-877a-dabf21a314d7",
+              "uuid": "ea68f563-a5b7-5168-b2d7-1e65890b2463",
               "recordTags": []
             }
           ],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "b001152b-f821-5450-bc3b-72f033a21409",
+          "uuid": "b8c3984f-e7e9-5dc1-8760-83498cab3780",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "> Fortinet FortiGuard SOCaaS > Enrich",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [
+            "fortinet-socaas",
+            "dataingestion",
+            "enrich"
+          ],
+          "description": "Pulls the SOCaaS side the list endpoint does not carry, per fetched alert: the full alert detail (correlated events, indicators, assets, endpoints, forensic analysis, attachments) and the SOCaaS comment thread, and merges both onto the drafts Create Record is about to write. Both connector calls loop over the drafts with ignore_errors, so a failed call degrades that alert to an un-enriched record instead of blocking the ingest. The description mapping renders the enriched keys; sourceData carries the whole enriched draft, including the comment-thread watermark (socaas_last_comment_date) the sync playbook advances.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "drafts"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1796830823,
+          "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/c0743d31-e769-5911-96f1-5db1186e0219",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "drafts",
+                    "formType": "text",
+                    "label": "Drafts",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "> Fortinet FortiGuard SOCaaS > Enrich",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "33056dbb-81c8-5a8b-85e2-e30668a4ad0a",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "drafts": "{{vars.request.data[\"drafts\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "c0743d31-e769-5911-96f1-5db1186e0219"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Alert Details",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-socaas",
+                "operation": "get_alert_details",
+                "config": "",
+                "params": {
+                  "alert_uuid": "{{ vars.item.uuid }}"
+                },
+                "ignore_errors": true,
+                "mock_result": "{\n  \"uuid\": \"00000000-0000-4000-8000-000000000001\",\n  \"id\": 40001,\n  \"name\": \"Sample SOCaaS alert\",\n  \"severity\": \"High\",\n  \"type\": \"Intrusion detection\",\n  \"status\": \"Confirmed\",\n  \"sla\": \"Met\",\n  \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n  \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n  \"client_name\": \"sample-client@sample.invalid\",\n  \"detected_date\": \"2026-01-01T00:00:00Z\",\n  \"escalation_date\": \"2026-01-01T00:05:00Z\",\n  \"events\": [\n    {\n      \"uuid\": \"evt-1\",\n      \"type\": \"IPS\"\n    }\n  ],\n  \"indicators\": [\n    {\n      \"value\": \"203.0.113.9\",\n      \"type\": \"ip\"\n    }\n  ],\n  \"assets\": [\n    {\n      \"name\": \"sample-asset\"\n    }\n  ],\n  \"endpoints\": [\n    {\n      \"name\": \"sample-endpoint\"\n    }\n  ],\n  \"event_users\": [],\n  \"forensic_analysis\": [],\n  \"attachments\": [],\n  \"alerts\": []\n}",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Get Alert Details",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "for_each": {
+                  "item": "{{ vars.input.params.drafts }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "b023dd66-8b1d-59df-bc10-4f6df431cb12"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Comment Thread",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-socaas",
+                "operation": "get_comment_list",
+                "config": "",
+                "params": {
+                  "module": "alerts",
+                  "uuid": "{{ vars.item.uuid }}"
+                },
+                "ignore_errors": true,
+                "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-01-01T00:10:00.000000Z\"\n  }\n]",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Get Comment List",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "for_each": {
+                  "item": "{{ vars.input.params.drafts }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "d23623d9-f585-5b45-84fa-ae2cda78dffe"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Merge Enrichment",
+              "description": null,
+              "arguments": {
+                "enriched_records": "{% set details = vars.steps.Get_Alert_Details | default([], true) %}{% set comments = vars.steps.Get_Comment_Thread | default([], true) %}{% set out = [] %}{% for d in vars.input.params.drafts | default([], true) %}{% set nd = {} %}{% set _ = nd.update(d) %}{% set det = details[loop.index0].data | default({}, true) %}{% set com = comments[loop.index0].data | default([], true) %}{% set wm = (com | map(attribute='created_date') | list | max) if com else '' %}{% set _ = nd.update({'socaas_events': det.events | default([], true), 'socaas_indicators': det.indicators | default([], true), 'socaas_assets': det.assets | default([], true), 'socaas_endpoints': det.endpoints | default([], true), 'socaas_forensics': det.forensic_analysis | default([], true), 'socaas_attachments': det.attachments | default([], true), 'socaas_detected_date': det.detected_date | default('', true), 'socaas_escalation_date': det.escalation_date | default('', true), 'socaas_comments': com, 'socaas_last_comment_date': wm}) %}{% set _ = out.append(nd) %}{% endfor %}{{ out }}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "75bcc71d-8adf-5ad3-8d13-d3ba32183da8"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Return Enriched Records",
+              "description": null,
+              "arguments": {
+                "records": "{% if vars.enriched_records | default([], true) %}{{ vars.enriched_records }}{% else %}{{ vars.input.params.drafts }}{% endif %}"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "4303cbf5-8c5c-5882-9873-5ac13be2b49f"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Get Alert Details",
+              "targetStep": "/api/3/workflow_steps/b023dd66-8b1d-59df-bc10-4f6df431cb12",
+              "sourceStep": "/api/3/workflow_steps/c0743d31-e769-5911-96f1-5db1186e0219",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "da92c647-5dcd-55ed-91ba-b5872b543e54"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Alert Details -> Get Comment Thread",
+              "targetStep": "/api/3/workflow_steps/d23623d9-f585-5b45-84fa-ae2cda78dffe",
+              "sourceStep": "/api/3/workflow_steps/b023dd66-8b1d-59df-bc10-4f6df431cb12",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "839f9da1-0daa-5fe1-91f4-83d3a56b7728"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Comment Thread -> Merge Enrichment",
+              "targetStep": "/api/3/workflow_steps/75bcc71d-8adf-5ad3-8d13-d3ba32183da8",
+              "sourceStep": "/api/3/workflow_steps/d23623d9-f585-5b45-84fa-ae2cda78dffe",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8391e5b0-a352-586b-b6ce-8e927e7a21d1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Merge Enrichment -> Return Enriched Records",
+              "targetStep": "/api/3/workflow_steps/4303cbf5-8c5c-5882-9873-5ac13be2b49f",
+              "sourceStep": "/api/3/workflow_steps/75bcc71d-8adf-5ad3-8d13-d3ba32183da8",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f0295199-1387-599c-9e74-c42a6b8a8105"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Get Alert Details",
+              "description": "The full SOCaaS alert for this draft: correlated events, indicators, assets, endpoints, forensic analysis and attachments. ignore_errors: a failed call degrades this alert to an un-enriched record.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "250",
+              "left": "540",
+              "height": "138",
+              "width": "440",
+              "uuid": "79fea8be-0ffa-5ce1-891d-83a09f37037f",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Get Comment Thread",
+              "description": "The SOCaaS-side comment thread for this draft. An empty list is a normal answer (no comments yet). ignore_errors for the same reason as above.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "408",
+              "left": "540",
+              "height": "116",
+              "width": "440",
+              "uuid": "2531c62b-036f-560b-944e-80673e7adf1d",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Merge Enrichment",
+              "description": "Stitches the per-alert details and comments back onto their drafts by position (the two looped steps return one envelope per draft, in order). Sets vars.enriched_records, which the template's Return step hands back to Ingest; Create Record maps the socaas_* keys into the description and sourceData carries the whole enriched draft. socaas_last_comment_date (the newest SOCaaS comment seen) is the watermark the Sync from Portal playbook advances -- an empty value means nothing was mirrored yet, so the first sync mirrors the whole thread.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "544",
+              "left": "540",
+              "height": "270",
+              "width": "440",
+              "uuid": "9231f49c-60f9-53a5-abf7-633610e3ac2b",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Return Enriched Records",
+              "description": "vars.enriched_records when the author's steps set it, else the drafts unchanged (a no-op enrichment). The default() truthiness reads 'unset' and '[]' the same (passthrough); the live engine corpus uses this form, not the 'is defined' test.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "834",
+              "left": "540",
+              "height": "160",
+              "width": "440",
+              "uuid": "5c9a5c67-1781-56f8-9db9-6de0623cea75",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "4ba4eb47-cc12-50bd-96af-4d6ea44f5e70",
           "owners": [],
           "isPrivate": false
         },
@@ -1152,10 +2232,10 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796269899,
-          "collection": "/api/3/workflow_collections/eff772c2-2aff-56cd-b532-9d3e8d7ad8e6",
+          "lastModifyDate": 1796830823,
+          "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/2af32182-cfc4-52c3-a48c-0767199279dc",
+          "triggerStep": "/api/3/workflow_steps/83927f87-d731-5889-a5fa-dd766d2ed3d8",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -1198,7 +2278,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "2af32182-cfc4-52c3-a48c-0767199279dc"
+              "uuid": "83927f87-d731-5889-a5fa-dd766d2ed3d8"
             },
             {
               "@type": "WorkflowStep",
@@ -1208,14 +2288,14 @@
                 "apply_async": false,
                 "pass_parent_env": false,
                 "pass_input_record": false,
-                "workflowReference": "/api/3/workflows/b001152b-f821-5450-bc3b-72f033a21409"
+                "workflowReference": "/api/3/workflows/b8c3984f-e7e9-5dc1-8760-83498cab3780"
               },
               "status": null,
               "top": "250",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
               "group": null,
-              "uuid": "b918fdb6-5b0e-55c2-bc66-e0869cc80b37"
+              "uuid": "3ada4ee5-cf0b-5f30-a5c3-f67628c4f791"
             },
             {
               "@type": "WorkflowStep",
@@ -1226,13 +2306,13 @@
                   {
                     "option": "Mapping Preview",
                     "condition": "{{ vars.request.env_setup | default(false) | bool }}",
-                    "step_iri": "/api/3/workflow_steps/07b81da4-b1dd-55d1-a403-7ca187298076",
+                    "step_iri": "/api/3/workflow_steps/48b684f5-9eb5-5854-8a85-96900154996e",
                     "step_name": "Return Sample"
                   },
                   {
                     "option": "Ingest",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/c121abb9-82b8-550c-99e4-e9fa2a1cd79d",
+                    "step_iri": "/api/3/workflow_steps/85b683c3-38d6-5d93-9ff0-9b5d5f4b1d96",
                     "step_name": "Configuration"
                   }
                 ]
@@ -1242,7 +2322,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "14de0768-0f36-55ce-a606-7cd72e6bb052"
+              "uuid": "ba61c4b7-d870-58a4-873b-d9456baa3aee"
             },
             {
               "@type": "WorkflowStep",
@@ -1256,7 +2336,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "07b81da4-b1dd-55d1-a403-7ca187298076"
+              "uuid": "48b684f5-9eb5-5854-8a85-96900154996e"
             },
             {
               "@type": "WorkflowStep",
@@ -1274,7 +2354,41 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "c121abb9-82b8-550c-99e4-e9fa2a1cd79d"
+              "uuid": "85b683c3-38d6-5d93-9ff0-9b5d5f4b1d96"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Enrich Records",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "pass_parent_env": false,
+                "pass_input_record": false,
+                "arguments": {
+                  "drafts": "{{ vars.incident_source_data }}"
+                },
+                "workflowReference": "/api/3/workflows/4ba4eb47-cc12-50bd-96af-4d6ea44f5e70"
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "9fbf075a-0315-59d8-845d-75ace24a20b1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Adopt Enriched Records",
+              "description": null,
+              "arguments": {
+                "incident_source_data": "{% if vars.steps.Enrich_Records.records | default([], true) %}{{ vars.steps.Enrich_Records.records }}{% else %}{{ vars.incident_source_data }}{% endif %}"
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "fd9830ff-4ad1-53be-9dbd-e10dde4e255c"
             },
             {
               "@type": "WorkflowStep",
@@ -1287,7 +2401,7 @@
                   "source": "Fortinet FortiGuard SOCaaS",
                   "sourceId": "{{ vars.item.uuid | string }}",
                   "severity": "{{ ((vars.item.severity) | default('') | string | lower | resolveRange(vars.severity_map)) or ('Severity' | picklist('Medium')) }}",
-                  "description": "SOCaaS alert {{ vars.item.id | default('', true) }} escalated by the Fortinet SOC. Type: {{ vars.item.type | default('unknown', true) | e }}. SLA: {{ vars.item.sla | default('unknown', true) | e }}. SOCaaS status: {{ vars.item.status | default('unknown', true) | e }}. Affected endpoint: {{ vars.item.affected_endpoint | default('none', true) | e }}. Escalation path: {{ vars.item.escalation_path | default('none', true) | e }}. Analysis recommendation: {{ vars.item.analysis_recommendation | default('none', true) | striptags | e }}. Client: {{ vars.item.client_name | default('none', true) | e }}. SOCaaS description: {{ vars.item.description | default('', true) | striptags | truncate(800) | e }}",
+                  "description": "SOCaaS alert {{ vars.item.id | default('', true) }} escalated by the Fortinet SOC. Type: {{ vars.item.type | default('unknown', true) | e }}. SLA: {{ vars.item.sla | default('unknown', true) | e }}. SOCaaS status: {{ vars.item.status | default('unknown', true) | e }}. Affected endpoint: {{ vars.item.affected_endpoint | default('none', true) | e }}. Escalation path: {{ vars.item.escalation_path | default('none', true) | e }}. Analysis recommendation: {{ vars.item.analysis_recommendation | default('none', true) | striptags | e }}. Client: {{ vars.item.client_name | default('none', true) | e }}. SOCaaS description: {{ vars.item.description | default('', true) | striptags | truncate(800) | e }}<br>Detected: {{ vars.item.socaas_detected_date | default('unknown', true) | e }}. Escalated: {{ vars.item.socaas_escalation_date | default('unknown', true) | e }}.<br>Correlations from the SOCaaS portal: {{ vars.item.socaas_events | default([], true) | length }} event(s), {{ vars.item.socaas_indicators | default([], true) | length }} indicator(s), {{ vars.item.socaas_assets | default([], true) | length }} asset(s), {{ vars.item.socaas_endpoints | default([], true) | length }} endpoint(s), {{ vars.item.socaas_attachments | default([], true) | length }} attachment(s).<br>Indicators: {% set inds = vars.item.socaas_indicators | default([], true) %}{% set vals = [] %}{% for i in inds[:10] %}{% set _ = vals.append((i.value | default('?', true) | string ~ ' (' ~ (i.type | default('unknown', true) | string) ~ ')') | e) %}{% endfor %}{{ (vals | join(', ') | default('none', true)) | truncate(400) }}{% if inds | length > 10 %} and {{ inds | length - 10 }} more{% endif %}.<br>SOCaaS comment thread ({{ vars.item.socaas_comments | default([], true) | length }} {% if vars.item.socaas_comments | default([], true) | length == 1 %}comment{% else %}comments{% endif %}{% if vars.item.socaas_comments | default([], true) | length > 5 %}, latest 5{% endif %}):{% set cs = vars.item.socaas_comments | default([], true) %}{% set lines = [] %}{% for c in cs[:5] %}{% set _ = lines.append((c.create_user | default('unknown', true) | string) | e ~ ' @ ' ~ (c.created_date | default('', true) | string) | e ~ ': '~ (c.content | default('', true) | striptags | truncate(300) | e)) %}{% endfor %}{% for l in lines %}<br>{{ l }}{% endfor %}",
                   "sourcedata": "{{ vars.item | toJSON }}",
                   "status": "{{ (((\"Closed\" if ((vars.item.status | default('', true) | string | lower).startswith('closed') or (vars.item.status | default('', true) | string | lower) == 'false positive') else \"Open\")) | default('') | string | lower | resolveRange(vars.status_map)) or ('AlertStatus' | picklist('Open')) }}",
                   "state": "{{ \"AlertState\" | picklist(\"New\") }}",
@@ -1302,11 +2416,11 @@
                 }
               },
               "status": null,
-              "top": "640",
+              "top": "900",
               "left": "540",
               "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
               "group": null,
-              "uuid": "82a0bcd1-c7c9-50a4-9593-94ba0f501aa2"
+              "uuid": "bff40887-e5c2-58cd-90fd-b9b4d16118e9"
             },
             {
               "@type": "WorkflowStep",
@@ -1327,73 +2441,93 @@
                 "pickFromTenant": false
               },
               "status": null,
-              "top": "770",
+              "top": "1030",
               "left": "540",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "6506d05e-39f1-5635-8525-994f960be3ff"
+              "uuid": "cf918da7-fc39-5697-9696-a55506e1c49b"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Fetch Records",
-              "targetStep": "/api/3/workflow_steps/b918fdb6-5b0e-55c2-bc66-e0869cc80b37",
-              "sourceStep": "/api/3/workflow_steps/2af32182-cfc4-52c3-a48c-0767199279dc",
+              "targetStep": "/api/3/workflow_steps/3ada4ee5-cf0b-5f30-a5c3-f67628c4f791",
+              "sourceStep": "/api/3/workflow_steps/83927f87-d731-5889-a5fa-dd766d2ed3d8",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "00dd2682-1df2-5a66-a0c6-4d00badf9343"
+              "uuid": "8c198b77-a6f4-543e-9fa3-061538767968"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Fetch Records -> Mapping Preview",
-              "targetStep": "/api/3/workflow_steps/14de0768-0f36-55ce-a606-7cd72e6bb052",
-              "sourceStep": "/api/3/workflow_steps/b918fdb6-5b0e-55c2-bc66-e0869cc80b37",
+              "targetStep": "/api/3/workflow_steps/ba61c4b7-d870-58a4-873b-d9456baa3aee",
+              "sourceStep": "/api/3/workflow_steps/3ada4ee5-cf0b-5f30-a5c3-f67628c4f791",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "ed2f44c8-696d-50ea-9a62-4fe79b5aefb3"
+              "uuid": "17e202e3-f6e6-589e-b192-8c1cafaba495"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mapping Preview -> Return Sample",
-              "targetStep": "/api/3/workflow_steps/07b81da4-b1dd-55d1-a403-7ca187298076",
-              "sourceStep": "/api/3/workflow_steps/14de0768-0f36-55ce-a606-7cd72e6bb052",
+              "targetStep": "/api/3/workflow_steps/48b684f5-9eb5-5854-8a85-96900154996e",
+              "sourceStep": "/api/3/workflow_steps/ba61c4b7-d870-58a4-873b-d9456baa3aee",
               "label": "Mapping Preview",
               "isExecuted": false,
               "group": null,
-              "uuid": "0d366386-c0f3-54a3-abdb-303f636d8601"
+              "uuid": "4125ec7e-6201-59f8-b6a6-25b5c4150690"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mapping Preview -> Configuration",
-              "targetStep": "/api/3/workflow_steps/c121abb9-82b8-550c-99e4-e9fa2a1cd79d",
-              "sourceStep": "/api/3/workflow_steps/14de0768-0f36-55ce-a606-7cd72e6bb052",
+              "targetStep": "/api/3/workflow_steps/85b683c3-38d6-5d93-9ff0-9b5d5f4b1d96",
+              "sourceStep": "/api/3/workflow_steps/ba61c4b7-d870-58a4-873b-d9456baa3aee",
               "label": "Ingest",
               "isExecuted": false,
               "group": null,
-              "uuid": "3d376d3c-468a-553d-a878-1c57e689ffa8"
+              "uuid": "9f78466b-4671-5807-a8cd-6d47800cdf1b"
             },
             {
               "@type": "WorkflowRoute",
-              "name": "Configuration -> Create Record",
-              "targetStep": "/api/3/workflow_steps/82a0bcd1-c7c9-50a4-9593-94ba0f501aa2",
-              "sourceStep": "/api/3/workflow_steps/c121abb9-82b8-550c-99e4-e9fa2a1cd79d",
+              "name": "Configuration -> Enrich Records",
+              "targetStep": "/api/3/workflow_steps/9fbf075a-0315-59d8-845d-75ace24a20b1",
+              "sourceStep": "/api/3/workflow_steps/85b683c3-38d6-5d93-9ff0-9b5d5f4b1d96",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "75050357-e486-5a69-b164-b6892f2dc152"
+              "uuid": "eaa30c15-7f7d-5738-add1-ec9a3847b89b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Enrich Records -> Adopt Enriched Records",
+              "targetStep": "/api/3/workflow_steps/fd9830ff-4ad1-53be-9dbd-e10dde4e255c",
+              "sourceStep": "/api/3/workflow_steps/9fbf075a-0315-59d8-845d-75ace24a20b1",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "831456a6-1d50-521b-8b94-524c97f105d2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Adopt Enriched Records -> Create Record",
+              "targetStep": "/api/3/workflow_steps/bff40887-e5c2-58cd-90fd-b9b4d16118e9",
+              "sourceStep": "/api/3/workflow_steps/fd9830ff-4ad1-53be-9dbd-e10dde4e255c",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e4c894c0-4af1-5b25-b585-4eb5cf8af82f"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Create Record -> Update Last Pull Time",
-              "targetStep": "/api/3/workflow_steps/6506d05e-39f1-5635-8525-994f960be3ff",
-              "sourceStep": "/api/3/workflow_steps/82a0bcd1-c7c9-50a4-9593-94ba0f501aa2",
+              "targetStep": "/api/3/workflow_steps/cf918da7-fc39-5697-9696-a55506e1c49b",
+              "sourceStep": "/api/3/workflow_steps/bff40887-e5c2-58cd-90fd-b9b4d16118e9",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "551c9437-4e9f-53ad-803a-9c01e530db32"
+              "uuid": "4b0c0a65-c4f9-5ae0-9046-73daf0dbb02a"
             }
           ],
           "groups": [
@@ -1411,7 +2545,7 @@
               "left": "880",
               "height": "116",
               "width": "440",
-              "uuid": "a12a9ec0-b244-5e67-a69d-8d238e8d2b93",
+              "uuid": "8486fdb4-3519-5a42-ab0a-1a7d05d408c8",
               "recordTags": []
             },
             {
@@ -1428,7 +2562,41 @@
               "left": "880",
               "height": "138",
               "width": "440",
-              "uuid": "78834261-c3c6-5ad9-9d2a-5aca72272823",
+              "uuid": "96c0b8a6-b980-5166-beb2-b104cf67e8c2",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Enrich Records",
+              "description": "Pre-create enrichment (> Fortinet FortiGuard SOCaaS > Enrich). The child receives the mapped drafts and returns the decorated list as `records`; an empty result makes the Adopt step keep the original drafts. The reference carries no ignore_errors (workflow_reference has none): a failed child fails the run and the window is re-read, the same at-least-once rule every other ingest step follows. Make the enrichment steps resilient instead (per-step ignore_errors inside the child).",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "674",
+              "left": "880",
+              "height": "248",
+              "width": "440",
+              "uuid": "31a19e17-ce95-526c-989f-d37d82c390f0",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Adopt Enriched Records",
+              "description": "Adopt the enriched list; an enrichment that returned nothing (or failed) falls back to the original drafts, so the write and its watermark cannot regress.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "942",
+              "left": "880",
+              "height": "116",
+              "width": "440",
+              "uuid": "44a8bb9a-107d-5636-9e16-a8ab8744c061",
               "recordTags": []
             },
             {
@@ -1441,11 +2609,11 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "674",
+              "top": "1078",
               "left": "880",
               "height": "182",
               "width": "440",
-              "uuid": "1fce5dab-3696-5337-a261-0cf1b26dc0a1",
+              "uuid": "30172e4a-9e84-586a-8a4b-c05755d1a8f1",
               "recordTags": []
             },
             {
@@ -1458,18 +2626,1112 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "876",
+              "top": "1280",
               "left": "880",
               "height": "94",
               "width": "440",
-              "uuid": "47c4aa4d-12bd-58e7-a219-a56aa8ec3b26",
+              "uuid": "6a92824d-0a3e-5d61-a9c7-c28b57ea8224",
               "recordTags": []
             }
           ],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "b4318e46-d852-5de1-8bc2-3bef42128a5a",
+          "uuid": "c0cede58-5c0d-5c8b-8b85-6c7703bd1f2c",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "> Fortinet FortiGuard SOCaaS > Sync",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [
+            "fortinet-socaas",
+            "sync",
+            "dataingestion"
+          ],
+          "description": "The scheduled half of ingestion: keeps every OPEN SOCaaS alert current between analyst actions. Portal comments land on the alert, analyst comments reach the portal (attribution-marked, so the feed never echoes its own writes), the portal closing an alert closes it here, severity and name drift update the record, new indicators are appended to the description for the platform's indicator extraction to pick up, new portal attachments are downloaded and filed (capped per run), and SOCaaS assets become asset records linked to the alert when the schema allows. Everything dedups off the alert's sourcedata snapshot, so a re-run is a no-op until the portal moves. Point a schedule at it (hourly is the documented interval).",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1796830823,
+          "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/4aa427e8-6c5e-5539-a616-617075aaadcd",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "requires_record": false,
+                "step_variables": {
+                  "input": {
+                    "params": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+              "group": null,
+              "uuid": "4aa427e8-6c5e-5539-a616-617075aaadcd"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get SOCaaS Alerts",
+              "description": null,
+              "arguments": {
+                "module": "alerts?$relationships=true&$fsr_max_relation_count=200&$limit=200",
+                "query": {
+                  "sort": [],
+                  "limit": 200,
+                  "logic": "AND",
+                  "filters": [
+                    {
+                      "type": "primitive",
+                      "field": "sourceId",
+                      "value": "",
+                      "operator": "neq",
+                      "_operator": "neq"
+                    },
+                    {
+                      "type": "primitive",
+                      "field": "source",
+                      "value": "Fortinet FortiGuard SOCaaS",
+                      "operator": "eq",
+                      "_operator": "eq"
+                    }
+                  ]
+                },
+                "checkboxFields": false
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928770",
+              "group": null,
+              "uuid": "ef18f2cc-bb54-5780-8c26-5402676b4500"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Configuration",
+              "description": null,
+              "arguments": {
+                "max_files_per_run": 10,
+                "max_indicators_per_note": 25,
+                "max_file_attempts": 3
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "0156d222-74f6-5f2b-94ac-9f4edac74181"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Portal Threads",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-socaas",
+                "operation": "get_comment_list",
+                "config": "",
+                "params": {
+                  "module": "alerts",
+                  "uuid": "{{ vars.item }}"
+                },
+                "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\"\n  }\n]",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Get Comment List",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "for_each": {
+                  "item": "{{ vars.steps.Get_SOCaaS_Alerts | map(attribute='sourceId') | list }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "512fbbd1-2e64-5f17-b98d-0f919f59679d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Portal Details",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-socaas",
+                "operation": "get_alert_details",
+                "config": "",
+                "params": {
+                  "alert_uuid": "{{ vars.item }}"
+                },
+                "ignore_errors": true,
+                "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"id\": 43871,\n    \"name\": \"Sample SOCaaS alert\",\n    \"status\": \"Confirmed\",\n    \"severity\": \"High\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n    \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"modified_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"IPS\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"name\": \"sample-asset\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [\n      {\n        \"portal_uuid\": \"att-0001\",\n        \"filename\": \"evidence.zip\"\n      }\n    ],\n    \"alerts\": []\n  }\n}",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Get Alert Details",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "for_each": {
+                  "item": "{{ vars.steps.Get_SOCaaS_Alerts | map(attribute='sourceId') | list }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "ae0e4e16-72b4-56ce-b80f-dc0cfc235acb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Build Sync Jobs",
+              "description": null,
+              "arguments": {
+                "sync_jobs": "{%- set alerts = vars.steps.Get_SOCaaS_Alerts | default([], true) -%}{%- set threads = vars.steps.Get_Portal_Threads | default([], true) -%}{%- set details = vars.steps.Get_Portal_Details | default([], true) -%}{%- set pulls = [] -%}{%- set pushes = [] -%}{%- set updates = [] -%}{%- set file_jobs = [] -%}{%- set pending_files = [] -%}{%- set dead_files = [] -%}{%- set asset_pairs = [] -%}{%- set asset_names = [] -%}{%- set skipped = [] -%}{%- set opens = [] -%}{%- for a in alerts -%}{%- set disp = ((a.status.itemValue if a.status is mapping else a.status) | default('', true) | string) -%}{%- set disp = ('' if disp.startswith('/') else disp) -%}{%- if (not disp) or ((disp | lower) == 'open') -%}{%- set _ = opens.append(1) -%}{%- set thread = (threads[loop.index0].data | default([], true)) if loop.index0 < (threads | length) else [] -%}{%- set det = (details[loop.index0].data | default({}, true)) if loop.index0 < (details | length) else {} -%}{%- set local = a.comments | default([], true) -%}{%- set bad = [] -%}{%- for l in local %}{% if l is not mapping or l.content is not defined %}{% set _ = bad.append(l) %}{% endif %}{% endfor -%}{%- set texts = [] -%}{%- for c in thread %}{% set _ = texts.append(c.content | default('', true) | striptags | trim) %}{% endfor -%}{%- if bad -%}{%- set _ = skipped.append(a.sourceId | default('', true) | string) -%}{%- else -%}{%- for c in thread -%}{%- set ctext = c.content | default('', true) | striptags | trim -%}{%- if 'From FortiSOAR \u00b7' not in ctext and ctext | length > 0 -%}{%- set marker = 'Synced from SOCaaS \u00b7 ' ~ (c.create_user | default('unknown', true) | string) ~ ' \u00b7 ' ~ (c.created_date | default('', true) | string) -%}{%- set seen = [] -%}{%- for l in local %}{% if marker in (l.content | default('', true) | string) %}{% set _ = seen.append(l) %}{% endif %}{% endfor -%}{%- if not seen -%}{%- set _ = pulls.append({'alert_iri': a['@id'], 'content': '<p><em>' ~ (marker | e) ~ '</em></p><p>' ~ (ctext | e) ~ '</p>'}) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- for l in local -%}{%- set lraw = l.content | default('', true) | string -%}{%- set ltext = lraw | striptags | trim -%}{%- set pushed = [] -%}{%- for t in texts %}{% if ltext | length > 0 and (('From FortiSOAR \u00b7 ' ~ ltext) in t) %}{% set _ = pushed.append(t) %}{% endif %}{% endfor -%}{%- if 'Synced from SOCaaS \u00b7 ' not in lraw and ltext | length > 0 and not pushed -%}{%- set _ = pushes.append({'portal_uuid': a.sourceId | default('', true) | string, 'content': 'From FortiSOAR \u00b7 ' ~ ltext}) -%}{%- endif -%}{%- endfor -%}{%- if det -%}{%- set snap = {} -%}{%- set raw = a.sourcedata | default('', true) | string -%}{%- if raw.startswith('{') %}{% set snap = raw | from_json | default({}, true) %}{% endif -%}{%- set merged = {} -%}{%- set _ = merged.update(snap) -%}{%- set _ = merged.update(det) -%}{%- set _ = merged.update({'socaas_events': det.events | default([], true), 'socaas_indicators': det.indicators | default([], true), 'socaas_assets': det.assets | default([], true), 'socaas_endpoints': det.endpoints | default([], true), 'socaas_forensics': det.forensic_analysis | default([], true), 'socaas_attachments': det.attachments | default([], true), 'socaas_detected_date': det.detected_date | default('', true), 'socaas_escalation_date': det.escalation_date | default('', true), 'socaas_comments': thread, 'socaas_last_comment_date': ((thread | map(attribute='created_date') | list | max) if thread else '')}) -%}{%- set flags = [] -%}{%- set oldstat = snap.status | default('', true) | string -%}{%- set newstat = det.status | default('', true) | string -%}{%- if oldstat and newstat and ((oldstat | lower) != (newstat | lower)) -%}{%- set _ = pulls.append({'alert_iri': a['@id'], 'content': '<p><em>Synced from SOCaaS \u00b7 status sync \u00b7 ' ~ (det.modified_date | default('', true) | string | e) ~ '</em></p><p>SOCaaS status changed from ' ~ (oldstat | e) ~ ' to ' ~ (newstat | e) ~ '.</p>'}) -%}{%- set _ = flags.append('status') -%}{%- endif -%}{%- set dstat = newstat | lower -%}{%- set isclose = (dstat.startswith('closed') or dstat == 'false positive') -%}{%- if isclose %}{% set _ = flags.append('close') %}{% endif -%}{%- set sevold = ((a.severity.itemValue if a.severity is mapping else a.severity) | default('', true) | string) -%}{%- set sevold = ('' if sevold.startswith('/') else sevold) -%}{%- set sevnew = det.severity | default('', true) | string -%}{%- set sevchanged = (sevnew | length > 0) and (sevold | length > 0) and ((sevold | lower) != (sevnew | lower)) -%}{%- if sevchanged %}{% set _ = flags.append('severity') %}{% endif -%}{%- set sevcur = (sevold if (sevold | length > 0) else sevnew) -%}{%- set newname = det.name | default('', true) | string -%}{%- set namechanged = (newname | length > 0) and (newname != (a.name | default('', true) | string)) -%}{%- if namechanged %}{% set _ = flags.append('name') %}{% endif -%}{%- set seenkeys = [] -%}{%- for i in snap.socaas_indicators | default([], true) %}{% if i is mapping %}{% set _ = seenkeys.append(((i.value | default('', true) | string) ~ '|' ~ (i.type | default('', true) | string))) %}{% endif %}{% endfor -%}{%- set newinds = [] -%}{%- for i in det.indicators | default([], true) -%}{%- if i is mapping -%}{%- set v = i.value | default('', true) | string -%}{%- set k = v ~ '|' ~ (i.type | default('', true) | string) -%}{%- if v and (k not in seenkeys) -%}{%- set _ = newinds.append(v) -%}{%- set _ = seenkeys.append(k) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- set newdesc = '' -%}{%- if newinds -%}{%- set cap = vars.max_indicators_per_note | default(25, true) | int -%}{%- set vals = newinds[:cap] -%}{%- set more = (newinds | length) - (vals | length) -%}{%- set newdesc = '<br>SOCaaS indicators (portal sync): ' ~ (vals | join(', ')) ~ ((', and ' ~ more ~ ' more') if more > 0 else '') -%}{%- set _ = flags.append('indicators') -%}{%- endif -%}{%- set fetched = snap.socaas_files_fetched | default([], true) -%}{%- set failedmap = snap.socaas_files_failed | default({}, true) -%}{%- for f in det.attachments | default([], true) -%}{%- if f is mapping -%}{%- set fl = (f.file if f.file is mapping else f) -%}{%- set fu = fl.portal_uuid | default('', true) | string -%}{%- if fu and (fu not in fetched) and (fu not in pending_files) -%}{%- set fentry = failedmap.get(fu, {}) if (failedmap is mapping) else {} -%}{%- set attempts = (fentry.attempts if fentry is mapping else 0) | default(0, true) | int -%}{%- if attempts >= (vars.max_file_attempts | default(3, true) | int) -%}{%- set _ = dead_files.append(fu) -%}{%- else -%}{%- set _ = file_jobs.append({'alert_iri': a['@id'], 'alert_uuid': a.sourceId | default('', true) | string, 'file': fl}) -%}{%- set _ = pending_files.append(fu) -%}{%- set _ = flags.append('file:' ~ fu) -%}{%- endif -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- set written = snap.socaas_assets_written | default([], true) -%}{%- set anames = [] -%}{%- for x in det.assets | default([], true) %}{% if x is mapping %}{% set _ = anames.append(x.name | default('', true) | string) %}{% endif %}{% endfor -%}{%- for x in det.endpoints | default([], true) %}{% if x is mapping %}{% set _ = anames.append(x.name | default('', true) | string) %}{% endif %}{% endfor -%}{%- for n in anames -%}{%- if n and (n not in written) and (n not in asset_names) -%}{%- set _ = asset_names.append(n) -%}{%- endif -%}{%- if n and (n not in written) -%}{%- set _ = asset_pairs.append({'alert_iri': a['@id'], 'name': n}) -%}{%- set _ = flags.append('asset:' ~ n) -%}{%- endif -%}{%- endfor -%}{%- if flags -%}{%- set upd = {'alert_iri': a['@id'], 'snapshot': merged, 'close': isclose, 'name': (newname if namechanged else (a.name | default('', true) | string)), 'severity': (sevnew if sevchanged else sevcur), 'description': ((a.description | default('', true) | string) ~ newdesc if newdesc else (a.description | default('', true) | string)), 'has_assets_field': ('assets' in a), 'existing_assets': (a.assets | default([], true))} -%}{%- set _ = updates.append(upd) -%}{%- endif -%}{%- endif -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- set capped = file_jobs[:vars.max_files_per_run | default(10, true) | int] -%}{%- set deferred = (file_jobs | length) - (capped | length) -%}{%- set file_uuids = [] -%}{%- for j in capped %}{% set _ = file_uuids.append(j.file.portal_uuid | default('', true) | string) %}{% endfor -%}{{ {'alerts': alerts | length, 'opens': opens | length, 'pulls': pulls, 'pushes': pushes, 'updates': updates, 'file_jobs': capped, 'file_uuids': file_uuids, 'deferred_files': deferred, 'asset_pairs': asset_pairs, 'asset_names': asset_names, 'skipped': skipped, 'dead_files': dead_files} }}"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "6ef4855e-dfb2-5a69-97e5-b8590279b064"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mirror to FortiSOAR",
+              "description": null,
+              "arguments": {
+                "ignore_errors": true,
+                "mock_result": "{\n  \"uuid\": \"00000000-0000-4000-8000-0000000000m1\",\n  \"content\": \"<p><em>Synced from SOCaaS \\u00b7 soc-analyst@fortinet.example \\u00b7 2026-03-06T19:39:55.411706Z</em></p><p>comment from the SOCaaS portal</p>\",\n  \"createUser\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"createDate\": \"2026-03-06T19:45:00.000000Z\"\n}",
+                "resource": {
+                  "content": "{{ vars.item.content }}",
+                  "alerts": [
+                    "{{ vars.item.alert_iri }}"
+                  ]
+                },
+                "collection": "/api/3/comments",
+                "for_each": {
+                  "item": "{{ vars.sync_jobs.pulls | default([], true) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "be531391-26a9-5f86-8009-c232bac070ef"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Download Evidence",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-socaas",
+                "operation": "download_files",
+                "config": "",
+                "params": {
+                  "files": "{{ vars.sync_jobs.file_uuids | default([], true) | toJSON }}"
+                },
+                "mock_result": "[\n  {\n    \"portal_uuid\": \"att-0001\",\n    \"ok\": true,\n    \"filename\": \"sample-evidence.png\",\n    \"content_type\": \"image/png\",\n    \"file_content\": \"c2FtcGxlIGV2aWRlbmNlIGJ5dGVz\"\n  },\n  {\n    \"portal_uuid\": \"att-0002\",\n    \"ok\": false,\n    \"error\": \"SOCaaS error on download file: RecordNotFound (no record for the given UUID)\"\n  }\n]",
+                "version": "1.1.4"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f627fd1d-e05d-5cd5-847d-917a065a1055"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Build Store Jobs",
+              "description": null,
+              "arguments": {
+                "store_jobs": "{%- set step = vars.steps.Download_Evidence | default({}, true) -%}{%- set outage = not (step is mapping and step.data is defined) -%}{%- set items = (step.data | default([], true)) if (not outage) else [] -%}{%- set byuuid = {} -%}{%- for j in vars.sync_jobs.file_jobs | default([], true) -%}{%- set _ = byuuid.update({(j.file.portal_uuid | default('', true) | string): j}) -%}{%- endfor -%}{%- set jobs = [] -%}{%- set fetched = [] -%}{%- set failures = [] -%}{%- if outage -%}{%- for j in vars.sync_jobs.file_jobs | default([], true) -%}{%- set _ = failures.append({'uuid': (j.file.portal_uuid | default('', true) | string), 'error': 'download step failed (connector error) - the batch download never answered', 'ledger': False}) -%}{%- endfor -%}{%- else -%}{%- for it in items -%}{%- if it is mapping -%}{%- set fu = it.portal_uuid | default('', true) | string -%}{%- set j = byuuid.get(fu, {}) if byuuid is mapping else {} -%}{%- if it.ok -%}{%- set _ = jobs.append({'alert_iri': j.alert_iri | default('', true), 'alert_uuid': j.alert_uuid | default('', true), 'file_uuid': fu, 'b64': it.file_content | default('', true) | string, 'filename': it.filename | default('socaas-evidence.bin', true) | string, 'mime': it.content_type | default('application/octet-stream', true) | string}) -%}{%- if fu %}{% set _ = fetched.append(fu) %}{% endif -%}{%- else -%}{%- set _ = failures.append({'uuid': fu, 'error': (it.error | default('', true) | string) | trim | truncate(160, true, '...'), 'ledger': True}) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- endif -%}{{ {'jobs': jobs, 'fetched': fetched, 'failed': (failures | map(attribute='uuid') | list), 'failures': failures, 'outage': outage} }}"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "033e4665-687d-5332-baf9-605465355574"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Store Files",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "create_file_from_string",
+                "config": "",
+                "params": {
+                  "contents": "{{ vars.item.b64 }}",
+                  "filename": "{{ vars.item.filename }}",
+                  "mimetype": "{{ vars.item.mime }}"
+                },
+                "ignore_errors": true,
+                "mock_result": "{\n  \"filename\": \"sample-evidence.png\",\n  \"content_length\": 100748,\n  \"content_type\": \"image/png\",\n  \"md5\": \"0000000000000000000000000000\",\n  \"sha1\": \"0000000000000000000000000000000000000000\",\n  \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "File: Create File from String",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "for_each": {
+                  "item": "{{ vars.store_jobs.jobs | default([], true) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "41680611-57d0-5e14-8681-9fe04fc2f69f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Wrap Attachments",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "create_cyops_attachment",
+                "config": "",
+                "params": {
+                  "filename": "{{ vars.item.filename }}",
+                  "name": "{{ vars.item.filename }}",
+                  "description": "SOCaaS evidence for alert {{ vars.item.alert_uuid }}"
+                },
+                "ignore_errors": true,
+                "mock_result": "{\n  \"@id\": \"/api/3/attachments/00000000-0000-4000-8000-0000000000e1\",\n  \"uuid\": \"00000000-0000-4000-8000-0000000000e1\",\n  \"name\": \"sample-evidence.png\"\n}",
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "File: Create Attachment from File",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "for_each": {
+                  "item": "{{ vars.store_jobs.jobs | default([], true) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "1420",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "03be488d-c6c1-5852-a7f9-af432093ab26"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Build Link Jobs",
+              "description": null,
+              "arguments": {
+                "link_jobs": "{%- set wraps = vars.steps.Wrap_Attachments | default([], true) -%}{%- set jobs = vars.store_jobs.jobs | default([], true) -%}{%- set links = [] -%}{%- for j in jobs -%}{%- set w = wraps[loop.index0] if loop.index0 < (wraps | length) else {} -%}{%- set rec = (w.data if (w is mapping and w.data is defined and w.data is mapping) else w) -%}{%- set iri = (rec['@id'] | default('', true) | string) if rec is mapping else '' -%}{%- if iri -%}{%- set _ = links.append({'attachment_iri': iri, 'alert_iri': j.alert_iri}) -%}{%- endif -%}{%- endfor -%}{{ {'links': links} }}"
+              },
+              "status": null,
+              "top": "1550",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "b1bb909d-088e-536a-9e32-82b4147ff248"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Link Evidence",
+              "description": null,
+              "arguments": {
+                "ignore_errors": true,
+                "mock_result": "{\n  \"uuid\": \"00000000-0000-4000-8000-0000000000e1\",\n  \"alerts\": [\n    \"/api/3/alerts/9827cab2-8c42-45fa-b468-22d9536a00ef\"\n  ]\n}",
+                "resource": {
+                  "alerts": [
+                    "{{ vars.item.alert_iri }}"
+                  ]
+                },
+                "collectionType": "/api/3/attachments",
+                "collection": "{{ vars.item.attachment_iri }}",
+                "for_each": {
+                  "item": "{{ vars.link_jobs.links | default([], true) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "1680",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
+              "group": null,
+              "uuid": "ccf425ed-0710-5b48-9f60-bc264f9a16ea"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find Assets",
+              "description": null,
+              "arguments": {
+                "module": "assets?$limit=1",
+                "query": {
+                  "sort": [],
+                  "limit": 1,
+                  "logic": "AND",
+                  "filters": [
+                    {
+                      "type": "primitive",
+                      "field": "name",
+                      "value": "{{ vars.item }}",
+                      "operator": "eq",
+                      "_operator": "eq"
+                    }
+                  ]
+                },
+                "checkboxFields": false,
+                "for_each": {
+                  "item": "{{ vars.sync_jobs.asset_names | default([], true) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "1810",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928770",
+              "group": null,
+              "uuid": "942c8e3a-324c-5866-912b-c75f999d58fb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Asset Plan",
+              "description": null,
+              "arguments": {
+                "asset_plan": "{%- set finds = vars.steps.Find_Assets | default([], true) -%}{%- set byname = {} -%}{%- set missing = [] -%}{%- for n in vars.sync_jobs.asset_names | default([], true) -%}{%- set r = finds[loop.index0] if loop.index0 < (finds | length) else {} -%}{%- set rd = (r.data if (r is mapping and r.data is defined) else r) -%}{%- set rows = (rd if (rd is sequence and rd is not string and rd is not mapping) else []) -%}{%- set iri = ((rows[0]['@id'] | default('', true) | string)) if rows else '' -%}{%- if iri -%}{%- set _ = byname.update({n: iri}) -%}{%- else -%}{%- set _ = missing.append(n) -%}{%- endif -%}{%- endfor -%}{{ {'byname': byname, 'missing': missing} }}"
+              },
+              "status": null,
+              "top": "1940",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "88639bec-2e86-538d-ab28-3a4efdc5b9ba"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Missing Assets",
+              "description": null,
+              "arguments": {
+                "ignore_errors": true,
+                "mock_result": "{\n  \"@id\": \"/api/3/assets/00000000-0000-4000-8000-0000000000a1\",\n  \"uuid\": \"00000000-0000-4000-8000-0000000000a1\",\n  \"name\": \"sample-asset\"\n}",
+                "resource": {
+                  "name": "{{ vars.item }}"
+                },
+                "collection": "/api/3/assets",
+                "for_each": {
+                  "item": "{{ vars.asset_plan.missing | default([], true) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "2070",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "08d1fd4d-f53e-51cb-8bec-d8a9b70cd4c6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Resolve Updates",
+              "description": null,
+              "arguments": {
+                "sync_updates": "{%- set ups = vars.sync_jobs.updates | default([], true) -%}{%- set created = vars.steps.Create_Missing_Assets | default([], true) -%}{%- set byname = vars.asset_plan.byname | default({}, true) -%}{%- set missing = vars.asset_plan.missing | default([], true) -%}{%- for i in range(missing | length) -%}{%- set c = created[i] if i < (created | length) else {} -%}{%- set cd = (c.data if (c is mapping and c.data is defined) else c) -%}{%- set iri = (cd['@id'] | default('', true) | string) if cd is mapping else '' -%}{%- if (not iri) and cd is mapping -%}{%- set cu = cd.uuid | default('', true) | string -%}{%- if cu %}{% set iri = '/api/3/assets/' ~ cu %}{% endif -%}{%- endif -%}{%- if iri %}{% set _ = byname.update({missing[i]: iri}) %}{% endif -%}{%- endfor -%}{%- set out = [] -%}{%- set links = [] -%}{%- for u in ups -%}{%- set snap = u.snapshot | default({}, true) -%}{%- set myfetched = [] -%}{%- for j in vars.store_jobs.jobs | default([], true) -%}{%- if (j.alert_iri == u.alert_iri) and (j.file_uuid | default('', true) | string) -%}{%- set _ = myfetched.append(j.file_uuid) -%}{%- endif -%}{%- endfor -%}{%- if myfetched -%}{%- set _ = snap.update({'socaas_files_fetched': (snap.socaas_files_fetched | default([], true)) + myfetched}) -%}{%- endif -%}{%- set myfailed = {} -%}{%- for fl in vars.store_jobs.failures | default([], true) -%}{%- if fl is mapping and (fl.ledger | default(False, true)) -%}{%- set fu = fl.uuid | default('', true) | string -%}{%- if fu -%}{%- for j in vars.sync_jobs.file_jobs | default([], true) -%}{%- if (j.file.portal_uuid | default('', true) | string) == fu and (j.alert_iri == u.alert_iri) -%}{%- set oldmap = snap.socaas_files_failed | default({}, true) -%}{%- set prev = oldmap.get(fu, {}) if oldmap is mapping else {} -%}{%- set pa = (prev.attempts if prev is mapping else 0) | default(0, true) | int -%}{%- set _ = myfailed.update({fu: {'attempts': pa + 1, 'error': fl.error | default('', true) | string}}) -%}{%- endif -%}{%- endfor -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- if myfailed -%}{%- set oldfailed = snap.socaas_files_failed | default({}, true) -%}{%- set mergedfailed = (oldfailed if oldfailed is mapping else {}) -%}{%- set _ = mergedfailed.update(myfailed) -%}{%- set _ = snap.update({'socaas_files_failed': mergedfailed}) -%}{%- endif -%}{%- set mynames = [] -%}{%- set myiris = [] -%}{%- for p in vars.sync_jobs.asset_pairs | default([], true) -%}{%- if p.alert_iri == u.alert_iri -%}{%- set iri = byname[p.name] | default('', true) | string -%}{%- if iri -%}{%- set _ = mynames.append(p.name) -%}{%- set _ = myiris.append(iri) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- if mynames -%}{%- set _ = snap.update({'socaas_assets_written': (snap.socaas_assets_written | default([], true)) + mynames}) -%}{%- endif -%}{%- set _ = out.append({'alert_iri': u.alert_iri, 'sourcedata': snap | toJSON, 'name': u.name, 'severity': u.severity, 'description': u.description, 'status': ('Closed' if u.close else 'Open')}) -%}{%- if u.has_assets_field and myiris -%}{%- set _ = links.append({'alert_iri': u.alert_iri, 'iris': (u.existing_assets | default([], true)) + myiris}) -%}{%- endif -%}{%- endfor -%}{{ {'updates': out, 'asset_links': links} }}"
+              },
+              "status": null,
+              "top": "2200",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c55fc43a-e8a9-5e2e-ab3c-a7c82db0f844"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Update Synced Alerts",
+              "description": null,
+              "arguments": {
+                "ignore_errors": true,
+                "mock_result": "{\n  \"uuid\": \"9827cab2-8c42-45fa-b468-22d9536a00ef\",\n  \"sourcedata\": \"{}\"\n}",
+                "resource": {
+                  "sourcedata": "{{ vars.item.sourcedata }}",
+                  "name": "{{ vars.item.name }}",
+                  "severity": "{{ 'Severity' | picklist(vars.item.severity) }}",
+                  "description": "{{ vars.item.description }}",
+                  "status": "{{ 'AlertStatus' | picklist(vars.item.status) }}"
+                },
+                "collectionType": "/api/3/alerts",
+                "collection": "{{ vars.item.alert_iri }}",
+                "for_each": {
+                  "item": "{{ vars.sync_updates.updates | default([], true) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "2330",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
+              "group": null,
+              "uuid": "e3fdc12d-a6d1-59c8-9fb8-e054560a05b9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Link Assets to Alerts",
+              "description": null,
+              "arguments": {
+                "ignore_errors": true,
+                "mock_result": "{\n  \"uuid\": \"9827cab2-8c42-45fa-b468-22d9536a00ef\",\n  \"assets\": [\n    \"/api/3/assets/00000000-0000-4000-8000-0000000000a1\"\n  ]\n}",
+                "resource": {
+                  "assets": "{{ vars.item.iris }}"
+                },
+                "collectionType": "/api/3/alerts",
+                "collection": "{{ vars.item.alert_iri }}",
+                "for_each": {
+                  "item": "{{ vars.sync_updates.asset_links | default([], true) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "2460",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
+              "group": null,
+              "uuid": "9184000d-618b-5591-b895-d11a0c501fe9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Push to Portal",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-socaas",
+                "operation": "create_comment",
+                "config": "",
+                "params": {
+                  "module": "alerts",
+                  "uuid": "{{ vars.item.portal_uuid }}",
+                  "content": "{{ vars.item.content }}"
+                },
+                "ignore_errors": true,
+                "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 comment from the SOCaaS portal\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
+                "version": "1.1.4",
+                "name": "Fortinet FortiGuard SOCaaS",
+                "operationTitle": "Create Comment",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "for_each": {
+                  "item": "{{ vars.sync_jobs.pushes | default([], true) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "2590",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "2851fea4-2138-590b-b8bf-d8a4311c83ca"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "DONE",
+              "description": null,
+              "arguments": {
+                "sync_summary": "{{ vars.sync_jobs.alerts | default(0, true) }} SOCaaS alert(s) fetched, {{ vars.sync_jobs.opens | default(0, true) }} in the open scope; {{ vars.sync_jobs.pulls | default([], true) | length }} comment(s)/note(s) mirrored into FortiSOAR; {{ vars.sync_jobs.pushes | default([], true) | length }} comment(s) pushed to the portal; {{ vars.sync_updates.updates | default([], true) | length }} alert(s) updated; {{ vars.sync_jobs.updates | default([], true) | selectattr('close') | list | length }} alert(s) closed from the portal; {{ vars.store_jobs.jobs | default([], true) | length }} evidence file(s) filed ({{ vars.sync_jobs.deferred_files | default(0, true) }} deferred to the next run, {{ vars.store_jobs.failed | default([], true) | length }} download(s) failed this run: {{ vars.store_jobs.failed | default([], true) | join(', ') }}; {{ vars.sync_jobs.dead_files | default([], true) | length }} file(s) no longer retried after {{ vars.max_file_attempts | default(3, true) }} failed attempt(s): {{ vars.sync_jobs.dead_files | default([], true) | join(', ') }}); {{ vars.sync_jobs.asset_names | default([], true) | length }} asset record(s) found-or-created, {{ vars.sync_updates.asset_links | default([], true) | length }} alert(s) linked to assets; {{ vars.sync_jobs.skipped | default([], true) | length }} alert(s) skipped (unreadable local comment shape)."
+              },
+              "status": null,
+              "top": "2720",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c44488c6-f880-5442-a635-5e5b12a994e3"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Get SOCaaS Alerts",
+              "targetStep": "/api/3/workflow_steps/ef18f2cc-bb54-5780-8c26-5402676b4500",
+              "sourceStep": "/api/3/workflow_steps/4aa427e8-6c5e-5539-a616-617075aaadcd",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0ead01c4-342f-5932-afe7-d063e7b1451b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get SOCaaS Alerts -> Configuration",
+              "targetStep": "/api/3/workflow_steps/0156d222-74f6-5f2b-94ac-9f4edac74181",
+              "sourceStep": "/api/3/workflow_steps/ef18f2cc-bb54-5780-8c26-5402676b4500",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "3919150d-88f1-554b-9fc0-54d18c556950"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Configuration -> Get Portal Threads",
+              "targetStep": "/api/3/workflow_steps/512fbbd1-2e64-5f17-b98d-0f919f59679d",
+              "sourceStep": "/api/3/workflow_steps/0156d222-74f6-5f2b-94ac-9f4edac74181",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "27e62832-9faa-5b8f-b255-40d1976f542b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Portal Threads -> Get Portal Details",
+              "targetStep": "/api/3/workflow_steps/ae0e4e16-72b4-56ce-b80f-dc0cfc235acb",
+              "sourceStep": "/api/3/workflow_steps/512fbbd1-2e64-5f17-b98d-0f919f59679d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4be9b6ba-cb10-5e76-af76-93cd830a68f1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Portal Details -> Build Sync Jobs",
+              "targetStep": "/api/3/workflow_steps/6ef4855e-dfb2-5a69-97e5-b8590279b064",
+              "sourceStep": "/api/3/workflow_steps/ae0e4e16-72b4-56ce-b80f-dc0cfc235acb",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "360b2bdd-3e25-52a1-8603-98c3bf13b25a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Build Sync Jobs -> Mirror to FortiSOAR",
+              "targetStep": "/api/3/workflow_steps/be531391-26a9-5f86-8009-c232bac070ef",
+              "sourceStep": "/api/3/workflow_steps/6ef4855e-dfb2-5a69-97e5-b8590279b064",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "16672994-21d9-5255-8540-dd92a9c853d1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mirror to FortiSOAR -> Download Evidence",
+              "targetStep": "/api/3/workflow_steps/f627fd1d-e05d-5cd5-847d-917a065a1055",
+              "sourceStep": "/api/3/workflow_steps/be531391-26a9-5f86-8009-c232bac070ef",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "22502ba9-64ec-5dac-9c6d-03e6c36e913b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Download Evidence -> Build Store Jobs",
+              "targetStep": "/api/3/workflow_steps/033e4665-687d-5332-baf9-605465355574",
+              "sourceStep": "/api/3/workflow_steps/f627fd1d-e05d-5cd5-847d-917a065a1055",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ad888d8c-9e8e-5063-8793-29ea2dc3f5f5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Build Store Jobs -> Store Files",
+              "targetStep": "/api/3/workflow_steps/41680611-57d0-5e14-8681-9fe04fc2f69f",
+              "sourceStep": "/api/3/workflow_steps/033e4665-687d-5332-baf9-605465355574",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7a5e479d-042c-5a89-9a17-ec6d04c485f7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Store Files -> Wrap Attachments",
+              "targetStep": "/api/3/workflow_steps/03be488d-c6c1-5852-a7f9-af432093ab26",
+              "sourceStep": "/api/3/workflow_steps/41680611-57d0-5e14-8681-9fe04fc2f69f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1adf34a7-10b0-5260-baac-b63a2b3e7b34"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Wrap Attachments -> Build Link Jobs",
+              "targetStep": "/api/3/workflow_steps/b1bb909d-088e-536a-9e32-82b4147ff248",
+              "sourceStep": "/api/3/workflow_steps/03be488d-c6c1-5852-a7f9-af432093ab26",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7705e2a2-b1ef-5f9f-934f-1834f2c1f7bc"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Build Link Jobs -> Link Evidence",
+              "targetStep": "/api/3/workflow_steps/ccf425ed-0710-5b48-9f60-bc264f9a16ea",
+              "sourceStep": "/api/3/workflow_steps/b1bb909d-088e-536a-9e32-82b4147ff248",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "63cc6039-09b1-5565-b02a-eb9fa0b2e3b0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Link Evidence -> Find Assets",
+              "targetStep": "/api/3/workflow_steps/942c8e3a-324c-5866-912b-c75f999d58fb",
+              "sourceStep": "/api/3/workflow_steps/ccf425ed-0710-5b48-9f60-bc264f9a16ea",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "cc07d61d-6403-536f-8b4d-752dec29c660"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find Assets -> Asset Plan",
+              "targetStep": "/api/3/workflow_steps/88639bec-2e86-538d-ab28-3a4efdc5b9ba",
+              "sourceStep": "/api/3/workflow_steps/942c8e3a-324c-5866-912b-c75f999d58fb",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0d18d3ec-2bf8-5338-b9d2-2b92f53469e4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Asset Plan -> Create Missing Assets",
+              "targetStep": "/api/3/workflow_steps/08d1fd4d-f53e-51cb-8bec-d8a9b70cd4c6",
+              "sourceStep": "/api/3/workflow_steps/88639bec-2e86-538d-ab28-3a4efdc5b9ba",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "90de54b7-e558-54eb-9f26-4a61dc587443"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create Missing Assets -> Resolve Updates",
+              "targetStep": "/api/3/workflow_steps/c55fc43a-e8a9-5e2e-ab3c-a7c82db0f844",
+              "sourceStep": "/api/3/workflow_steps/08d1fd4d-f53e-51cb-8bec-d8a9b70cd4c6",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c875e444-6091-5e1f-8526-8fc0959800cf"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Resolve Updates -> Update Synced Alerts",
+              "targetStep": "/api/3/workflow_steps/e3fdc12d-a6d1-59c8-9fb8-e054560a05b9",
+              "sourceStep": "/api/3/workflow_steps/c55fc43a-e8a9-5e2e-ab3c-a7c82db0f844",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2792fcd5-42b4-5c14-acce-3ec9fb4348ad"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Update Synced Alerts -> Link Assets to Alerts",
+              "targetStep": "/api/3/workflow_steps/9184000d-618b-5591-b895-d11a0c501fe9",
+              "sourceStep": "/api/3/workflow_steps/e3fdc12d-a6d1-59c8-9fb8-e054560a05b9",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ba8014c0-e2a8-57b0-8944-2afc2b97fac2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Link Assets to Alerts -> Push to Portal",
+              "targetStep": "/api/3/workflow_steps/2851fea4-2138-590b-b8bf-d8a4311c83ca",
+              "sourceStep": "/api/3/workflow_steps/9184000d-618b-5591-b895-d11a0c501fe9",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "476a3d8c-3ff5-5e0a-813e-5b777895f10a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Push to Portal -> DONE",
+              "targetStep": "/api/3/workflow_steps/c44488c6-f880-5442-a635-5e5b12a994e3",
+              "sourceStep": "/api/3/workflow_steps/2851fea4-2138-590b-b8bf-d8a4311c83ca",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c79af848-e5f1-525f-adf7-57ef83811d0e"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Start",
+              "description": "No module: the schedule fires this playbook, not an analyst and not a record. Everything below keys off the records Ingest created.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "120",
+              "left": "540",
+              "height": "116",
+              "width": "440",
+              "uuid": "9c12efc3-3302-586f-ada2-a45051ae0410",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Get SOCaaS Alerts",
+              "description": "Every alert the ingestion created, OPEN only. Its Create Record writes sourceId AND source, and both filters are needed - other sources can write a sourceId too (a FortiSIEM event UUID, say), and calling the portal with that would fail the run. The open-only scope is applied against each record's own status display value in Build Sync Jobs rather than as a picklist filter here: picklist query semantics differ per box, and a client-side check cannot silently match nothing. relationships: true expands each alert's comments (the local side of the comment dedup) and carries the fields the diff reads. 200 is the ceiling; raise it with the schedule interval if the open volume grows past it.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "256",
+              "left": "540",
+              "height": "314",
+              "width": "440",
+              "uuid": "27f57de8-66c4-5a54-936e-132df1a31adb",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Configuration",
+              "description": "The sync's knobs. Edit here: how many portal files one run may download (the rest stay pending and retry on the next run), how many new indicators one description line may carry (the rest are named as a count), and how many runs a file may fail its download before the sync gives up on it (the portal purges old attachments - a RecordNotFound file retries twice more, then drops out of scope and is reported in every summary until someone clears it from the snapshot).",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "590",
+              "left": "540",
+              "height": "248",
+              "width": "440",
+              "uuid": "7eba456e-d6c2-5740-acc2-1d0223e21d29",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Get Portal Threads",
+              "description": "One GET per alert, in the same order as Get SOCaaS Alerts, so the later steps stitch the two lists back together by position. No ignore_errors ON PURPOSE: the local-vs-portal comparison IS the loop prevention - running with an empty thread for one alert would re-push that alert's whole local thread as duplicates. A failed run is the safe failure; the next schedule run picks the window back up.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "858",
+              "left": "540",
+              "height": "204",
+              "width": "440",
+              "uuid": "5475718e-a4db-5e3d-bf58-4dcfaad00c2d",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Get Portal Details",
+              "description": "One GET per alert: the detail the whole non-comment diff reads (status, severity, name, indicators, attachments, assets). ignore_errors ON PURPOSE, and the asymmetry with Get Portal Threads is deliberate: a missed thread would corrupt the push dedup (duplicates), while a missed detail only means no drift check for that alert this round.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1082",
+              "left": "540",
+              "height": "182",
+              "width": "440",
+              "uuid": "6f0b3a6e-5ff9-5473-8525-21d27c987fc7",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Build Sync Jobs",
+              "description": "The whole diff in one expression: comments both ways (three-sided loop prevention), the status-drift note, the close (independent of the note, so a portal closure is applied even when the note already fired), severity and name drift, new indicators for the description line, new attachments for the download cap, and new asset names for find-or-create. Everything keys off the alert's sourcedata snapshot, so a re-run is a no-op until the portal moves. Alerts whose local comments are unreadable are skipped, not failed.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1284",
+              "left": "540",
+              "height": "248",
+              "width": "440",
+              "uuid": "64d17ab1-32da-54ab-9642-4e610ac86c40",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Mirror to FortiSOAR",
+              "description": "Writes the pull list as real comments on the alert, attribution line first so the analyst sees who said what on the portal and when. One comment per job; ignore_errors is safe here BECAUSE of the marker - a mirror that failed to write simply does not exist locally, so the next run re-attempts it instead of duplicating.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1552",
+              "left": "540",
+              "height": "182",
+              "width": "440",
+              "uuid": "07099986-3fd6-52f4-bfbf-dd89dee9e282",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Download Evidence",
+              "description": "ONE batched call for every pending portal attachment (capped by Configuration): the connector returns one outcome per uuid, in order - ok=true carries the file bytes, ok=false carries the portal's error text. This is deliberately NOT a for_each loop: live-verified on 8.0.1, a partially-failed for_each connector step collapses its result into a single error object, which would lose the successful downloads and let one dead file's failures eventually retire downloadable ones through the retry ledger. A total step failure (connector outage) reads as no data envelope: Build Store Jobs counts every job failed but flags them ledger=false, so an outage never advances the attempt ledger - the files simply retry when the connector is back. The downloadable uuid is the FILE's portal uuid - the attachment record's own portal_uuid is a different record and the portal answers RecordNotFound for it (live-verified: the portal's attachment entry carries BOTH - the record's at the top level, the file's nested under file).",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1754",
+              "left": "540",
+              "height": "360",
+              "width": "440",
+              "uuid": "2b9d58e5-7d01-5950-9cc8-575f7ac43776",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Build Store Jobs",
+              "description": "Pairs the download envelopes with their jobs by position: one store job per envelope that actually carries file bytes, plus the fetched uuid list (only these get marked in the snapshot, so a failed download retries). Anything else is counted as failed and left alone.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2134",
+              "left": "540",
+              "height": "160",
+              "width": "440",
+              "uuid": "77811d10-af7c-5748-958b-792f7e5e75f2",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Store Files",
+              "description": "Writes each downloaded file into FortiSOAR's file store, one per job, in job order. The contents ride base64 exactly as the download returned them. ignore_errors: a file the store refuses must not sink the rest; its wrap fails too and the DONE summary counts it.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2314",
+              "left": "540",
+              "height": "160",
+              "width": "440",
+              "uuid": "cca38095-1e9e-5e54-a408-e7319fb6516a",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Wrap Attachments",
+              "description": "Turns each stored file into a real attachment record (the module the alert links), one per job, in job order - filename picks the stored file up by name. ignore_errors: a wrap that fails leaves the file in the store unattached; the DONE summary counts it and the next run's find-or-create is safe.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2494",
+              "left": "540",
+              "height": "182",
+              "width": "440",
+              "uuid": "1e3feece-6b32-537b-87a9-f00324bdb03e",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Build Link Jobs",
+              "description": "Pairs the wrap results back to their alerts by position: one link job per attachment record that was actually created.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2696",
+              "left": "540",
+              "height": "116",
+              "width": "440",
+              "uuid": "af7f774c-6c3b-5665-b491-ecfb5c2089a5",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Link Evidence",
+              "description": "Files the SOC's evidence on the alert: one update per attachment, adding the alert to the attachment's alerts. ignore_errors is safe: a missed link leaves the attachment in the Attachments module (nothing is lost) and the next run re-links it.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2832",
+              "left": "540",
+              "height": "160",
+              "width": "440",
+              "uuid": "08139aef-6cb7-52d5-9462-f471071db1a8",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Find Assets",
+              "description": "One query per new asset name (deduped across the run), so an asset the box already has is reused instead of duplicated. Keyed on name: SOCaaS assets and endpoints both arrive as display names.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "3012",
+              "left": "540",
+              "height": "138",
+              "width": "440",
+              "uuid": "83a6e35b-d9e2-5392-bc94-2f7f4de5e619",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Asset Plan",
+              "description": "Name -> asset IRI for the ones the box already has; the rest become create jobs.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "3170",
+              "left": "540",
+              "height": "94",
+              "width": "440",
+              "uuid": "3cb12698-7838-5d8a-89fd-de4a9e3e80ab",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Create Missing Assets",
+              "description": "Creates the asset records the box does not have yet, one per missing name, in plan order. ignore_errors: a failed create only means that name is not linked this round; the snapshot is not advanced for it, so the next run retries.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "3284",
+              "left": "540",
+              "height": "138",
+              "width": "440",
+              "uuid": "37638308-8634-5600-8c7f-e1e3ba950159",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Resolve Updates",
+              "description": "Stitches the run's outcomes into the final per-alert write jobs: the merged snapshot with the fetched file uuids and written asset names added (only successful downloads and resolvable assets advance it), the new-or-current display values for the fields (a run with no drift writes the same value back - a no-op), and the asset-link jobs for boxes whose alerts module has the assets relationship.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "3442",
+              "left": "540",
+              "height": "204",
+              "width": "440",
+              "uuid": "8aab1227-9d99-5e18-bf4e-b967e4227c6d",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Update Synced Alerts",
+              "description": "The sync's whole write, one update per drifted alert: the advanced snapshot, the drifted (or current) name and severity, the description with the new indicator line, and the status (Closed when the portal closed the alert - the portal owns the escalation lifecycle; Open otherwise, which is a no-op on the open alerts this playbook walks). ignore_errors: a failed write means the snapshot did not advance, so the next run re-attempts the same delta instead of losing it - the same at-least-once rule every other step here follows.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "3666",
+              "left": "540",
+              "height": "270",
+              "width": "440",
+              "uuid": "9ee7d90a-93f7-5dd2-bbed-5f8fda1a196f",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Link Assets to Alerts",
+              "description": "Links the new asset records on boxes whose alerts module has the assets relationship (Resolve Updates only builds jobs for those). ignore_errors is safe: the asset records exist either way, and a box without the field never produces a job here.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "3956",
+              "left": "540",
+              "height": "160",
+              "width": "440",
+              "uuid": "b8acf58f-4a04-536a-87ab-4fe74466f449",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Push to Portal",
+              "description": "The outbound half: analyst comments written in FortiSOAR reach the Fortinet SOC team, each led by the \"From FortiSOAR\" attribution so the pull side never mirrors them back (loop prevention, side 1 again; the portal has no comment tags, so the attribution rides in the text). ignore_errors is safe for the same reason the mirror loop's is: an unpushed comment is not on the portal thread, so the next run's content match re-attempts it. The connector throttles POSTs to SOCaaS's 5-per-minute cap; a backlog longer than the cap finishes over consecutive runs.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "4136",
+              "left": "540",
+              "height": "270",
+              "width": "440",
+              "uuid": "f7d66647-33fa-5caa-bdb3-fc93a73fbbf4",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: DONE",
+              "description": "Terminal step. The counts are the run's receipt: what was checked, what moved in each direction, and what was skipped or deferred.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "4426",
+              "left": "540",
+              "height": "116",
+              "width": "440",
+              "uuid": "aa6da867-b5db-52e7-8373-9430c2ea9e9f",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "edf205d9-7fec-535f-b30d-1c7fdff8e592",
           "owners": [],
           "isPrivate": false
         }

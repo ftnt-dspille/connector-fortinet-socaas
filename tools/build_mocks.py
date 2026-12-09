@@ -45,6 +45,8 @@ SUCCESS_PARAMS = {
     "get_comment_list": {"module": "alerts", "uuid": ALERT_UUID},
     "create_comment": {"module": "alerts", "uuid": ALERT_UUID, "content": "closing from FortiSOAR"},
     "download_file": {"module": "attachment", "file_portal_uuid": "2b3f59cf-5043-467c-b2db-641ad11adcd0"},
+    "download_files": {"files": ["2b3f59cf-5043-467c-b2db-641ad11adcd0",
+                                 "00000000-0000-4000-8000-00000000dead"]},
     "get_service_request_list": {},
     "create_service_request": {"title": "api-whitelistrequest", "type": "whitelistrequest",
                                "notification": "user@sample.invalid", "notes": "please whitelist"},
@@ -80,6 +82,10 @@ def _error_case(operation, fake, config):
         return {"module": "alerts", "uuid": ALERT_UUID}, "rate_limit_get"
     if operation == "download_file":
         return {"module": "attachment", "file_portal_uuid": "00000000-0000-4000-8000-00000000ffff"}, None
+    if operation == "download_files":
+        # per-file failures never raise (they are the point); the
+        # representative error is the malformed-input guard
+        return {"files": "not-a-list"}, None
     if operation == "update_alert_status":
         # a closed alert cannot be moved out of its closed state: close it first
         def setup(f, c):

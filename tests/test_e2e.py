@@ -20,6 +20,7 @@ VERSION = json.loads((REPO / "info.json").read_text())["version"]
 ALERT_UUID = "3a90b295-c110-4333-a361-469789cb5b16"
 SR_UUID = "04ad3519-e1a2-438f-b2b5-1299ea32893c"
 ATTACHMENT_FPU = "2b3f59cf-5043-467c-b2db-641ad11adcd0"
+MISSING_FPU = "00000000-0000-4000-8000-00000000dead"
 
 # operation -> (params, what to assert about the validated output beyond the model)
 CASES = {
@@ -34,6 +35,9 @@ CASES = {
                        lambda out: out.content == "closing from FortiSOAR"),
     "download_file": ({"module": "attachment", "file_portal_uuid": ATTACHMENT_FPU},
                       lambda out: out.file_content and out.filename),
+    "download_files": ({"files": [ATTACHMENT_FPU, MISSING_FPU]},
+                       lambda out: len(out) == 2 and out[0].ok and out[0].file_content
+                       and not out[1].ok and "RecordNotFound" in (out[1].error or "")),
     "get_service_request_list": ({}, lambda out: isinstance(out, list)),
     "create_service_request": ({"title": "api-whitelistrequest", "type": "whitelistrequest",
                                 "notification": "user@sample.invalid", "notes": "please whitelist"},
@@ -69,6 +73,8 @@ def test_execute_end_to_end(fake, config, operation):
     ("get_comment_list", {"module": "bogus", "uuid": ALERT_UUID}, "module"),
     ("create_comment", {"module": "alerts", "uuid": ALERT_UUID}, "content"),
     ("download_file", {"module": "attachment"}, "file_portal_uuid"),
+    ("download_files", {}, "files"),
+    ("download_files", {"files": ["not-a-uuid"]}, "files"),
     ("create_service_request", {"title": "t", "type": "whitelistrequest"}, "notification"),
     ("create_onboarding_request", {"payload": {}}, "client_name"),
     ("get_alert_list", {"created_date_from": "yesterday"}, "created_date_from"),

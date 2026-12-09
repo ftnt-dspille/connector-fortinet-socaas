@@ -1,7 +1,7 @@
 # Setting up the Fortinet FortiGuard SOCaaS connector
 
 This guide walks through the full setup on a FortiSOAR 8.0.1 appliance: install,
-configure, verify, schedule the data ingestion, and use the two sample use-case
+configure, verify, schedule the data ingestion, and use the sample use-case
 playbooks. The FortiSOAR screenshots are from a live appliance with the
 connector installed and configured; the FortiCloud screenshots are from the IAM
 area of the FortiCloud portal.
@@ -140,9 +140,12 @@ Ingestion page once you are happy with the mapping:
 
 What the wizard leaves behind, end to end:
 
-1. A three-playbook chain scoped to your configuration: Fetch (the connector's
-   Get Alert List over a time window), Ingest (upsert into the `alerts`
-   module), and the orchestration between them.
+1. A five-playbook chain scoped to your configuration: Fetch (the connector's
+   Get Alert List over a time window), Enrich (per alert: the current SOCaaS
+   detail and comment thread), Ingest (upsert into the `alerts` module), the
+   orchestration between them, and **Sync** - the scheduled half that keeps
+   every open alert current between wizard runs (see
+   [Keep the open alerts current](#keep-the-open-alerts-current-sync-scheduled-hourly)).
 2. The first run backfills **7 days** of alerts (configurable in the Fetch
    playbook's Configuration step). After that, every run reads from the
    last-pull-time watermark, minus a 5 minute overlap, so nothing is missed
@@ -150,11 +153,13 @@ What the wizard leaves behind, end to end:
 3. Ingest upserts keyed on `sourceId` (the SOCaaS alert UUID), so re-runs
    never duplicate. It is create-only by design: SOCaaS windows alerts on
    their creation date, which never changes, so a status change on the SOCaaS
-   side does not re-enter the ingestion window. The use-case playbooks carry
-   SOCaaS-side state back on demand.
+   side does not re-enter the ingestion window. The Enrich step and the
+   Sync playbook carry SOCaaS-side state forward instead.
 4. **Client UUID (MSSP only)**: leave empty to ingest every alert the account
    can see (the account-level list covers all MSSP clients), or set it to one
    client's UUID from the Get Client List operation to scope ingestion.
+
+![The five-playbook ingestion chain: Init Macros, Fetch, Enrich, Ingest, and the scheduled Sync](images/ingestion-chain.svg)
 
 ## Check what landed
 
@@ -169,41 +174,109 @@ that the playbooks key on:
 
 ![One SOCaaS alert's detail](images/alert-detail.png)
 
-The description carries the SOCaaS-side summary (type, SLA, status, the
-escalation path, and the analysis recommendation), plus the SOC report as an
-attachment when the SOC team published one. The escalation path value is
-masked in this screenshot.
+The description is the alert's detail view: the SOCaaS-side summary (type,
+SLA, status, the escalation path and the analysis recommendation) followed by
+what the Enrich step pulled from the portal at ingest time - detection and
+escalation dates, the correlation counts (events, indicators, assets,
+endpoints, attachments), the first indicators with their types, and the
+SOCaaS comment thread with author and timestamp per comment. The escalation
+path value is masked in this screenshot. The raw portal detail also stays on
+the alert in its `sourcedata` field, and every use-case playbook re-pulls the
+current portal state when it runs, so the description is the ingest-time
+snapshot, never a stale copy.
 
 ## Use-case playbooks
 
 The connector also installs a playbook collection, **SOC Use Cases - Fortinet
-FortiGuard SOCaaS**, with two sample playbooks:
+FortiGuard SOCaaS**, with three playbooks - the decisions and actions an
+analyst takes on a SOCaaS escalation, including containment on the customer's
+FortiGate:
 
 ![The SOC Use Cases collection](images/use-case-playbooks.png)
 
-Both ship **inactive**; slide the toggle to Active on the playbook list when
-you are ready to use them.
+All three ship **inactive**; slide the toggle to Active on the playbook list
+when you are ready to use them. (The collection shipped six playbooks before
+1.0.1: indicator extraction, evidence download and the portal comment feed
+moved into the ingestion collection's Sync playbook, which runs them on a
+schedule instead of on demand.)
 
-### Pull the SOCaaS side of an alert (Get Alert Details and Comments)
+### Act on an alert: Take Triage
 
-This playbook is record-driven: it runs on an ingested SOCaaS alert and reads
-the SOCaaS alert UUID from that alert's `sourceId` field, so there is nothing
-to type. Open the alert, click **Execute**, and pick **SOCaaS - Get Alert
-Details and Comments**:
+This one is record-driven: it runs on an ingested SOCaaS alert and reads the
+SOCaaS alert UUID from that alert's `sourceId` field, so there is nothing to
+type. Open the alert, click **Execute**, and pick **SOCaaS - Take Triage**:
 
-The run pulls the full SOCaaS alert (correlated events, indicators, assets,
-endpoints, forensic analysis, attachments) plus the SOCaaS comment thread, and
-summarizes it in one line, for example:
+* **SOCaaS - Take Triage** pulls the current SOCaaS alert detail and comment
+  thread (fresher than the ingest-time snapshot in the description), creates
+  the triage task that carries the SOC's recommendation, the correlation
+  counts and the portal thread, links it to the alert (priority follows the
+  SOCaaS severity), and acknowledges the escalation on the portal so the SOC
+  team sees FortiSOAR picked it up. One run sends one SOCaaS POST.
 
-    SOCaaS alert <uuid> (<portal id>) - status Closed (No Activity),
-    severity High, SLA Met. Correlations: 0 events, 0 indicators, 0 assets,
-    0 endpoints, 0 attachments. SOCaaS recommendation: While no immediate
-    action is required... 2 comment(s) on the SOCaaS portal.
+Indicators and evidence no longer need a manual action: the scheduled Sync
+playbook keeps every open alert current (see
+[Keep the open alerts current](#keep-the-open-alerts-current-sync-scheduled-hourly)) -
+new SOCaaS indicators land in the alert's description where the platform's
+indicator-extraction automation turns them into indicator records, and new
+portal attachments are downloaded and filed on the alert automatically. To
+force a refresh of one alert right now, run Take Triage (it re-pulls the
+current detail) or wait for the next Sync run.
 
-When the run finishes, the alert's **Playbook Logs** panel shows the FINISHED
-run with every step green:
+On any other alert (no `sourceId`) the run ends with a note instead of a
+connector error. When a run finishes, the alert's **Playbook Logs** panel
+shows the FINISHED run with every step green:
 
-![A finished run, opened from the alert's Playbook Logs](images/use-case-run.png)
+![A finished run, opened from the playbook's Execution History](images/use-case-run.png)
+
+### Contain on the customer's FortiGate (Respond on FortiGate)
+
+Blocking an indicator in FortiSOAR stops FortiSOAR. **SOCaaS - Respond on
+FortiGate** stops the traffic: it is record-driven like the three actions
+above, and it blocks the alert's indicators on the FortiGate the events were
+detected on - through an execution agent, because a SOC serving many customers
+cannot (and should not) reach every customer firewall directly.
+
+![How a response reaches the customer's gate](images/respond-architecture.svg)
+
+The playbook pulls the current alert detail (the ingest-time snapshot can be
+hours old), collects URL hosts and public IP addresses from the correlated
+events, and resolves the gate: the alert's SOCaaS assets name the device, and
+the fortigatev2 connector configuration named after that device carries the
+block. URL hosts go into the gate's web filter block table; public IP
+addresses go into the address group `FSR_Blocked_IPs`, enforced by a
+top-of-list deny policy. The run ends only after reading the gate's answer
+back - which URLs were newly blocked, which were already blocked:
+
+![The Respond run, with the gate's answer in the logs](images/respond-run.png)
+
+Internal space is never touched: RFC1918, loopback, link-local and multicast
+addresses are reported in the receipt as skipped, never blocked (a public
+*source* IP is reported too - it is often the victim's address, and blocking
+it would cut a legitimate user). The receipt is a note on the alert, and one
+comment led by a *From FortiSOAR* attribution goes to the portal, so the SOC
+team sees the containment next to their alert - the same attribution the
+Sync playbook skips, so the comment feed never mirrors it
+back.
+
+![The containment receipt on the alert](images/respond-receipt.png)
+
+An alert whose device has no fortigatev2 configuration fails safe: the run
+ends with a note naming the device and its serial, and nothing is blocked.
+
+#### Onboarding a gate
+
+One playbook covers every gate; onboarding a gate is wiring, not coding:
+
+1. **On FortiSOAR**: a fortigatev2 connector configuration named exactly after
+   the device's SOCaaS hostname, bound to an execution agent that can reach
+   that gate, with the gate's API address and key, and the web filter block
+   profile in the configuration's URL block policy field.
+2. **On the gate**: a web filter profile and URL filter table named `default`,
+   the address group `FSR_Blocked_IPs`, and a deny policy named
+   `FSR_Deny_Blocked_IPs` enforcing the group, placed above the accept
+   policies.
+
+From then on the same action responds on that gate.
 
 ### Push a triage verdict back to SOCaaS (Update Alert Status)
 
@@ -222,8 +295,73 @@ the SOC Use Cases collection, select **SOCaaS - Update Alert Status** and click
 The playbook moves the alert through the SOCaaS workflow and leaves a comment
 the Fortinet SOC team reads next to the alert in the portal.
 
-Both write operations respect the SOCaaS rate limits (5 POST/minute, 60
-POST/hour per source IP); each playbook run sends at most two POSTs.
+### Keep the open alerts current: Sync (scheduled, hourly)
+
+**Sync** (`> Fortinet FortiGuard SOCaaS > Sync`, in the ingestion collection)
+is the scheduled half of ingestion. The wizard's schedule creates alerts;
+Sync keeps the ones already here current. Once an hour (the documented
+interval), it walks every **open** SOCaaS alert, pulls the portal thread and
+detail for each (the same two GETs the Enrich step makes), and applies
+whatever moved:
+
+* **Portal to FortiSOAR**: new portal comments land as comments on the
+  alert, each with an attribution line (*Synced from SOCaaS · user ·
+  timestamp*). A SOCaaS status change since the last look lands as a note
+  comment too.
+* **Portal closures close the alert**: when the SOCaaS side closes an alert
+  (for example *Closed (False Positive)*), the FortiSOAR alert's status
+  moves to Closed - the portal owns the escalation lifecycle. The check is
+  independent of the drift note, so an alert the portal closed even before
+  this playbook shipped closes on its first sync.
+* **Severity and name drift** update the record, normalized through the
+  picklists.
+* **New indicators** the SOC correlated are appended to the alert's
+  description (*SOCaaS indicators (portal sync): ...*). The platform's
+  indicator-extraction automation reads that field and creates the indicator
+  records - extraction stays the platform's job, not the connector's.
+* **New evidence**: portal attachments the alert does not have yet are
+  downloaded, stored and linked, up to 10 files per run (the rest wait for
+  the next run; a failed download retries too).
+* **Assets**: the SOCaaS assets and endpoints become FortiSOAR asset records
+  (find-or-create on name) linked to the alert - on boxes whose alerts
+  module has the `assets` relationship. On boxes without it the records are
+  still created, and the run summary says the link was skipped.
+
+**FortiSOAR to portal**: analyst comments written on the alert are pushed to
+the portal, each led by a *From FortiSOAR* attribution line. (The portal
+does not store comment tags — a non-empty `tag` is rejected with
+InvalidRequest — so the attribution rides in the text.)
+
+Loop prevention is three-sided, so the feed never ping-pongs: pulled
+comments skip anything carrying the *From FortiSOAR* attribution (those are
+comments this integration pushed) and anything whose *Synced from SOCaaS*
+line already exists on the alert; pushed comments skip anything carrying
+that *Synced from SOCaaS* line (mirrors and status notes, never analyst
+text) and anything whose text the portal already carries in pushed form
+(*From FortiSOAR · \<text\>*). Every non-comment change dedups off the
+alert's `sourcedata` snapshot - the fresh portal detail merged into it marks
+that drift applied, so a re-run is a no-op until the portal moves again.
+
+Evidence downloads are one batched **Download Files** connector call per run
+- the platform's loop steps collapse a partially-failed result into a single
+error object (live-verified on 8.0.1), which would lose the successful
+downloads, so the connector answers one outcome per file instead and the
+playbook ledgers only the files the portal really refused. A file the portal
+keeps refusing retires after 3 attempts and is named in every run summary; a
+connector outage never counts against the cap.
+
+The playbook is part of the ingestion collection and ships active but
+**unscheduled** - nothing runs until you point a schedule at it
+(**Automation > Schedules**, or a `schedule_playbook` step); hourly is the
+documented interval. One run makes two SOCaaS GETs per open alert, one
+batched download call when evidence is pending, and at
+most one POST per pushed comment - the connector paces POSTs at SOCaaS's
+5/minute cap, so a backlog finishes over consecutive runs. 200 open alerts
+is the per-run ceiling; raise it in the playbook's **Get SOCaaS Alerts**
+step if your open volume grows past it.
+
+All write operations respect the SOCaaS rate limits (5 POST/minute, 60
+POST/hour per source IP).
 
 ## Troubleshooting
 
@@ -233,6 +371,6 @@ POST/hour per source IP); each playbook run sends at most two POSTs.
 | `401` on every operation | The cached OAuth token expired and the refresh failed (for example after a password change). Re-save the configuration with the current password. |
 | `RecordNotFound (no record for the given UUID)` | The UUID is not a SOCaaS alert UUID. Run the use-case playbooks on alerts that the SOCaaS ingestion created (their `sourceId` is the SOCaaS UUID), not on manually created alerts. |
 | A rate-limit error naming 100 GET/min, 5 POST/min | Too many calls from one source IP. Slow the ingestion schedule (15 minutes or slower) and avoid loops over the write operations. |
-| Ingestion pulls nothing new | The window is creation-date based and create-only: alerts older than the backfill window never re-enter it, and SOCaaS-side status changes do not trigger a pull. Check that the schedule is enabled and use the use-case playbooks to pull current state on demand. |
+| Ingestion pulls nothing new | The window is creation-date based and create-only: alerts older than the backfill window never re-enter it, and SOCaaS-side status changes do not trigger a pull. Check that the schedule is enabled; run **SOCaaS - Take Triage** for current state on one alert, and put the ingestion collection's **Sync** playbook on an hourly schedule so comments, closures, indicators, evidence and assets keep flowing after ingest. |
 | An empty comment list | SOCaaS returns an empty list when the alert has no comments yet; that is success, not an error. |
 | SSL verification errors | If a corporate proxy terminates TLS with a private CA, import the CA into the appliance trust store or turn Verify SSL off for that configuration. |

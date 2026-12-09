@@ -129,6 +129,44 @@ class FileDownloadIn(_In):
         return _nonempty(v, "file_portal_uuid")
 
 
+class DownloadFilesIn(_In):
+    """Batch download (the sync playbook's evidence step): the file portal
+    UUIDs to fetch, in order. Entries may be bare uuid strings or
+    {portal_uuid} objects; the whole parameter may also arrive as a JSON
+    string (the engine renders list params as text - live-verified on 8.0.1,
+    where a List-typed field rejects the string before a validator could
+    parse it, so the type stays Any and this validator owns the shape)."""
+    files: Any
+
+    @field_validator("files")
+    @classmethod
+    def _files(cls, v):
+        if isinstance(v, str):
+            try:
+                v = json.loads(v)
+            except ValueError:
+                raise ValueError("files must be a JSON list of file portal UUIDs")
+        if not isinstance(v, list):
+            raise ValueError("files must be a list of file portal UUIDs")
+        out = []
+        for i, entry in enumerate(v):
+            fu = entry.get("portal_uuid") if isinstance(entry, dict) else entry
+            out.append(_uuid(fu, "files[{0}]".format(i)))
+        return out
+
+
+class FileBatchItem(_Out):
+    """One file's outcome in download_files: ok=True carries the file
+    (filename, content_type, file_content base64); ok=False carries the
+    portal's error text instead."""
+    portal_uuid: str
+    ok: bool
+    filename: Optional[str] = None
+    content_type: Optional[str] = None
+    file_content: Optional[str] = None
+    error: Optional[str] = None
+
+
 class SRUuidIn(_In):
     uuid: str
 
@@ -299,9 +337,41 @@ class Comment(_Out):
 
 
 class FileDownload(_Out):
+    """What the download_file CONNECTOR returns - and what the playbook STEP
+    sees too: {filename, content_type, file_content(base64)}. On FSR 8.0.1
+    the `download_file` annotation does NOT wrap the return into an
+    attachment record (live-verified: the step output is the bare file
+    dict), so the playbook stores and wraps it itself (Fetch Evidence's
+    Store Files / Wrap Attachments steps)."""
     filename: Optional[str] = None
     content_type: Optional[str] = None
     file_content: Optional[str] = None
+
+
+class AttachmentFile(_Out):
+    """The file record nested inside an attachment. `iri` carries the
+    platform's `@id` (validation alias)."""
+    iri: Optional[str] = Field(default=None, validation_alias="@id")
+    id: Optional[Any] = None
+    uuid: Optional[str] = None
+    filename: Optional[str] = None
+    mimeType: Optional[str] = None
+    size: Optional[Any] = None
+    uploadDate: Optional[str] = None
+
+
+class AttachmentRecord(_Out):
+    """What the cyops_utilities `create_cyops_attachment` step returns: the
+    attachment record wrapping the stored file (the shape Fetch Evidence's
+    Wrap Attachments step hands to Build Link Jobs). `iri` carries the
+    platform's `@id` (validation alias)."""
+    iri: Optional[str] = Field(default=None, validation_alias="@id")
+    id: Optional[Any] = None
+    uuid: Optional[str] = None
+    name: Optional[str] = None
+    type: Optional[str] = None
+    file: Optional[AttachmentFile] = None
+    alerts: List[Any] = []
 
 
 class ServiceRequest(_Out):
@@ -361,6 +431,7 @@ OPERATION_MODELS: dict = {
     "get_comment_list": (CommentModuleIn, Comment),
     "create_comment": (CommentCreateIn, Comment),
     "download_file": (FileDownloadIn, FileDownload),
+    "download_files": (DownloadFilesIn, FileBatchItem),
     "get_service_request_list": (ClientScopeIn, ServiceRequest),
     "create_service_request": (ServiceRequestCreateIn, ServiceRequest),
     "get_service_request_details": (SRUuidIn, ServiceRequest),
@@ -378,6 +449,30 @@ def validate(operation: str, data: Any):
     an empty or unit output is accepted as is. Raises pydantic.ValidationError.
     """
     _, model = OPERATION_MODELS[operation]
+    if isinstance(data, list):
+        return [model.model_validate(item) for item in data]
+    if isinstance(data, dict) and data:
+        return model.model_validate(data)
+    return data
+
+
+# What a playbook STEP sees, distinct from the connector return above. For
+# this connector every operation passes through unchanged on FSR 8.0.1 -
+# the `download_file` annotation does NOT wrap the return into an attachment
+# record (live-verified), so Fetch Evidence stores and wraps the download
+# itself with cyops_utilities steps. Kept as an extension point: an entry
+# here maps an operation to the model the platform hands the step when a
+# future build does transform an output.
+PLATFORM_STEP_MODELS: dict = {}
+
+
+def validate_step_output(operation: str, data: Any):
+    """Validate a playbook step's mock_result against what the platform hands
+    the step. Operations the platform passes through unchanged fall back to
+    the connector output model."""
+    model = PLATFORM_STEP_MODELS.get(operation)
+    if model is None:
+        return validate(operation, data)
     if isinstance(data, list):
         return [model.model_validate(item) for item in data]
     if isinstance(data, dict) and data:

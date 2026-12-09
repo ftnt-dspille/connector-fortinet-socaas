@@ -1,5 +1,82 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.4
+
+The use-case playbooks and the ingestion chain change how you work a SOCaaS
+escalation: the portal's detail now arrives with the alert, and the playbooks
+act on alerts instead of just reading them.
+
+**New operation: Download Files.** One batched call for several alert
+attachments, answering one outcome per file portal UUID - `ok: true` with the
+file bytes, `ok: false` with the portal's error text. Built for the Sync
+playbook: the platform's loop steps collapse a partially-failed result into a
+single error object (live-verified on 8.0.1), which would lose the successful
+downloads, so the batching happens inside the connector where each file can
+succeed or fail on its own. The `files` parameter accepts a list, a JSON list
+as text (what the playbook engine renders a list param into), or
+`{portal_uuid}` objects.
+
+**Ingestion enrichment (new).** The ingestion chain grew an Enrich playbook:
+after Fetch maps each alert, it pulls that alert's current SOCaaS detail and
+comment thread and merges them onto the record before the write. The alert's
+description becomes the detail view - detection and escalation dates,
+correlation counts (events, indicators, assets, endpoints, attachments), the
+first indicators with their types, and the SOCaaS comment thread with author
+and timestamp per comment - and the raw portal detail stays on the record in
+`sourcedata`. Every enrichment read degrades gracefully: a portal hiccup
+ingests the alert with the base mapping instead of failing the window.
+
+**New use-case playbook: SOCaaS - Take Triage.** Runs from an ingested
+SOCaaS alert's Execute menu. Pulls the current portal detail and comment
+thread, creates the triage task carrying the SOC's recommendation,
+correlations and thread, links it to the alert (priority follows SOCaaS
+severity), and acknowledges the escalation on the portal.
+
+**New ingestion playbook: > Fortinet FortiGuard SOCaaS > Sync (scheduled).**
+The scheduled half of ingestion, and the consolidation of the data movement
+that used to be three separate use-case playbooks. Point an hourly schedule
+at it and it walks every **open** SOCaaS alert, pulls the portal thread and
+detail, and applies whatever moved onto the records:
+
+* portal comments land on the alert with an attribution line, and analyst
+  comments written in FortiSOAR are pushed to the portal led by a *From
+  FortiSOAR* attribution - loop prevention is three-sided (pushed-attribution
+  skip, attribution-line skip, content match against the portal thread), so
+  the feed never duplicates itself;
+* the portal closing an alert closes the FortiSOAR alert (the portal owns
+  the escalation lifecycle), independently of the drift note;
+* severity and name drift update the record, normalized through the
+  picklists;
+* new SOCaaS indicators are appended to the alert's description, where the
+  platform's indicator-extraction automation creates the indicator records -
+  extraction stays the platform's job, not the connector's;
+* new portal attachments are downloaded, stored and linked, up to 10 files
+  per run, with failed downloads retrying on the next run;
+* SOCaaS assets and endpoints become FortiSOAR asset records
+  (find-or-create on name) linked to the alert when the alerts module has
+  the `assets` relationship.
+
+Every non-comment change dedups off the alert's `sourcedata` snapshot, so a
+re-run is a no-op until the portal moves again. Downloads are one batched
+**Download Files** call per run (the platform's loop steps collapse a
+partially-failed result into a single error object, losing the successful
+downloads - live-verified on 8.0.1 - so the connector answers per-file
+outcomes instead). A file the portal keeps refusing retires after 3 attempts
+and is named in every run summary; a connector outage never counts against
+the cap.
+
+**Use-case playbooks: three, not six.** Extract Indicators, Fetch Evidence
+and Sync from Portal do not ship as separate playbooks in this version -
+their machinery is the Sync playbook's, on a schedule instead of on demand.
+The use-case collection keeps the analyst decisions: Take Triage, Update
+Alert Status and Respond on FortiGate.
+
+**Removed use-case playbook: SOCaaS - Get Alert Details and Comments.** Its
+job is split between the ingestion Enrich step (detail and thread on every
+ingested alert, automatically) and Take Triage (fresh detail on demand).
+Existing installs keep the old playbook until they import this version's
+collection.
+
 ## version 1.0.0
 
 Initial release of the Fortinet FortiGuard SOCaaS connector.

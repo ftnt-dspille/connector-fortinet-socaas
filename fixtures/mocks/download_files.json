@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "filename": "sample-evidence.png",
+      "content_type": "image/png",
+      "file_content": "iVBORw0KGgpmYWtlLXBuZy1ieXRlc2Zha2UtcG5nLWJ5dGVzZmFrZS1wbmctYnl0ZXNmYWtlLXBuZy1ieXRlc2Zha2UtcG5nLWJ5dGVzZmFrZS1wbmctYnl0ZXNmYWtlLXBuZy1ieXRlc2Zha2UtcG5nLWJ5dGVz",
+      "portal_uuid": "2b3f59cf-5043-467c-b2db-641ad11adcd0",
+      "ok": true
+    },
+    {
+      "portal_uuid": "00000000-0000-4000-8000-00000000dead",
+      "ok": false,
+      "error": "SOCaaS error on download file: RecordNotFound (RecordNotFound (no record for the given UUID))"
+    }
+  ]
+}

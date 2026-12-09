@@ -2,7 +2,7 @@
   "name": "fortinet-socaas",
   "title": "Fortinet FortiGuard SOCaaS",
   "label": "Fortinet FortiGuard SOCaaS",
-  "version": "1.0.0",
+  "version": "1.1.4",
   "description": "This connector facilitates automated interactions with the FortiGuard SOCaaS (Security Operations Center as a Service) Portal API. It ingests the SOC alerts the Fortinet SOC team escalates, reads alert details with their correlations, updates alert statuses, works comments and attachments, raises and tracks service requests, and downloads SOC reports. MSSP accounts can scope every operation to a client and submit client onboarding requests.",
   "category": "Threat Detection",
   "publisher": "Fortinet",
@@ -394,6 +394,36 @@
         "content_type": "",
         "file_content": ""
       },
+      "enabled": true
+    },
+    {
+      "operation": "download_files",
+      "title": "Download Files",
+      "category": "investigation",
+      "annotation": "",
+      "description": "Downloads several alert attachments in one call, returning one outcome per file portal UUID, in order: ok=true carries the file (filename, content_type, file_content base64), ok=false carries the portal's error text. A missing file never fails the whole call - per-file outcomes let a playbook ledger download attempts. Attachments only; use Download File for SOC reports.",
+      "parameters": [
+        {
+          "title": "Files",
+          "name": "files",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "Specify a JSON list of file portal UUIDs to download, for example [\"<uuid>\", \"<uuid>\"] - or objects with a portal_uuid key.",
+          "tooltip": "Specify a JSON list of file portal UUIDs to download, in order. Each comes back as its own outcome: ok=true with the file bytes, ok=false with the portal's error text."
+        }
+      ],
+      "output_schema": [
+        {
+          "portal_uuid": "",
+          "ok": true,
+          "filename": "",
+          "content_type": "",
+          "file_content": "",
+          "error": ""
+        }
+      ],
       "enabled": true
     },
     {

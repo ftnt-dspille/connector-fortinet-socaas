@@ -274,6 +274,55 @@ def download_file(config, params, connector_info):
         raise ConnectorError(str(err))
 
 
+def download_files(config, params, connector_info):
+    """Download several alert attachments in ONE call - the sync playbook's
+    evidence step. Takes files (a list of file portal UUID strings, or of
+    {portal_uuid} objects) and returns one outcome per uuid, in order:
+    ok=True carries the file (filename, content_type, file_content base64),
+    ok=False carries the portal's error text. A missing file never fails the
+    whole call - per-file outcomes are the point, so the playbook can ledger
+    attempts without the platform's loop-step error envelope (which collapses
+    a partially-failed for_each into a single error object, losing the
+    successful downloads). Attachments only: reports stay on the single-file
+    operation."""
+    try:
+        files = params.get('files')
+        if isinstance(files, str):
+            # the playbook engine renders a list param as JSON text
+            # (live-verified on 8.0.1); the typed model accepts it, so the
+            # body must too
+            try:
+                files = json.loads(files)
+            except ValueError:
+                raise ConnectorError('files must be a JSON list of file portal UUIDs')
+        if not isinstance(files, list):
+            raise ConnectorError('files must be a list of file portal UUIDs')
+        uuids = []
+        for entry in files:
+            fu = entry.get('portal_uuid') if isinstance(entry, dict) else entry
+            if not isinstance(fu, str) or not fu.strip():
+                raise ConnectorError('every files entry must carry a portal_uuid')
+            uuids.append(fu.strip())
+        outcomes = []
+        for fu in uuids:
+            try:
+                response = make_api_call(
+                    ENDPOINTS['file_download'], 'GET', connector_info, config,
+                    params={'module': 'attachment', 'file-portal-uuid': fu})
+                data = unwrap_result(response, 'download file')
+                data['portal_uuid'] = fu
+                data['ok'] = True
+                outcomes.append(data)
+            except ConnectorError as err:
+                outcomes.append({'portal_uuid': fu, 'ok': False, 'error': str(err)})
+        return outcomes
+    except ConnectorError:
+        raise
+    except Exception as err:
+        logger.exception(err)
+        raise ConnectorError(str(err))
+
+
 # -- service requests ----------------------------------------------------------
 
 def get_service_request_list(config, params, connector_info):
@@ -424,6 +473,7 @@ operations = {
     'get_comment_list': get_comment_list,
     'create_comment': create_comment,
     'download_file': download_file,
+    'download_files': download_files,
     'get_service_request_list': get_service_request_list,
     'create_service_request': create_service_request,
     'get_service_request_details': get_service_request_details,

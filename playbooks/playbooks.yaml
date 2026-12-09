@@ -2,27 +2,52 @@
 #
 # Build with `python3 playbooks/build.py`; do not hand-edit playbooks.json.
 #
-# Delivery:
-# - "Get Alert Details and Comments" is record-driven: its trigger requires a
-#   record (single-record execution, no input prompt), so it lists in an
-#   ingested SOCaaS alert's Execute menu, and it reads the SOCaaS alert UUID
-#   from that alert's sourceId field (written by the Data Ingestion
-#   collection). Every connector step carries mock_result, the operation's
-#   real output shape (tests/test_playbooks.py validates each against
-#   typed/models.py).
-# - "Update Alert Status" needs analyst input (status + closure notes), so it
-#   declares input variables and runs from the playbook's own Execute (no
-#   record context): source_id, status, closure_notes arrive as
-#   vars.input.params.<name>.
+# Every use case here is an analyst decision or action on a SOCaaS alert, in
+# the order an analyst meets it:
 #
-# connectors: fortinet-socaas
+# - "Take Triage" is record-driven: its trigger requires a record (single-record
+#   execution, no input prompt), so it lists in an ingested SOCaaS alert's
+#   Execute menu, and it reads the SOCaaS alert UUID from that alert's sourceId
+#   field (written by the Data Ingestion collection). It pulls the current
+#   SOCaaS side, creates the triage task that carries the SOC's recommendation,
+#   links it to the alert, and leaves an acknowledgement comment on the portal.
+# - "Update Alert Status" pushes the analyst's verdict back to the portal. It
+#   needs analyst input (status + closure notes), so it declares input
+#   variables and runs from the playbook's own Execute (no record context):
+#   source_id, status, closure_notes arrive as vars.input.params.<name>.
+# - "Respond on FortiGate" is the containment action: it blocks the event
+#   indicators (URL hosts into the urlfilter block table, public IPs into
+#   the FSR_Blocked_IPs address group behind the FSR_Deny_Blocked_IPs deny
+#   policy) on the FortiGate the SOC detected the alert on, reached through
+#   the fortigatev2 connector on an execution agent. The gate is keyed off
+#   the alert's SOCaaS assets and resolved to the configuration named after
+#   the device hostname; internal/RFC1918 addresses are reported, never
+#   blocked.
+#
+# Everything that used to be a playbook here but is really data movement now
+# lives in the Data Ingestion collection's Sync playbook (> Fortinet
+# FortiGuard SOCaaS > Sync, scheduled hourly): the two-way comment feed and
+# status sync (the old "Sync from Portal"), indicator delivery (new SOCaaS
+# indicators are appended to the alert's description, where the platform's
+# indicator-extraction automation picks them up - replacing the old "Extract
+# Indicators"), and evidence download (the old "Fetch Evidence"). Asset
+# records for the SOC's assets and endpoints are created and linked there too.
+#
+# The record-driven playbooks run on the alert the ingestion created;
+# every connector step carries mock_result, the operation's real output shape
+# (tests/test_playbooks.py validates each against typed/models.py).
+#
+# connectors: fortinet-socaas, fortigatev2
 
 collection: SOC Use Cases - Fortinet FortiGuard SOCaaS
 description: >-
-  Use-case playbooks for the Fortinet FortiGuard SOCaaS connector: pull the
-  details and comment thread of an escalated SOCaaS alert into FortiSOAR, and
-  push a triage verdict back to the SOCaaS portal so the Fortinet SOC team
-  sees it.
+  Use-case playbooks for the Fortinet FortiGuard SOCaaS connector: act on an
+  escalated SOCaaS alert (Take Triage), push a triage verdict back to the
+  SOCaaS portal (Update Alert Status), and contain the indicators on the
+  customer's FortiGate (Respond on FortiGate). The data movement between
+  analyst actions - the two-way comment feed, status sync, indicator and
+  evidence refresh, asset records - is the Sync playbook in the Data
+  Ingestion collection.
 visible: true
 tags:
   - fortinet-socaas
@@ -31,47 +56,77 @@ tags:
 playbooks:
 
 # ---------------------------------------------------------------------------
-# UC-1 Pull the SOCaaS side of an alert (details and comments)
+# UC-1 Act on an ingested alert: pull the SOCaaS side and open the triage task
 # ---------------------------------------------------------------------------
-- name: "SOCaaS - Get Alert Details and Comments"
+- name: "SOCaaS - Take Triage"
   description: >-
-    Pulls the full SOCaaS alert (correlated events, indicators, assets,
-    endpoints, forensic analysis, attachments) and its comment thread, and
-    returns both as the playbook result. Read-only: nothing is written. Runs
-    on an ingested SOCaaS alert and keys on its sourceId (the SOCaaS alert
-    UUID the Data Ingestion collection stored).
+    The analyst action on an ingested SOCaaS alert. Pulls the current SOCaaS
+    alert detail and comment thread (fresher than the ingestion snapshot),
+    creates the triage task that carries the Fortinet SOC's recommendation and
+    correlations, links it to the alert, and acknowledges the escalation on
+    the SOCaaS portal so the SOC team sees FortiSOAR picked it up. Runs from
+    the alert's Execute menu; keys on the alert's sourceId.
   is_active: false
   steps:
   - name: Start
     type: start
     module: alerts
-    button_label: SOCaaS - Get Alert Details and Comments
-    next: Get Alert Details
+    requires_record: true
+    button_label: SOCaaS - Take Triage
+    next: Is SOCaaS Alert
 
-  - name: Get Alert Details
+  - name: Is SOCaaS Alert
+    type: decision
+    comment: >-
+      The action only means something on an ingested SOCaaS alert; on any other
+      alert there is no portal UUID to act on, so the run stops with a note
+      instead of a connector error.
+    conditions:
+    - display: SOCaaS alert
+      when: "{{ (vars.input.records[0].sourceId | default('', true)) != '' }}"
+      next: Get Fresh Details
+    - display: Not a SOCaaS alert
+      default: true
+      next: Not SOCaaS
+
+  - name: Get Fresh Details
     type: connector
     connector: fortinet-socaas
     operation: get_alert_details
     config: ""
+    comment: >-
+      The SOCaaS side as it stands NOW: the ingestion snapshot in sourcedata
+      can be hours old, this is what the analyst triages against. No
+      ignore_errors: a failed call fails the run visibly so the analyst can
+      retry, rather than triaging silently stale data.
     params:
       alert_uuid: "{{ vars.input.records[0]['sourceId'] }}"
     mock_result:
-      uuid: 3a90b295-c110-4333-a361-469789cb5b16
-      id: 43871
-      name: "Sample SOCaaS alert"
-      status: Confirmed
-      severity: High
-      sla: Met
-      description: "<p>Representative SOCaaS alert detail.</p>"
-      client_uuid: 00000000-0000-4000-8000-0000000000aa
-      client_name: sample-client@sample.invalid
-      events: []
-      indicators: []
-      assets: []
-      endpoints: []
-      event_users: []
-      forensic_analysis: []
-      attachments:
+      data:
+        uuid: 3a90b295-c110-4333-a361-469789cb5b16
+        id: 43871
+        name: "Sample SOCaaS alert"
+        status: Confirmed
+        severity: High
+        sla: Met
+        description: "<p>Representative SOCaaS alert detail.</p>"
+        client_uuid: 00000000-0000-4000-8000-0000000000aa
+        client_name: sample-client@sample.invalid
+        detected_date: "2026-01-01T00:00:00Z"
+        escalation_date: "2026-01-01T00:05:00Z"
+        events:
+        - uuid: evt-1
+          type: IPS
+        indicators:
+        - value: 203.0.113.9
+          type: ip
+        assets:
+        - name: sample-asset
+        endpoints:
+        - name: sample-endpoint
+        event_users: []
+        forensic_analysis: []
+        attachments:
         - portal_uuid: cfae1dc1-1201-47e9-8100-e1e97ed9e4d2
           created_date: "2026-01-01T00:00:00Z"
           file:
@@ -80,57 +135,124 @@ playbooks:
             content_type: image/png
             filename: sample-evidence.png
             size: 100748
-      alerts: []
-    next: Get Comments
+        alerts: []
+    next: Get Portal Thread
 
-  - name: Get Comments
+  - name: Get Portal Thread
     type: connector
     connector: fortinet-socaas
     operation: get_comment_list
     config: ""
+    comment: >-
+      The SOCaaS comment thread as it stands now, so the task body carries the
+      conversation and not just the ingest-time snapshot.
     params:
       module: alerts
       uuid: "{{ vars.input.records[0]['sourceId'] }}"
     mock_result:
-      - content: comment from the SOCaaS portal
-        tag: ""
-        create_user: soc-analyst@fortinet.example
-        created_date: "2026-03-06T19:39:55.411706Z"
-    next: Summarize
+    - content: comment from the SOCaaS portal
+      tag: ""
+      create_user: soc-analyst@fortinet.example
+      created_date: "2026-03-06T19:39:55.411706Z"
+    next: Create Triage Task
 
-  - name: Summarize
+  - name: Create Triage Task
+    type: create_record
+    module: tasks
+    comment: >-
+      The actual triage work item: the SOC's own recommendation, the
+      correlations and the portal thread, linked to the alert so it shows on
+      the alert's Tasks tab. Priority follows the SOCaaS severity.
+    fields:
+      name: "[SOCaaS] {{ vars.input.records[0].name | default('alert', true) | string | truncate(200) }}"
+      # Picklist fields must carry the picklist item (the `picklist` filter's
+      # full object), not the display string: this build's REST layer rejects
+      # bare itemValue strings for tasks (FSR_CH_0000001, "does not match any
+      # of the options"), so the filter resolves the value on the box at run
+      # time - box-agnostic, no hardcoded IRIs. Same pattern as the ingestion
+      # chain's severity_map. The map follows the SOCaaS severity vocabulary;
+      # unknown severities fall through to Medium.
+      priority: "{{ 'TaskPriority' | picklist({'Critical': 'Urgent', 'High': 'High', 'Medium': 'Medium', 'Low': 'Low'}.get((vars.input.records[0].severity.itemValue | default('', true)) if vars.input.records[0].severity is mapping else (vars.input.records[0].severity | default('', true) | string), 'Medium')) }}"
+      status: "{{ 'TaskStatus' | picklist('Open') }}"
+      description: >-
+        <p>SOCaaS alert {{ vars.steps.Get_Fresh_Details.data.id | default('', true) }}
+        ({{ vars.steps.Get_Fresh_Details.data.uuid | default('', true) }}), SOCaaS status
+        {{ vars.steps.Get_Fresh_Details.data.status | default('unknown', true) | e }}, SLA
+        {{ vars.steps.Get_Fresh_Details.data.sla | default('unknown', true) | e }}.</p>
+        <p>SOC recommendation:
+        {{ vars.steps.Get_Fresh_Details.data.analysis_recommendation | default('none', true) | striptags | e }}</p>
+        <p>Detected: {{ vars.steps.Get_Fresh_Details.data.detected_date | default('unknown', true) | e }}.
+        Escalated: {{ vars.steps.Get_Fresh_Details.data.escalation_date | default('unknown', true) | e }}.
+        Affected endpoint: {{ vars.steps.Get_Fresh_Details.data.endpoints | default([], true) | map(attribute='name') | join(', ') | default('none', true) | e }}.</p>
+        <p>Correlations: {{ vars.steps.Get_Fresh_Details.data.events | default([], true) | length }} event(s),
+        {{ vars.steps.Get_Fresh_Details.data.indicators | default([], true) | length }} indicator(s),
+        {{ vars.steps.Get_Fresh_Details.data.assets | default([], true) | length }} asset(s),
+        {{ vars.steps.Get_Fresh_Details.data.attachments | default([], true) | length }} attachment(s).</p>
+        <p>Indicators:
+        {% set inds = vars.steps.Get_Fresh_Details.data.indicators | default([], true) %}
+        {% for i in inds[:10] %}{{ (i.value | default('?', true) | string) | e }} ({{ i.type | default('unknown', true) | e }}){% if not loop.last %}, {% endif %}{% endfor %}
+        {% if inds | length > 10 %} and {{ inds | length - 10 }} more{% endif %}.</p>
+        <p>Portal thread: {{ vars.steps.Get_Portal_Thread.data | default([], true) | length }} comment(s).
+        {% for c in vars.steps.Get_Portal_Thread.data | default([], true) %}<br>{{ c.create_user | default('unknown', true) | e }} @ {{ c.created_date | default('', true) | e }}: {{ c.content | default('', true) | striptags | truncate(200) | e }}{% endfor %}</p>
+      alerts:
+      - "{{ vars.input.records[0]['@id'] }}"
+    mock_result:
+      uuid: 00000000-0000-4000-8000-0000000000t1
+      name: "[SOCaaS] Sample SOCaaS alert"
+      status: Open
+      priority: High
+    next: Acknowledge on Portal
+
+  - name: Acknowledge on Portal
+    type: connector
+    connector: fortinet-socaas
+    operation: create_comment
+    config: ""
+    comment: >-
+      Closes the loop the other way: the Fortinet SOC team sees, next to their
+      alert, that FortiSOAR picked it up and where the work lives. The content
+      leads with the "From FortiSOAR" attribution, which the Sync from Portal
+      playbook never mirrors back (loop prevention, side 1): the portal does
+      not store comment tags (a non-empty tag is rejected with InvalidRequest),
+      so the attribution rides in the text.
+      SOCaaS allows 5 POST requests per minute per source IP; this playbook
+      sends exactly one.
+    params:
+      module: alerts
+      uuid: "{{ vars.input.records[0]['sourceId'] }}"
+      content: >-
+        From FortiSOAR · Triage task opened for alert "{{ vars.input.records[0].name | default('unnamed alert', true) | e }}".
+    mock_result:
+      content: 'From FortiSOAR · Triage task opened for alert "Sample SOCaaS alert".'
+      tag: ""
+      create_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      modify_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      created_date: "2026-03-06T19:44:39.731200048Z"
+      modified_date: "2026-03-06T19:44:39.731200145Z"
+    next: DONE
+
+  - name: Not SOCaaS
     type: set_variable
     comment: >-
-      One text the reader can scan: the SOCaaS status and SLA, what the SOC
-      team correlated, and their comment thread. Every value is escaped.
+      Terminal step for the guard branch: the triggered alert has no sourceId,
+      so there is nothing to triage against the portal.
     vars:
-      summary: >-
-        SOCaaS alert {{ vars.steps.Get_Alert_Details.data.uuid | default('', true) }}
-        ({{ vars.steps.Get_Alert_Details.data.id | default('', true) }}) - status
-        {{ vars.steps.Get_Alert_Details.data.status | default('unknown', true) | e }},
-        severity {{ vars.steps.Get_Alert_Details.data.severity | default('unknown', true) | e }},
-        SLA {{ vars.steps.Get_Alert_Details.data.sla | default('unknown', true) | e }}.
-        Correlations: {{ (vars.steps.Get_Alert_Details.data.events | default([], true) | length) }} events,
-        {{ (vars.steps.Get_Alert_Details.data.indicators | default([], true) | length) }} indicators,
-        {{ (vars.steps.Get_Alert_Details.data.assets | default([], true) | length) }} assets,
-        {{ (vars.steps.Get_Alert_Details.data.endpoints | default([], true) | length) }} endpoints,
-        {{ (vars.steps.Get_Alert_Details.data.attachments | default([], true) | length) }} attachments.
-        SOCaaS recommendation: {{ vars.steps.Get_Alert_Details.data.analysis_recommendation | default('none', true) | striptags | e }}
-        {{ vars.steps.Get_Comments.data | default([], true) | length }} comment(s) on the SOCaaS portal.
-    next: DONE
+      triage_summary: >-
+        Not a SOCaaS alert (no sourceId on the triggered record); nothing was
+        pulled or written.
 
   - name: DONE
     type: set_variable
     comment: >-
-      Terminal step. Reads no step output (Summarize already collapsed the
-      branch), so the run ends cleanly with the details and comments in the
-      result.
+      Terminal step. One line the analyst can scan: the task that now exists
+      and the acknowledgement the SOC team will see.
     vars:
-      socaas_details: "{{ vars.steps.Get_Alert_Details.data }}"
-      socaas_comments: "{{ vars.steps.Get_Comments.data }}"
+      triage_summary: >-
+        Triage task "{{ vars.steps.Create_Triage_Task.data.name | default('created', true) | e }}"
+        linked to the alert; acknowledgement posted to the SOCaaS portal.
 
 # ---------------------------------------------------------------------------
-# UC-2 Push a triage verdict back to SOCaaS
+# UC-4 Push a triage verdict back to SOCaaS
 # ---------------------------------------------------------------------------
 - name: "SOCaaS - Update Alert Status"
   description: >-
@@ -150,9 +272,9 @@ playbooks:
     requires_record: false
     button_label: SOCaaS - Update Alert Status
     inputVariables:
-      - {name: source_id}
-      - {name: status}
-      - {name: closure_notes}
+    - {name: source_id}
+    - {name: status}
+    - {name: closure_notes}
     next: Update Status
 
   - name: Update Status
@@ -165,8 +287,9 @@ playbooks:
       status: "{{ vars.input.params.status }}"
       closure_notes: "{{ vars.input.params.closure_notes }}"
     mock_result:
-      uuid: 3a90b295-c110-4333-a361-469789cb5b16
-      status: closed(falsepositive)
+      data:
+        uuid: 3a90b295-c110-4333-a361-469789cb5b16
+        status: closed(falsepositive)
     next: Comment the Verdict
 
   - name: Comment the Verdict
@@ -183,10 +306,10 @@ playbooks:
       module: alerts
       uuid: "{{ vars.input.params.source_id }}"
       content: >-
-        Status set to {{ vars.input.params.status | default('unknown', true) | e }} from FortiSOAR.
+        From FortiSOAR · Status set to {{ vars.input.params.status | default('unknown', true) | e }}.
         {{ vars.input.params.closure_notes | default('', true) | e }}
     mock_result:
-      content: Status set to closed(falsepositive) from FortiSOAR. Sample note.
+      content: From FortiSOAR · Status set to closed(falsepositive). Sample note.
       tag: ""
       create_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
       modify_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
@@ -201,3 +324,294 @@ playbooks:
       writes landed.
     vars:
       socaas_status_result: updated
+
+# ---------------------------------------------------------------------------
+# UC-6 Respond on the customer's FortiGate: contain the indicators in place
+# ---------------------------------------------------------------------------
+- name: "SOCaaS - Respond on FortiGate"
+  description: >-
+    The containment action on an ingested SOCaaS alert: blocks the threat
+    indicators the SOC correlated, on the FortiGate they were detected by,
+    through the execution agent - so the block lands on the customer's gate
+    even though this FortiSOAR cannot reach it directly. The gate is keyed
+    off the alert's SOCaaS assets (the device the SOC saw the event on) and
+    resolved to the fortigatev2 configuration named after that device's
+    hostname; an alert for a gate this FortiSOAR has no configuration for
+    ends with a note instead of a half-applied block. URLs (the host of each
+    event URL, into the gate's urlfilter block table) and public IPs (into
+    the gate's FSR_Blocked_IPs address group, enforced by the gate's
+    FSR_Deny_Blocked_IPs deny policy - see the gate onboarding notes) are
+    blocked; internal/RFC1918 addresses are never blocked, only reported.
+    Each block step leaves a note on the alert, and the portal gets one
+    "From FortiSOAR" comment so the SOC team sees the containment (and the
+    Sync from Portal feed never mirrors it back). Runs from the alert's
+    Execute menu; keys on the alert's sourceId.
+  is_active: true
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    requires_record: true
+    button_label: SOCaaS - Respond on FortiGate
+    next: Is SOCaaS Alert
+
+  - name: Is SOCaaS Alert
+    type: decision
+    comment: >-
+      Same guard as Take Triage: without a sourceId there is no portal alert
+      to read the SOC's correlations from, so the run ends with a note
+      instead of a connector error.
+    conditions:
+    - display: SOCaaS alert
+      when: "{{ (vars.input.records[0].sourceId | default('', true)) != '' }}"
+      next: Get Fresh Details
+    - display: Not a SOCaaS alert
+      default: true
+      next: Not SOCaaS
+
+  - name: Get Fresh Details
+    type: connector
+    connector: fortinet-socaas
+    operation: get_alert_details
+    config: ""
+    comment: >-
+      The SOCaaS side as it stands NOW: the ingestion snapshot in sourcedata
+      can be hours old, and containment works on the freshest event list.
+      No ignore_errors: a failed call fails the run visibly so the analyst
+      can retry, rather than blocking from stale data.
+    params:
+      alert_uuid: "{{ vars.input.records[0]['sourceId'] }}"
+    mock_result:
+      data:
+        uuid: 1194a2e7-67ac-4c88-8a6d-73ae12b856a0
+        id: 806857
+        name: "Malware EICAR_TEST_FILE detected by Fortigate AV"
+        status: Open
+        severity: Medium
+        sla: Met
+        description: "<p>Fortinet SOC detected Malware Download for Endpoints.</p>"
+        client_uuid: 479bb006-ce5c-489c-93b4-e88891187545
+        client_name: sample-client@sample.invalid
+        detected_date: "2026-01-01T00:00:00Z"
+        escalation_date: "2026-01-01T00:05:00Z"
+        events:
+        - uuid: evt-1
+          type: Malware
+          url: "http://203.0.113.9/eicar.com.txt"
+          source_ip: 10.0.1.50
+          destination_ip: 203.0.113.9
+          resolved_ip: ""
+          source_device_name: FGT_DunderMifflin
+          threat_name: EICAR_TEST_FILE
+        indicators:
+        - value: 203.0.113.9
+          type: ip
+        assets:
+        - hostname: FGT_DunderMifflin
+          device_sn: FGVM000000000000
+          device_type: FortiGate
+          criticality: Medium
+        endpoints:
+        - name: sample-endpoint
+        event_users: []
+        forensic_analysis: []
+        attachments: []
+        alerts: []
+    next: Collect Respond Targets
+
+  - name: Collect Respond Targets
+    type: set_variable
+    comment: >-
+      One pass over the SOC's correlated events builds everything the block
+      steps consume. URLs: the host of each event URL (a full URL would
+      over-specify the urlfilter entry; the host is what a webfilter block
+      matches). IPs: destination_ip and resolved_ip are the block
+      candidates; anything RFC1918, loopback, link-local or multicast is
+      never blocked and lands in skipped_internal instead - containment
+      must not cut the customer's own LAN, and an event's source_ip (often
+      the internal victim) is only ever reported, never blocked. The gate:
+      the first SOCaaS asset that carries a device serial is the device the
+      SOC detected on, and its hostname names the fortigatev2 configuration
+      to run through (the config-naming convention every onboarded gate
+      follows). An alert with no such asset produces an empty cfg_name and
+      the run ends with the No Gate Wired note.
+    vars:
+      targets: >-
+        {%- set d = vars.steps.Get_Fresh_Details.data | default({}, true) -%}
+        {%- set evs = d.events | default([], true) -%}
+        {%- set urls = [] -%}
+        {%- set ips = [] -%}
+        {%- set internal = [] -%}
+        {%- set public_src = [] -%}
+        {%- for e in evs -%}
+          {%- set u = ((e.url if e is mapping else '') | default('', true) | string | trim) -%}
+          {%- if u -%}
+            {%- set host = (u.split('://')[-1]).split('/')[0].split(':')[0] | trim -%}
+            {%- if host and host not in urls %}{% set _ = urls.append(host) %}{% endif -%}
+          {%- endif -%}
+          {%- for key in ['destination_ip', 'resolved_ip', 'source_ip'] -%}
+            {%- set raw = ((e.get(key, '') if e is mapping else '') | default('', true) | string | trim) -%}
+            {%- set ip = raw.split('/')[0].split(':')[0] | trim -%}
+            {%- if ip -%}
+              {%- set o = ip.split('.') -%}
+              {%- set priv = false -%}
+              {%- if o | length == 4 -%}
+                {%- set a = o[0] | int -%}
+                {%- set b = o[1] | int -%}
+                {%- if a == 10 or a == 127 or (a == 169 and b == 254) or (a == 172 and b >= 16 and b <= 31) or (a == 192 and b == 168) or a >= 224 %}{% set priv = true %}{% endif -%}
+              {%- endif -%}
+              {%- if ip.startswith('fe80') or ip == '::1' %}{% set priv = true %}{% endif -%}
+              {%- if priv -%}
+                {%- if ip not in internal %}{% set _ = internal.append(ip) %}{% endif -%}
+              {%- elif key == 'source_ip' -%}
+                {%- if ip not in public_src %}{% set _ = public_src.append(ip) %}{% endif -%}
+              {%- elif ip not in ips %}{% set _ = ips.append(ip) %}{% endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        {%- set gates = [] -%}
+        {%- for a in d.assets | default([], true) -%}
+          {%- if (gates | length == 0) and a is mapping and ((a.device_sn | default('', true) | string | trim) != '') -%}
+            {%- set _ = gates.append({'gate_name': (a.hostname | default('', true) | string | trim), 'device_sn': (a.device_sn | default('', true) | string | trim)}) -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- set g = gates[0] if gates else {} -%}
+        {%- set gate = g.get('gate_name', '') -%}
+        {%- set sn = g.get('device_sn', '') -%}
+        {{ {'gate_name': gate, 'device_sn': sn, 'cfg_name': gate, 'urls': urls, 'ips': ips, 'skipped_internal': internal, 'public_source_not_blocked': public_src} }}
+    next: Gate Found
+
+  - name: Gate Found
+    type: decision
+    comment: >-
+      The many-gates rule: only run block operations when this alert's
+      device maps to a fortigatev2 configuration on this FortiSOAR (the
+      configuration named after the device hostname). Anything else ends
+      with a note that names the device, so onboarding gaps are visible
+      instead of silent.
+    conditions:
+    - display: Gate wired
+      when: "{{ (vars.targets.cfg_name | default('', true)) != '' }}"
+      next: Block URLs
+    - display: No gate wired
+      default: true
+      next: No Gate Wired
+
+  - name: Block URLs
+    type: connector
+    connector: fortigatev2
+    operation: block_url
+    config: "{{ vars.targets.cfg_name }}"
+    comment: >-
+      Adds each event-URL host to the gate's urlfilter block table (the
+      url_block_policy the configuration names). Runs on every wired-gate
+      path: with no URL indicators the empty list is a clean no-op result
+      (the connector returns empty already_blocked/newly_blocked buckets),
+      which keeps the run's receipt uniform instead of branching. One bad
+      indicator must not stop the IP half of the containment, so errors do
+      not abort the run; the outcome lands in the receipt either way.
+    params:
+      url: "{{ vars.targets.urls | default([], true) }}"
+    ignore_errors: true
+    next: Block IPs
+
+  - name: Block IPs
+    type: connector
+    connector: fortigatev2
+    operation: block_ip
+    config: "{{ vars.targets.cfg_name }}"
+    comment: >-
+      Adds each public IP to the gate's FSR_Blocked_IPs address group; the
+      gate's FSR_Deny_Blocked_IPs deny policy (top of the policy list)
+      enforces the group. Policy Based method, IPv4. Same no-op-with-empty
+      contract as the URL half.
+    params:
+      method: Policy Based
+      ip_type: IPv4
+      ip: "{{ vars.targets.ips | default([], true) }}"
+      ip_group_name: FSR_Blocked_IPs
+      ip_block_policy: FSR_Deny_Blocked_IPs
+    ignore_errors: true
+    next: Record Response
+
+  - name: Record Response
+    type: set_variable
+    comment: >-
+      The run's receipt, also left as a note on the alert: what was blocked
+      where, and what was deliberately not blocked (internal/RFC1918
+      addresses, and public source IPs - a source IP is often the victim's
+      address, and blocking it would cut a legit user instead of the
+      threat).
+    vars:
+      respond_summary: >-
+        Containment on FortiGate {{ vars.targets.gate_name | default('unknown', true) }}:
+        {{ vars.steps.Block_URLs.data.newly_blocked | default([], true) | length }} URL host(s) newly blocked
+        (+{{ vars.steps.Block_URLs.data.already_blocked | default([], true) | length }} already),
+        {{ vars.steps.Block_IPs.data.newly_blocked | default([], true) | length }} IP(s) newly blocked
+        (+{{ vars.steps.Block_IPs.data.already_blocked | default([], true) | length }} already);
+        {{ vars.targets.skipped_internal | default([], true) | length }} internal address(es) skipped
+        ({{ vars.targets.skipped_internal | default([], true) | join(', ') | default('none', true) }}).
+    message:
+      content: "{{ vars.respond_summary | default('', true) }}"
+      record: "{{ vars.input.records[0]['@id'] }}"
+    next: Report on Portal
+
+  - name: Report on Portal
+    type: connector
+    connector: fortinet-socaas
+    operation: create_comment
+    config: ""
+    comment: >-
+      The SOC team sees, next to their alert, that FortiSOAR contained the
+      indicators on the device they detected on. The content leads with the
+      "From FortiSOAR" attribution, which the Sync from Portal playbook
+      never mirrors back (loop prevention). ignore_errors: the containment
+      already happened; a portal hiccup must not fail the run.
+    params:
+      module: alerts
+      uuid: "{{ vars.input.records[0]['sourceId'] }}"
+      content: >-
+        From FortiSOAR · Containment applied on FortiGate
+        {{ vars.targets.gate_name | default('unknown', true) }}:
+        {{ vars.targets.urls | default([], true) | join(', ') | default('no URLs', true) }};
+        {{ vars.targets.ips | default([], true) | join(', ') | default('no IPs', true) }}.
+    ignore_errors: true
+    mock_result:
+      content: 'From FortiSOAR · Containment applied on FortiGate FGT_DunderMifflin: 203.0.113.9; no IPs.'
+      tag: ""
+      create_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      modify_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      created_date: "2026-03-06T19:44:39.731200048Z"
+      modified_date: "2026-03-06T19:44:39.731200145Z"
+    next: DONE
+
+  - name: No Gate Wired
+    type: set_variable
+    comment: >-
+      Terminal step for the guard branch: the SOC detected this alert on a
+      device this FortiSOAR has no fortigatev2 configuration for. Naming the
+      device and serial makes the onboarding gap actionable.
+    vars:
+      respond_summary: >-
+        No FortiGate configuration wired for device
+        "{{ vars.targets.gate_name | default('unknown', true) }}"
+        (SN {{ vars.targets.device_sn | default('unknown', true) }});
+        nothing was blocked.
+
+  - name: Not SOCaaS
+    type: set_variable
+    comment: >-
+      Terminal step for the guard branch: the triggered alert has no
+      sourceId, so there is no SOC event list to respond with.
+    vars:
+      respond_summary: >-
+        Not a SOCaaS alert (no sourceId on the triggered record); nothing
+        was blocked.
+
+  - name: DONE
+    type: set_variable
+    comment: >-
+      Terminal step. Whatever branch ran leaves its one-line receipt in
+      respond_summary; DONE passes it through as the run's visible result.
+    vars:
+      respond_summary: "{{ vars.respond_summary | default('', true) }}"
