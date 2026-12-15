@@ -367,6 +367,7 @@ POST/hour per source IP).
 
 | Symptom | Cause and fix |
 | --- | --- |
+| Health check says `SSLError ... EOF` reaching `customerapiauth.fortinet.com` | The platform itself cannot open a TLS session to FortiCloud (a FortiSOC tenant's egress is restricted). Install the connector on a FortiSOAR agent that has internet access (Agents > Connectors) and create the configuration bound to that agent. The playbooks' connector steps then need that agent configuration selected (the step's Configuration field), because the default sentinel resolves on the platform. |
 | Health check fails | Wrong API ID, password or client id, or the API user's permission profile does not include SOCaaS. Re-check the credentials ZIP values. |
 | `401` on every operation | The cached OAuth token expired and the refresh failed (for example after a password change). Re-save the configuration with the current password. |
 | `RecordNotFound (no record for the given UUID)` | The UUID is not a SOCaaS alert UUID. Run the use-case playbooks on alerts that the SOCaaS ingestion created (their `sourceId` is the SOCaaS UUID), not on manually created alerts. |

@@ -4,6 +4,7 @@
 Environment (read at run time, never printed):
   PYFSR_INSTANCE      pyfsr instance alias of the FortiSOAR box (required)
   LIVE_CONFIG         configuration name (default "SOCaaS")
+  LIVE_AGENT          bind the configuration to this agent (name or id) when the platform cannot reach FortiCloud
   SOCAAS_SERVER       API Server URL (default https://socaas.mss.fortinet.com)
   SOCAAS_API_USER     the FortiCloud API user ID (required)
   SOCAAS_PASSWORD     the API user's password (required)
@@ -42,13 +43,9 @@ def main() -> int:
         "client_id": os.environ.get("SOCAAS_CLIENT_ID") or "socaas",
         "verify_ssl": os.environ.get("SOCAAS_VERIFY_SSL", "1") != "0",
     }
-    existing = [cfg for cfg in c.connectors.configurations("fortinet-socaas")
-                if cfg.name == args.config] if hasattr(c.connectors, "configurations") else []
-    if existing:
-        print(json.dumps({"updated": args.config, "config_id": existing[0].config_id}))
-        return 0
-    created = c.connectors.create_configuration(
-        "fortinet-socaas", config, name=args.config, default=True)
+    agent = os.environ.get("LIVE_AGENT") or None  # bind to an agent when the platform cannot reach FortiCloud
+    created = c.connectors.upsert_configuration(
+        "fortinet-socaas", config, name=args.config, default=True, agent=agent)
     print(json.dumps({"created": args.config,
                       "config_id": getattr(created, "config_id", None)}))
     return 0
