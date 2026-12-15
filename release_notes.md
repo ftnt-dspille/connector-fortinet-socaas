@@ -1,5 +1,13 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.5
+
+* Declare pydantic in requirements.txt. On a FortiSOC tenant the health check
+  failed with "No module named pydantic" because the typed models import it;
+  the install now pulls it in.
+* Setup guide: what to do when the platform cannot reach FortiCloud (install the
+  connector on an agent and bind the configuration to it).
+
 ## version 1.1.4
 
 The use-case playbooks and the ingestion chain change how you work a SOCaaS
