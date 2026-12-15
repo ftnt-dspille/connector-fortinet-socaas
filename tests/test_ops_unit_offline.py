@@ -96,7 +96,7 @@ def unit_config():
     local; the server URL is a reserved-TLD stand-in."""
     return {
         "server": SERVER,
-        "username": "api-user@sample.invalid",
+        "username": "unit-user",
         "password": "unit-test-password",
         "client_id": "socaas",
         "verify_ssl": False,
