@@ -40,6 +40,7 @@ CONNECTOR_INFO = {"connector_name": "fortinet-socaas", "connector_version": _ver
 
 SUCCESS_PARAMS = {
     "get_alert_list": {},
+    "get_alert_records": {"enrich_limit": 150},
     "get_alert_details": {"alert_uuid": ALERT_UUID},
     "update_alert_status": {"alert_uuid": ALERT_UUID, "status": "confirmed", "closure_notes": "looks benign"},
     "get_comment_list": {"module": "alerts", "uuid": ALERT_UUID},

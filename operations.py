@@ -12,7 +12,9 @@ from connectors.core.connector import get_logger, ConnectorError
 
 from .constants import (ENDPOINTS, RESOURCE_BASE, ERROR_NAMES,
                         COMMENT_MODULES, FILE_MODULES, SERVICE_REQUEST_TYPES,
-                        ALERT_UPDATE_STATUSES, RATE_LIMIT_POSTS_PER_MINUTE)
+                        ALERT_UPDATE_STATUSES, RATE_LIMIT_POSTS_PER_MINUTE,
+                        ALERT_RECORD_ENRICH_LIMIT, ALERT_RECORD_GETS_PER_MINUTE)
+from .socaas_alerts import GetPacer, prepare_alert
 from .socaas_api_auth import SOCAAS
 
 logger = get_logger('fortinet-socaas')
@@ -169,6 +171,62 @@ def get_alert_details(config, params, connector_info):
             ENDPOINTS['alert_details'].format(alert_uuid=alert_uuid),
             'GET', connector_info, config)
         return unwrap_result(response, 'get alert details')
+    except ConnectorError:
+        raise
+    except Exception as err:
+        logger.exception(err)
+        raise ConnectorError(str(err))
+
+
+def _rate_limited(err):
+    text = str(err).lower()
+    return 'rate limit' in text or 'query limit' in text
+
+
+def get_alert_records(config, params, connector_info):
+    """The alerts the Data Ingestion window writes, FortiSOAR-ready.
+
+    One list call for the window (created_date_from/created_date_to, the optional client scope),
+    then for each alert up to enrich_limit: the alert detail and its comment thread, paced under
+    the GET limit. Every record comes back with the FortiSOAR field values prepared (description
+    card, status, type, closure, device and host fields); the ingestion's Create Record maps them
+    one to one. An alert past the cap, or one whose detail call fails, is still returned from its
+    list values (enriched=false), so the window never fails on a portal hiccup. A rate-limit
+    answer stops the enrichment for the rest of the run and is reported in rate_limited.
+    """
+    try:
+        window = {
+            'created_date_from': params.get('created_date_from'),
+            'created_date_to': params.get('created_date_to'),
+            'client_uuid': params.get('client_uuid'),
+        }
+        alerts = get_alert_list(config, window, connector_info)
+        if not isinstance(alerts, list):
+            alerts = []
+        limit = params.get('enrich_limit')
+        limit = ALERT_RECORD_ENRICH_LIMIT if limit in (None, '') else int(limit)
+        pacer = GetPacer(ALERT_RECORD_GETS_PER_MINUTE)
+        records, enriched, degraded, stopped = [], 0, 0, False
+        for index, raw in enumerate(alerts):
+            detail = comments = None
+            alert_uuid = raw.get('uuid') if isinstance(raw, dict) else None
+            if alert_uuid and not stopped and index < limit:
+                try:
+                    pacer.wait()
+                    detail = get_alert_details(config, {'alert_uuid': alert_uuid}, connector_info)
+                    pacer.wait()
+                    comments = get_comment_list(config, {'module': 'alerts', 'uuid': alert_uuid}, connector_info)
+                    enriched += 1
+                except ConnectorError as err:
+                    degraded += 1
+                    detail = comments = None
+                    if _rate_limited(err):
+                        stopped = True
+                    logger.warning('get_alert_records: alert detail not read ({0})'.format(
+                        'rate limited' if stopped else 'call failed'))
+            records.append(prepare_alert(raw, detail, comments))
+        return {'alerts': records, 'count': len(records), 'enriched': enriched,
+                'degraded': degraded, 'rate_limited': stopped}
     except ConnectorError:
         raise
     except Exception as err:
@@ -469,6 +527,7 @@ def create_onboarding_request(config, params, connector_info):
 operations = {
     'get_alert_list': get_alert_list,
     'get_alert_details': get_alert_details,
+    'get_alert_records': get_alert_records,
     'update_alert_status': update_alert_status,
     'get_comment_list': get_comment_list,
     'create_comment': create_comment,

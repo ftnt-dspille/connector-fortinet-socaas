@@ -2,7 +2,7 @@
   "name": "fortinet-socaas",
   "title": "Fortinet FortiGuard SOCaaS",
   "label": "Fortinet FortiGuard SOCaaS",
-  "version": "1.1.5",
+  "version": "1.1.7",
   "description": "This connector facilitates automated interactions with the FortiGuard SOCaaS (Security Operations Center as a Service) Portal API. It ingests the SOC alerts the Fortinet SOC team escalates, reads alert details with their correlations, updates alert statuses, works comments and attachments, raises and tracks service requests, and downloads SOC reports. MSSP accounts can scope every operation to a client and submit client onboarding requests.",
   "category": "Threat Detection",
   "publisher": "Fortinet",
@@ -144,6 +144,65 @@
         "modified_date": "",
         "self_fc_account_id": 0,
         "mssp_fc_account_id": 0
+      },
+      "enabled": true
+    },
+    {
+      "operation": "get_alert_records",
+      "title": "Get Alert Records",
+      "category": "collection",
+      "annotation": "get_alert_records",
+      "description": "Retrieves the SOC alerts the Fortinet SOCaaS team escalated in a creation-date window, prepared for FortiSOAR: each alert comes back with its description card, status, type, closure, device and host fields already set, and the correlations and comment thread read for up to enrich_limit alerts (paced under the SOCaaS GET limit). This is the operation the Data Ingestion Fetch step runs; the alerts list operation stays for analyst use.",
+      "parameters": [
+        {
+          "title": "Created Date From",
+          "name": "created_date_from",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "placeholder": "2025-10-01T00:00:00Z",
+          "description": "Window start: alerts created from this date (RFC3339 format).",
+          "tooltip": "Window start: alerts created from this date (RFC3339 format), for example 2025-10-01T00:00:00Z."
+        },
+        {
+          "title": "Created Date To",
+          "name": "created_date_to",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "placeholder": "2025-11-01T00:00:00Z",
+          "description": "Window end: alerts created up to this date (RFC3339 format).",
+          "tooltip": "Window end: alerts created up to this date (RFC3339 format), for example 2025-11-01T00:00:00Z."
+        },
+        {
+          "title": "Client UUID",
+          "name": "client_uuid",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "For MSSP accounts, scope the window to the client with this UUID.",
+          "tooltip": "For MSSP accounts, scope the window to the client with this UUID, as returned by the Get Client List operation."
+        },
+        {
+          "title": "Enrich Limit",
+          "name": "enrich_limit",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "description": "How many alerts in the window get their detail and comment thread read (0 = list values only).",
+          "tooltip": "How many alerts in the window get their detail and comment thread read, in list order. The SOCaaS API allows 100 GET calls a minute per source IP; the operation paces its reads below that. Alerts past the limit are still returned, from their list values."
+        }
+      ],
+      "output_schema": {
+        "alerts": [],
+        "count": 0,
+        "enriched": 0,
+        "degraded": 0,
+        "rate_limited": false
       },
       "enabled": true
     },

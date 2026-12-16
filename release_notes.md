@@ -1,5 +1,26 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.7
+
+* New operation Get Alert Records (get_alert_records): the Data Ingestion Fetch reads it. It
+  lists the window and returns every alert with its FortiSOAR fields already prepared. Up to
+  enrich_limit alerts (default 150) also get their detail and comment thread read, paced under the
+  SOCaaS 100 GET/minute limit; the rest are written from their list values. A rate-limit answer
+  stops the enrichment for the run and is reported, never fails the window.
+* Alert description is an HTML card in the FortiNDR Cloud style: summary and recommendation first,
+  sized to FortiSOC's ~400-character clip, then the device, the correlations, the indicators and the
+  portal comment thread.
+* Field mapping (SOCaaS -> FortiSOC): id -> ticketID; type -> type (AlertType picklist, unknown types
+  Other / Unknown) and category (raw SOCaaS text); status -> status (Closed or Open) and closureReason
+  (Resolved, False Positive, Duplicate); closure_notes -> closureNotes; modified_date -> resolveddate on
+  closed alerts; sla -> respSlaStatus; escalation_path -> escalationReason; client_name -> subSource;
+  fc_account_id -> instanceID; created_date -> alertDetectionDate; detected_date -> firstSeen;
+  affected_endpoint, device block -> hostName, hostIP, reportingDeviceName, reportingDeviceIP,
+  deviceSerialNo, monitoredDeviceType; attachments -> attachmentNames.
+* Status and the closure fields are create-only, as before for triage, so a re-read never resets an
+  analyst's status. Fixes the status bug: closed SOCaaS alerts were written Open.
+* The separate Enrich playbook is gone (its per-alert reads moved into the op). Sync is unchanged.
+
 ## version 1.1.5
 
 * Declare pydantic in requirements.txt. On a FortiSOC tenant the health check

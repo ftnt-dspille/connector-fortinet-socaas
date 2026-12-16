@@ -1,0 +1,184 @@
+{
+  "ok": true,
+  "data": {
+    "alerts": [
+      {
+        "uuid": "3a90b295-c110-4333-a361-469789cb5b16",
+        "id": 43871,
+        "name": "fake alert one",
+        "severity": "High",
+        "type": "Intrusion detection",
+        "status": "Confirmed",
+        "sla": "Met",
+        "description": "<div style=\"font-family:inherit;font-size:14px;line-height:1.4;border-left:4px solid #f0762a;padding:4px 0 4px 14px\"><div style=\"font-size:16px;font-weight:700\">fake alert one</div><div style=\"margin-top:6px\"><span style=\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:#f0762a;color:#fff;border:1px solid #f0762a\">High</span><span style=\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:rgba(128,140,160,.16);border:1px solid rgba(128,140,160,.35)\">Open</span><span style=\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:rgba(128,140,160,.16);border:1px solid rgba(128,140,160,.35)\">Intrusion detection</span></div><div style=\"margin-top:10px\"><div style=\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\">Summary</div><div style=\"font-size:13px\">fake alert one body</div></div><div style=\"margin-top:10px\"><div style=\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\">Recommendation</div><div style=\"font-size:13px\">Review the endpoint.</div></div><div style=\"margin-top:10px\"><div style=\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\">Details</div><table style=\"border:0;border-collapse:collapse;font-size:13px\"><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Endpoint</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">host-a.example.invalid</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Client</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">fake-client@sample.invalid</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Escalation path</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">email</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">SLA</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">Met</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Created (UTC)</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">2026-12-14 17:50:47</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Detected (UTC)</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">2026-12-14 17:50:47</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Escalated (UTC)</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">2026-12-15 17:50:47</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Correlated</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">1 event(s), 1 indicator(s), 1 asset(s), 1 endpoint(s), 1 attachment(s)</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">SOCaaS alert</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">#43871</td></tr></table></div><div style=\"margin-top:10px\"><div style=\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\">Indicators (1)</div><div style=\"font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:12px\">203.0.113.9 (ip)</div></div><div style=\"margin-top:10px\"><div style=\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\">SOCaaS comments (1)</div><div style=\"font-size:13px\"><div style=\"margin:0 0 6px 0\"><b>soc-analyst@fortinet.example @ 2026-12-15 17:50:47</b><br>comment from the fake portal</div></div></div></div>",
+        "closure_notes": "",
+        "analysis_recommendation": "Review the endpoint.",
+        "escalation_path": "email",
+        "affected_endpoint": "host-a.example.invalid",
+        "client_uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
+        "client_name": "fake-client@sample.invalid",
+        "fc_account_id": 1692344,
+        "fc_client_name": "",
+        "created_date": "2026-12-14T17:50:47.342Z",
+        "modified_date": "2026-12-15T17:50:47.342Z",
+        "self_fc_account_id": 1692344,
+        "mssp_fc_account_id": 1692344,
+        "socaas_description": "<p>fake alert one body</p>",
+        "alert_status": "Open",
+        "alert_type": "Intrusion",
+        "alert_closure_reason": "",
+        "alert_sla": "Met",
+        "sourceTool": "FortiGuard SOCaaS",
+        "ticketID": "43871",
+        "category": "Intrusion detection",
+        "subSource": "fake-client@sample.invalid",
+        "instanceID": "1692344",
+        "escalationReason": "email",
+        "alertDetectionDate": 1797270647,
+        "firstSeen": 1797270647,
+        "resolveddate": "",
+        "closureNotes": "",
+        "attachmentNames": "sample-evidence.png",
+        "socaas_enriched": true,
+        "socaas_events": [
+          {
+            "uuid": "evt-1",
+            "type": "IPS"
+          }
+        ],
+        "socaas_indicators": [
+          {
+            "value": "203.0.113.9",
+            "type": "ip"
+          }
+        ],
+        "socaas_assets": [
+          {
+            "name": "fake-asset"
+          }
+        ],
+        "socaas_endpoints": [
+          {
+            "name": "fake-endpoint"
+          }
+        ],
+        "socaas_forensics": [],
+        "socaas_attachments": [
+          {
+            "portal_uuid": "cfae1dc1-1201-47e9-8100-e1e97ed9e4d2",
+            "created_date": "2026-12-14T17:50:47.342Z",
+            "file": {
+              "filename": "sample-evidence.png",
+              "content_type": "image/png",
+              "file_content": "iVBORw0KGgpmYWtlLXBuZy1ieXRlc2Zha2UtcG5nLWJ5dGVzZmFrZS1wbmctYnl0ZXNmYWtlLXBuZy1ieXRlc2Zha2UtcG5nLWJ5dGVzZmFrZS1wbmctYnl0ZXNmYWtlLXBuZy1ieXRlc2Zha2UtcG5nLWJ5dGVz"
+            }
+          }
+        ],
+        "socaas_detected_date": "2026-12-14T17:50:47.342Z",
+        "socaas_escalation_date": "2026-12-15T17:50:47.342Z",
+        "socaas_comments": [
+          {
+            "content": "comment from the fake portal",
+            "tag": "",
+            "create_user": "soc-analyst@fortinet.example",
+            "created_date": "2026-12-15T17:50:47.342Z"
+          }
+        ],
+        "socaas_last_comment_date": "2026-12-15T17:50:47.342Z",
+        "hostName": "host-a.example.invalid",
+        "hostIP": "",
+        "deviceSerialNo": "",
+        "reportingDeviceName": "",
+        "reportingDeviceIP": "",
+        "monitoredDeviceType": ""
+      },
+      {
+        "uuid": "00000000-0000-4000-8000-00000000abcd",
+        "id": 43872,
+        "name": "fake alert two (old)",
+        "severity": "Low",
+        "type": "Policy violation",
+        "status": "New",
+        "sla": "Missed",
+        "description": "<div style=\"font-family:inherit;font-size:14px;line-height:1.4;border-left:4px solid #2f9e6f;padding:4px 0 4px 14px\"><div style=\"font-size:16px;font-weight:700\">fake alert two (old)</div><div style=\"margin-top:6px\"><span style=\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:#2f9e6f;color:#fff;border:1px solid #2f9e6f\">Low</span><span style=\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:rgba(128,140,160,.16);border:1px solid rgba(128,140,160,.35)\">Open</span><span style=\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:rgba(128,140,160,.16);border:1px solid rgba(128,140,160,.35)\">Policy violation</span></div><div style=\"margin-top:10px\"><div style=\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\">Summary</div><div style=\"font-size:13px\">fake alert two body</div></div><div style=\"margin-top:10px\"><div style=\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\">Recommendation</div><div style=\"font-size:13px\">No recommendation from the Fortinet SOC.</div></div><div style=\"margin-top:10px\"><div style=\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\">Details</div><table style=\"border:0;border-collapse:collapse;font-size:13px\"><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Endpoint</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">host-b.example.invalid</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Client</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">fake-client@sample.invalid</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Escalation path</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">portal</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">SLA</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">Missed</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Created (UTC)</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">2020-01-01 00:00:00</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Detected (UTC)</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">2020-01-01 00:00:00</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Escalated (UTC)</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">2020-01-01 00:00:00</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">Correlated</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">1 event(s), 1 indicator(s), 1 asset(s), 1 endpoint(s), 1 attachment(s)</td></tr><tr><td style=\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\">SOCaaS alert</td><td style=\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\">#43872</td></tr></table></div><div style=\"margin-top:10px\"><div style=\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\">Indicators (1)</div><div style=\"font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:12px\">203.0.113.9 (ip)</div></div></div>",
+        "closure_notes": "",
+        "analysis_recommendation": "",
+        "escalation_path": "portal",
+        "affected_endpoint": "host-b.example.invalid",
+        "client_uuid": "b25a02ee-8423-42ec-ae15-5ee29ffaf910",
+        "client_name": "fake-client@sample.invalid",
+        "fc_account_id": 1692344,
+        "fc_client_name": "",
+        "created_date": "2020-01-01T00:00:00.000Z",
+        "modified_date": "2020-01-01T00:00:00.000Z",
+        "self_fc_account_id": 1692344,
+        "mssp_fc_account_id": 1692344,
+        "socaas_description": "fake alert two body",
+        "alert_status": "Open",
+        "alert_type": "Policy Violation",
+        "alert_closure_reason": "",
+        "alert_sla": "Missed",
+        "sourceTool": "FortiGuard SOCaaS",
+        "ticketID": "43872",
+        "category": "Policy violation",
+        "subSource": "fake-client@sample.invalid",
+        "instanceID": "1692344",
+        "escalationReason": "portal",
+        "alertDetectionDate": 1577836800,
+        "firstSeen": 1577836800,
+        "resolveddate": "",
+        "closureNotes": "",
+        "attachmentNames": "sample-evidence.png",
+        "socaas_enriched": true,
+        "socaas_events": [
+          {
+            "uuid": "evt-1",
+            "type": "IPS"
+          }
+        ],
+        "socaas_indicators": [
+          {
+            "value": "203.0.113.9",
+            "type": "ip"
+          }
+        ],
+        "socaas_assets": [
+          {
+            "name": "fake-asset"
+          }
+        ],
+        "socaas_endpoints": [
+          {
+            "name": "fake-endpoint"
+          }
+        ],
+        "socaas_forensics": [],
+        "socaas_attachments": [
+          {
+            "portal_uuid": "cfae1dc1-1201-47e9-8100-e1e97ed9e4d2",
+            "created_date": "2020-01-01T00:00:00.000Z",
+            "file": {
+              "filename": "sample-evidence.png",
+              "content_type": "image/png",
+              "file_content": "iVBORw0KGgpmYWtlLXBuZy1ieXRlc2Zha2UtcG5nLWJ5dGVzZmFrZS1wbmctYnl0ZXNmYWtlLXBuZy1ieXRlc2Zha2UtcG5nLWJ5dGVzZmFrZS1wbmctYnl0ZXNmYWtlLXBuZy1ieXRlc2Zha2UtcG5nLWJ5dGVz"
+            }
+          }
+        ],
+        "socaas_detected_date": "2020-01-01T00:00:00.000Z",
+        "socaas_escalation_date": "2020-01-01T00:00:00.000Z",
+        "socaas_comments": [],
+        "socaas_last_comment_date": "",
+        "hostName": "host-b.example.invalid",
+        "hostIP": "",
+        "deviceSerialNo": "",
+        "reportingDeviceName": "",
+        "reportingDeviceIP": "",
+        "monitoredDeviceType": ""
+      }
+    ],
+    "count": 2,
+    "enriched": 2,
+    "degraded": 0,
+    "rate_limited": false
+  }
+}

@@ -44,8 +44,13 @@ def main() -> int:
         "verify_ssl": os.environ.get("SOCAAS_VERIFY_SSL", "1") != "0",
     }
     agent = os.environ.get("LIVE_AGENT") or None  # bind to an agent when the platform cannot reach FortiCloud
-    created = c.connectors.upsert_configuration(
-        "fortinet-socaas", config, name=args.config, default=True, agent=agent)
+    config_id = os.environ.get("LIVE_CONFIG_ID") or None  # recreate a lost configuration under its old id
+    if config_id:
+        created = c.connectors.create_configuration(
+            "fortinet-socaas", config, name=args.config, default=True, agent=agent, config_id=config_id, exist_ok=True)
+    else:
+        created = c.connectors.upsert_configuration(
+            "fortinet-socaas", config, name=args.config, default=True, agent=agent)
     print(json.dumps({"created": args.config,
                       "config_id": getattr(created, "config_id", None)}))
     return 0

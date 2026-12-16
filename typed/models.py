@@ -82,6 +82,11 @@ class AlertListIn(ClientScopeIn):
         return _rfc3339(v, "created_date_to") if v else v
 
 
+class AlertRecordsIn(AlertListIn):
+    """The ingestion window: the list scope plus the per-run enrichment cap (0 = list values only)."""
+    enrich_limit: Optional[int] = Field(default=None, ge=0, le=1000)
+
+
 class AlertUuidIn(_In):
     alert_uuid: str
 
@@ -281,6 +286,29 @@ class AlertResponse(_Out):
     mssp_fc_account_id: Optional[int] = None
 
 
+class PreparedAlert(_Out):
+    """One alert the ingestion writes: the SOCaaS record plus its FortiSOAR-ready fields."""
+    uuid: Optional[str] = None
+    id: Optional[int] = None
+    name: Optional[str] = None
+    severity: Optional[str] = None
+    description: Optional[str] = None
+    alert_status: Optional[str] = None
+    alert_type: Optional[str] = None
+    alert_closure_reason: Optional[str] = None
+    alert_sla: Optional[str] = None
+    socaas_enriched: Optional[bool] = None
+
+
+class AlertRecordsOut(_Out):
+    """get_alert_records: the window's prepared alerts and what the enrichment did with them."""
+    alerts: List[PreparedAlert] = []
+    count: Optional[int] = None
+    enriched: Optional[int] = None
+    degraded: Optional[int] = None
+    rate_limited: Optional[bool] = None
+
+
 class FileRef(_Out):
     """A file reference as SOCaaS embeds it in attachments and reports."""
     portal_uuid: Optional[str] = None
@@ -427,6 +455,7 @@ class OnboardingInfo(_Out):
 OPERATION_MODELS: dict = {
     "get_alert_list": (AlertListIn, AlertResponse),
     "get_alert_details": (AlertUuidIn, AlertDetail),
+    "get_alert_records": (AlertRecordsIn, AlertRecordsOut),
     "update_alert_status": (AlertStatusUpdateIn, Ack),
     "get_comment_list": (CommentModuleIn, Comment),
     "create_comment": (CommentCreateIn, Comment),

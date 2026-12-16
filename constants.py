@@ -93,6 +93,13 @@ ERROR_NAMES = {
 RATE_LIMIT_GETS_PER_MINUTE = 100
 RATE_LIMIT_POSTS_PER_MINUTE = 5
 
+# Alert records for ingestion (get_alert_records): per fetched alert the op reads the detail and
+# the comment thread. Paced below the GET limit (80 of the 100 per minute, the rest is headroom for
+# the other playbooks on the same source IP) and capped per run, so a backfill never trips the
+# limit and a long window degrades the alerts past the cap to list-level records instead of failing.
+ALERT_RECORD_ENRICH_LIMIT = 150
+ALERT_RECORD_GETS_PER_MINUTE = 80
+
 # OAuth token lifetime as the IAM guide documents it (the example queries show
 # a longer value; the connector always honors the expires_in it receives).
 DEFAULT_TOKEN_TTL_SECONDS = 3660

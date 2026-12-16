@@ -36,12 +36,11 @@ def by_name(doc):
 
 # -- the chain -----------------------------------------------------------------
 
-def test_five_playbook_chain(doc):
+def test_four_playbook_chain(doc):
     names = {p["name"] for p in doc["playbooks"]}
     assert names == {
         ">> Fortinet FortiGuard SOCaaS > Init Macros",
         "> Fortinet FortiGuard SOCaaS > Fetch",
-        "> Fortinet FortiGuard SOCaaS > Enrich",
         "Fortinet FortiGuard SOCaaS > Ingest",
         "> Fortinet FortiGuard SOCaaS > Sync",
     }
@@ -152,58 +151,12 @@ def test_sync_connector_steps_have_model_valid_mocks(doc, spec_module):
     assert not problems, "\n".join(problems)
 
 
-def test_enrich_chain_is_details_then_thread_then_merge(doc):
-    enrich = by_name(doc)["> Fortinet FortiGuard SOCaaS > Enrich"]
-    steps = enrich["steps"]
-    assert [s["name"] for s in steps] == [
-        "Start", "Get Alert Details", "Get Comment Thread", "Merge Enrichment",
-        "Return Enriched Records",
-    ]
-    details = next(s for s in steps if s["name"] == "Get Alert Details")
-    thread = next(s for s in steps if s["name"] == "Get Comment Thread")
-    # Sequential and draft-aligned: both read the same loop item, so Merge can
-    # stitch threads and details back onto drafts by position.
-    assert details["operation"] == "get_alert_details"
-    assert details["params"]["alert_uuid"] == "{{ vars.item.uuid }}"
-    assert details["ignore_errors"] is True, "a degraded portal call must not kill the window"
-    assert thread["operation"] == "get_comment_list"
-    assert thread["params"]["uuid"] == "{{ vars.item.uuid }}"
-    assert thread["ignore_errors"] is True
 
 
-def test_merge_lays_socaas_fields_on_the_drafts(doc):
-    enrich = by_name(doc)["> Fortinet FortiGuard SOCaaS > Enrich"]
-    merge = next(s for s in enrich["steps"] if s["name"] == "Merge Enrichment")
-    body = json.dumps(merge["vars"])
-    for key in ("socaas_events", "socaas_indicators", "socaas_assets",
-                "socaas_endpoints", "socaas_attachments", "socaas_comments",
-                "socaas_last_comment_date"):
-        assert key in body, "merge never computes " + key
 
 
-def test_ingest_runs_enrichment_before_the_create(doc):
-    ingest = by_name(doc)["Fortinet FortiGuard SOCaaS > Ingest"]
-    names = [s["name"] for s in ingest["steps"]]
-    assert names.index("Enrich Records") < names.index("Adopt Enriched Records") < names.index("Create Record"), \
-        "enrichment must sit between the mapped drafts and the write"
-    enrich_step = next(s for s in ingest["steps"] if s["name"] == "Enrich Records")
-    assert enrich_step["target"] == "> Fortinet FortiGuard SOCaaS > Enrich"
-    assert "drafts" in (enrich_step.get("child_args") or {})
-    adopt = next(s for s in ingest["steps"] if s["name"] == "Adopt Enriched Records")
-    assert "vars.steps.Enrich_Records.records" in adopt["vars"]["incident_source_data"], \
-        "the write must consume the enriched list, with the raw drafts as fallback"
 
 
-def test_description_template_reads_the_enriched_fields_with_defaults(doc):
-    ingest = by_name(doc)["Fortinet FortiGuard SOCaaS > Ingest"]
-    cr = next(s for s in ingest["steps"] if s["name"] == "Create Record")
-    desc = cr["fields"]["description"]
-    for key in ("socaas_indicators", "socaas_comments", "socaas_events"):
-        assert key in desc, "description never shows " + key
-    # Every socaas read must carry a default, so the wizard's mapping preview
-    # (raw fetch records, pre-enrichment) and a degraded run still render.
-    for chunk in desc.split("vars.item.socaas_")[1:]:
-        assert "default(" in chunk[:120], "socaas field read without a default: " + chunk[:60]
 
 
 def test_fetch_uses_the_connector_op(doc):
@@ -211,7 +164,7 @@ def test_fetch_uses_the_connector_op(doc):
     step = next(s for s in fetch["steps"] if s["name"] == "Fetch")
     assert step["type"] == "connector"
     assert step["connector"] == "fortinet-socaas"
-    assert step["operation"] == "get_alert_list"
+    assert step["operation"] == "get_alert_records"
 
 
 def test_fetch_window_is_the_watermark(doc):
@@ -237,7 +190,7 @@ def test_state_is_create_only_never_reset(doc):
     refreshed = json.loads(create["fields"]["__fieldsToUpdate"]
                            .replace("{{ ", "").replace(" }}", "").replace("'", '"'))
     assert "state" not in refreshed
-    assert "sourceId" in refreshed and "status" in refreshed
+    assert "sourceId" in refreshed and "status" not in refreshed
 
 
 def test_mapping_preview_branch(doc):
@@ -265,10 +218,13 @@ def test_fetch_params_carry_the_optional_client(doc):
 
 # -- mapping -------------------------------------------------------------------
 
-def test_sample_record_is_synthetic(spec_module):
+def test_sample_record_is_synthetic_and_prepared(spec_module):
     sample = spec_module.SAMPLE_ALERT
     assert "sample.invalid" in sample["client_name"]
-    assert sample["affected_endpoint"].endswith("sample.invalid")
+    # the preview record is the real prepared shape, not a hand-built dict
+    assert sample["alert_status"] == "Closed" and sample["alert_closure_reason"] == "Resolved"
+    assert sample["hostName"] == "FGT_Sample" and sample["deviceSerialNo"] == "FGVMSAMPLE000001"
+    assert "<div" in sample["description"]
 
 
 def test_severity_map_covers_the_documented_values(spec_module):
@@ -277,16 +233,15 @@ def test_severity_map_covers_the_documented_values(spec_module):
     assert spec_module.SEVERITY_MAP["critical"] == spec_module.SEVERITY_MAP["Critical"]
 
 
-def test_status_expr_maps_closed_states(spec_module):
-    import jinja2
-    env = jinja2.Environment()
-    render = env.compile_expression(spec_module.STATUS_EXPR)
+def test_status_maps_closed_states():
+    import socaas.socaas_alerts as pure
     for value, expected in [("Closed (False Positive)", "Closed"),
                             ("closed(resolved)", "Closed"),
+                            ("Closed (No Activity)", "Closed"),
                             ("Confirmed", "Open"),
-                            ("New", "Open"),
+                            ("Escalated", "Open"),
                             ("", "Open")]:
-        assert render(vars={"item": {"status": value}}) == expected, value
+        assert pure.alert_status(value) == expected, value
 
 
 def test_name_template_falls_back_when_name_is_blank(spec_module):
@@ -295,3 +250,49 @@ def test_name_template_falls_back_when_name_is_blank(spec_module):
     render = env.from_string(spec_module.NAME_TEMPLATE).render
     assert render(vars={"item": {"name": "fake alert", "id": 43871}}) == "fake alert"
     assert "43871" in render(vars={"item": {"name": "", "id": 43871}})
+
+
+def test_no_enrich_playbook_the_op_does_the_reads(doc):
+    # The per-alert reads moved into get_alert_records (paced, capped); a separate Enrich playbook
+    # looping over them is what timed out on the backfill.
+    assert "> Fortinet FortiGuard SOCaaS > Enrich" not in by_name(doc)
+    ingest = by_name(doc)["Fortinet FortiGuard SOCaaS > Ingest"]
+    assert "Enrich Records" not in [s["name"] for s in ingest["steps"]]
+
+
+def test_create_record_maps_prepared_fields_one_to_one(doc):
+    ingest = by_name(doc)["Fortinet FortiGuard SOCaaS > Ingest"]
+    create = next(s for s in ingest["steps"] if s["name"] == "Create Record")
+    fields = create["fields"]
+    assert fields["description"] == "{{ vars.item.description | default('', true) }}"
+    assert fields["sourceTool"] == "FortiGuard SOCaaS"
+    for key in ("hostName", "hostIP", "deviceSerialNo", "ticketID",
+                "alertDetectionDate", "attachmentNames"):
+        assert key in fields, key
+        assert "vars.item." + key in fields[key], key
+    assert "picklist" in fields["respSlaStatus"]
+    assert "alert_type" in fields["type"]
+
+
+def test_status_and_closure_are_create_only(doc):
+    ingest = by_name(doc)["Fortinet FortiGuard SOCaaS > Ingest"]
+    create = next(s for s in ingest["steps"] if s["name"] == "Create Record")
+    updatable = create["fields"]["__fieldsToUpdate"]
+    for key in ("status", "closureReason", "closureNotes", "resolveddate", "state"):
+        assert key not in updatable, key + " must be create-only"
+    assert "AlertStatus" in create["fields"]["status"] and "Closed" in create["fields"]["status"]
+    assert "Closure Reason" in create["fields"]["closureReason"]
+
+
+def test_type_map_is_the_tenant_picklist(doc, spec_module):
+    import socaas.socaas_alerts as pure
+    assert set(spec_module.TYPE_MAP) == set(pure.ALERT_TYPE_VALUES)
+    assert "Other / Unknown" in spec_module.TYPE_MAP
+    assert all(v in pure.ALERT_TYPE_VALUES for v in pure.ALERT_TYPE_MAP.values())
+
+
+def test_fetch_enrich_limit_is_the_constant(doc):
+    import socaas.constants as const
+    fetch = by_name(doc)["> Fortinet FortiGuard SOCaaS > Fetch"]
+    step = next(s for s in fetch["steps"] if s["name"] == "Fetch")
+    assert step["params"]["enrich_limit"] == str(const.ALERT_RECORD_ENRICH_LIMIT)
