@@ -1,21 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="264" viewBox="0 0 960 264" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#55555c"/>
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b8b8c2"/>
     </marker>
   </defs>
+  <rect id="darkbg" x="0" y="0" width="100%" height="100%" rx="14" fill="#16171b"/>
 
   <!-- boxes -->
-  <g stroke="#c9c9d1" stroke-width="1.5">
-    <rect x="24" y="24" width="160" height="150" rx="10" fill="#f4f4f6"/>
-    <rect x="208" y="24" width="160" height="150" rx="10" fill="#eef3fb"/>
-    <rect x="392" y="24" width="160" height="150" rx="10" fill="#eef3fb"/>
-    <rect x="576" y="24" width="160" height="150" rx="10" fill="#eef3fb"/>
-    <rect x="760" y="24" width="160" height="150" rx="10" fill="#fdf0ee" stroke="#e0a49c"/>
+  <g stroke="#4b4e5a" stroke-width="1.5">
+    <rect x="24" y="24" width="160" height="150" rx="10" fill="#26282f"/>
+    <rect x="208" y="24" width="160" height="150" rx="10" fill="#1d2838"/>
+    <rect x="392" y="24" width="160" height="150" rx="10" fill="#1d2838"/>
+    <rect x="576" y="24" width="160" height="150" rx="10" fill="#1d2838"/>
+    <rect x="760" y="24" width="160" height="150" rx="10" fill="#35211f" stroke="#a5564b"/>
   </g>
 
   <!-- titles -->
-  <g text-anchor="middle" fill="#1c1c21">
+  <g text-anchor="middle" fill="#f2f2f5">
     <text x="104" y="50" font-size="14" font-weight="600">Init Macros</text>
     <text x="288" y="50" font-size="14" font-weight="600">Fetch</text>
     <text x="472" y="50" font-size="14" font-weight="600">Enrich</text>
@@ -24,7 +25,7 @@
   </g>
 
   <!-- captions -->
-  <g text-anchor="middle" font-size="11" fill="#55555c">
+  <g text-anchor="middle" font-size="11" fill="#b8b8c2">
     <text x="104" y="74">severity map · picklists</text>
     <text x="104" y="91">run knobs</text>
     <text x="104" y="108">(runs first, every run)</text>
@@ -42,7 +43,7 @@
     <text x="656" y="108">uuid) - create-only,</text>
     <text x="656" y="125">local triage never reset</text>
 
-    <text x="840" y="74" fill="#8a2a20">hourly, on open alerts:</text>
+    <text x="840" y="74" fill="#ff9a8a">hourly, on open alerts:</text>
     <text x="840" y="91">comments both ways,</text>
     <text x="840" y="108">closures · severity/name</text>
     <text x="840" y="125">drift · new indicators,</text>
@@ -50,13 +51,13 @@
   </g>
 
   <!-- chain arrows -->
-  <g stroke="#55555c" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+  <g stroke="#9a9aa6" stroke-width="1.6" fill="none" marker-end="url(#arr)">
     <line x1="184" y1="99" x2="204" y2="99"/>
     <line x1="368" y1="99" x2="388" y2="99"/>
     <line x1="552" y1="99" x2="572" y2="99"/>
     <line x1="736" y1="99" x2="756" y2="99"/>
   </g>
-  <g font-size="10.5" fill="#3c3c44" text-anchor="middle">
+  <g font-size="10.5" fill="#d6d6dc" text-anchor="middle">
     <text x="288" y="192">per ingestion window</text>
     <text x="472" y="192">per new alert</text>
     <text x="656" y="192">one record each</text>
@@ -64,8 +65,8 @@
   </g>
 
   <!-- note strip -->
-  <g font-size="12" fill="#3c3c44">
-    <rect x="24" y="212" width="912" height="40" rx="8" fill="#fafafa" stroke="#e2e2e6"/>
+  <g font-size="12" fill="#d6d6dc">
+    <rect x="24" y="212" width="912" height="40" rx="8" fill="#24262d" stroke="#4b4e5a"/>
     <text x="40" y="228">Fetch → Enrich → Ingest run per ingestion window (Data Ingestion wizard); Sync is the always-on half - point a schedule at it.</text>
     <text x="40" y="245">SOCaaS filters on created_date only, so portal-side state reaches the records through Enrich and Sync - never through re-ingestion.</text>
   </g>
