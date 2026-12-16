@@ -1,5 +1,11 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.10
+
+- A configuration with no cached token (every save clears it) now gets a token on the first action instead of failing with "Unauthorized".
+- Take Triage is active, so it shows in the alert Execute menu.
+- tools/setup_config.py binds the use-case playbooks to an agent-bound configuration.
+
 ## version 1.1.7
 
 * New operation Get Alert Records (get_alert_records): the Data Ingestion Fetch reads it. It

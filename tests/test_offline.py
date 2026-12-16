@@ -196,10 +196,6 @@ def test_health_check_uses_a_light_read(fake, config, ops):
     assert any(r[1] == "/socaasAPI/v1/client" for r in fake.requests)
 
 
-def test_missing_token_fails_fast(fake, config, ops):
-    config.pop("accessToken")
-    call_raises(ops, config, "get_client_list", {}, match="Unauthorized")
-
 
 def test_bad_token_surfaces_the_error_envelope(fake, config, ops):
     config["accessToken"] = "not-the-real-token"

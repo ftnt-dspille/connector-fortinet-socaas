@@ -45,15 +45,52 @@ def main() -> int:
     }
     agent = os.environ.get("LIVE_AGENT") or None  # bind to an agent when the platform cannot reach FortiCloud
     config_id = os.environ.get("LIVE_CONFIG_ID") or None  # recreate a lost configuration under its old id
+    # Pin the configuration to this checkout's version: left unset, it stays on whatever
+    # version it was first saved under, and an upgraded playbook step then fails with
+    # "Operation matching query does not exist".
+    version = json.load(open(os.path.join(os.path.dirname(__file__), "..", "info.json")))["version"]
     if config_id:
         created = c.connectors.create_configuration(
-            "fortinet-socaas", config, name=args.config, default=True, agent=agent, config_id=config_id, exist_ok=True)
+            "fortinet-socaas", config, name=args.config, version=version, default=True, agent=agent, config_id=config_id,
+            exist_ok=True)
     else:
         created = c.connectors.upsert_configuration(
-            "fortinet-socaas", config, name=args.config, default=True, agent=agent)
-    print(json.dumps({"created": args.config,
-                      "config_id": getattr(created, "config_id", None)}))
+            "fortinet-socaas", config, name=args.config, version=version, default=True, agent=agent)
+    new_id = getattr(created, "config_id", None)
+    bound = bind_playbooks(c, new_id) if (agent and new_id) else []
+    print(json.dumps({"created": args.config, "config_id": new_id, "playbooks_bound": bound}))
     return 0
+
+
+USE_CASE_COLLECTION = "SOC Use Cases - Fortinet FortiGuard SOCaaS"
+
+
+def bind_playbooks(c, config_id: str) -> list[str]:
+    """Point the use-case playbooks' SOCaaS steps at an agent-bound configuration.
+
+    A step with an empty configuration runs on the platform itself, which has no
+    SOCaaS configuration when the only one lives on an agent ("INTEGRATION-12:
+    Could not find a connector configuration"). The shipped playbooks leave the
+    configuration empty, so an agent deployment binds them here. Idempotent.
+    """
+    bound = []
+    collection = next((col for col in c.workflow_collections.list() if col.name == USE_CASE_COLLECTION), None)
+    if collection is None:
+        return bound
+    # playbooks.list(collection=<name>) returns nothing on 8.0.1: match the collection IRI instead
+    members = [wf for wf in c.playbooks.list(limit=5000) if str(wf.collection or "").endswith(collection.uuid)]
+    for wf in members:
+        steps = c.playbooks.get_definition(wf.uuid).to_dict()["steps"]
+        changed = 0
+        for step in steps:
+            arguments = step.get("arguments") or {}
+            if arguments.get("connector") == "fortinet-socaas" and arguments.get("config") != config_id:
+                arguments["config"] = config_id
+                changed += 1
+        if changed:
+            c.playbooks.update(wf.uuid, steps=steps)
+            bound.append(wf.name)
+    return bound
 
 
 if __name__ == "__main__":

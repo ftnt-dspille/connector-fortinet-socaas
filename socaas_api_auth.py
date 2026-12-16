@@ -147,19 +147,24 @@ class SOCAAS:
         connector configuration."""
         try:
             ts_now = time()
-            if not connector_config.get('accessToken'):
-                logger.error('No access token in the connector configuration')
-                raise ConnectorError('Error occurred while connecting server: Unauthorized')
-            expires = connector_config['expiresOn']
-            if ts_now > float(expires):
-                logger.info("Token expired at {0}".format(expires))
-                if not self.refresh_token and connector_config.get('refreshToken'):
-                    self.refresh_token = connector_config['refreshToken']
-                try:
-                    token_resp = self.refresh_existing_token()
-                except Exception as err:
-                    logger.warning("Token refresh failed: {0}. Getting a new token.".format(str(err)))
+            # A saved configuration carries no token until the first grant (saving
+            # clears it), so grant one here instead of failing the first action.
+            no_token = not connector_config.get('accessToken')
+            if no_token:
+                logger.info('No access token in the connector configuration. Getting a new token.')
+            expires = connector_config.get('expiresOn') or 0
+            if no_token or ts_now > float(expires):
+                if no_token:
                     token_resp = self.get_new_token()
+                else:
+                    logger.info("Token expired at {0}".format(expires))
+                    if not self.refresh_token and connector_config.get('refreshToken'):
+                        self.refresh_token = connector_config['refreshToken']
+                    try:
+                        token_resp = self.refresh_existing_token()
+                    except Exception as err:
+                        logger.warning("Token refresh failed: {0}. Getting a new token.".format(str(err)))
+                        token_resp = self.get_new_token()
                 connector_config['accessToken'] = token_resp['accessToken']
                 connector_config['expiresOn'] = token_resp['expiresOn']
                 if token_resp.get('refreshToken'):
