@@ -26,7 +26,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796830822,
+          "lastModifyDate": 1797474909,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/bd09e40c-f292-5613-b028-d5ba7521156c",
@@ -113,7 +113,7 @@
                   "alert_uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"id\": 43871,\n    \"name\": \"Sample SOCaaS alert\",\n    \"status\": \"Confirmed\",\n    \"severity\": \"High\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n    \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"IPS\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"name\": \"sample-asset\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [\n      {\n        \"portal_uuid\": \"cfae1dc1-1201-47e9-8100-e1e97ed9e4d2\",\n        \"created_date\": \"2026-01-01T00:00:00Z\",\n        \"file\": {\n          \"portal_uuid\": \"2b3f59cf-5043-467c-b2db-641ad11adcd0\",\n          \"fsr_uuid\": \"00000000-0000-0000-0000-000000000000\",\n          \"content_type\": \"image/png\",\n          \"filename\": \"sample-evidence.png\",\n          \"size\": 100748\n        }\n      }\n    ],\n    \"alerts\": []\n  }\n}",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Details",
                 "step_variables": [],
@@ -139,7 +139,7 @@
                   "uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\"\n  }\n]",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Comment List",
                 "step_variables": [],
@@ -190,7 +190,7 @@
                   "content": "From FortiSOAR \u00b7 Triage task opened for alert \"{{ vars.input.records[0].name | default('unnamed alert', true) | e }}\"."
                 },
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Triage task opened for alert \\\"Sample SOCaaS alert\\\".\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -222,7 +222,7 @@
               "name": "DONE",
               "description": null,
               "arguments": {
-                "triage_summary": "Triage task \"{{ vars.steps.Create_Triage_Task.data.name | default('created', true) | e }}\" linked to the alert; acknowledgement posted to the SOCaaS portal."
+                "triage_summary": "Triage task \"{{ vars.steps.Create_Triage_Task.name | default('created', true) | e }}\" linked to the alert; acknowledgement posted to the SOCaaS portal."
               },
               "status": null,
               "top": "900",
@@ -449,7 +449,7 @@
             "closure_notes"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796830822,
+          "lastModifyDate": 1797474909,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/886f9fd2-54a3-5725-b7cb-3e2d92ed0061",
@@ -537,7 +537,7 @@
                   "closure_notes": "{{ vars.input.params.closure_notes }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"status\": \"closed(falsepositive)\"\n  }\n}",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Update Alert Status",
                 "step_variables": [],
@@ -564,7 +564,7 @@
                   "content": "From FortiSOAR \u00b7 Status set to {{ vars.input.params.status | default('unknown', true) | e }}. {{ vars.input.params.closure_notes | default('', true) | e }}"
                 },
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Status set to closed(falsepositive). Sample note.\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -680,7 +680,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796830822,
+          "lastModifyDate": 1797474909,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/243abf40-4dda-5d39-aa2b-544cf88e2838",
@@ -767,7 +767,7 @@
                   "alert_uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"1194a2e7-67ac-4c88-8a6d-73ae12b856a0\",\n    \"id\": 806857,\n    \"name\": \"Malware EICAR_TEST_FILE detected by Fortigate AV\",\n    \"status\": \"Open\",\n    \"severity\": \"Medium\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Fortinet SOC detected Malware Download for Endpoints.</p>\",\n    \"client_uuid\": \"479bb006-ce5c-489c-93b4-e88891187545\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"Malware\",\n        \"url\": \"http://203.0.113.9/eicar.com.txt\",\n        \"source_ip\": \"10.0.1.50\",\n        \"destination_ip\": \"203.0.113.9\",\n        \"resolved_ip\": \"\",\n        \"source_device_name\": \"FGT_DunderMifflin\",\n        \"threat_name\": \"EICAR_TEST_FILE\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"hostname\": \"FGT_DunderMifflin\",\n        \"device_sn\": \"FGVM000000000000\",\n        \"device_type\": \"FortiGate\",\n        \"criticality\": \"Medium\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [],\n    \"alerts\": []\n  }\n}",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Details",
                 "step_variables": [],
@@ -911,7 +911,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Containment applied on FortiGate FGT_DunderMifflin: 203.0.113.9; no IPs.\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -1309,7 +1309,7 @@
             "overrideIfNoMatch"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796830823,
+          "lastModifyDate": 1797474911,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/e2c03d8b-6dc1-5f1f-8e8b-d82fc2504a6c",
@@ -1530,7 +1530,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796830823,
+          "lastModifyDate": 1797474911,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/23ce88fd-ea49-59aa-bbbf-2d8a4baf599e",
@@ -1544,7 +1544,7 @@
                   "input": {
                     "params": []
                   },
-                  "_configuration_schema": "[{\"title\": \"Initial Backfill (Days)\", \"required\": true, \"editable\": true, \"visible\": true, \"type\": \"text\", \"name\": \"backfill_days\", \"value\": \"7\", \"tooltip\": \"How many days back the first run reads, before a last-pull-time watermark exists. Later runs read from the watermark.\"}, {\"title\": \"Maximum Records Per Run\", \"required\": false, \"editable\": true, \"visible\": true, \"type\": \"text\", \"name\": \"max_items\", \"value\": \"1000\", \"tooltip\": \"Safety cap. A window that reaches it FAILS the run instead of silently skipping records; raise it or shorten the schedule rather than let it bind.\"}, {\"title\": \"Client UUID (MSSP only)\", \"required\": false, \"editable\": true, \"visible\": true, \"type\": \"text\", \"name\": \"client_uuid\", \"value\": \"\", \"tooltip\": \"Optional. For MSSP accounts only: scope ingestion to one client, by its UUID from the Get Client List operation. Leave empty to ingest every alert the account can see.\"}]"
+                  "_configuration_schema": "[{\"title\": \"Initial Backfill (Days)\", \"required\": true, \"editable\": true, \"visible\": true, \"type\": \"text\", \"name\": \"backfill_days\", \"value\": \"30\", \"tooltip\": \"How many days back the first run reads, before a last-pull-time watermark exists. Later runs read from the watermark.\"}, {\"title\": \"Maximum Records Per Run\", \"required\": false, \"editable\": true, \"visible\": true, \"type\": \"text\", \"name\": \"max_items\", \"value\": \"1000\", \"tooltip\": \"Safety cap. A window that reaches it FAILS the run instead of silently skipping records; raise it or shorten the schedule rather than let it bind.\"}, {\"title\": \"Client UUID (MSSP only)\", \"required\": false, \"editable\": true, \"visible\": true, \"type\": \"text\", \"name\": \"client_uuid\", \"value\": \"\", \"tooltip\": \"Optional. For MSSP accounts only: scope ingestion to one client, by its UUID from the Get Client List operation. Leave empty to ingest every alert the account can see.\"}]"
                 }
               },
               "status": null,
@@ -1559,7 +1559,7 @@
               "name": "Configuration",
               "description": null,
               "arguments": {
-                "backfill_days": "7",
+                "backfill_days": "30",
                 "max_items": "1000",
                 "FortinetFortiGuardSOCaaSMacroName": "FortinetFortiGuardSOCaaSLastPullTime_{{vars['audit_info']['cyops_playbook_iri'].split('/')[-1].replace('-','_')}}",
                 "client_uuid": ""
@@ -1650,7 +1650,7 @@
                   "client_uuid": "{{ vars.client_uuid | default('', true) }}"
                 },
                 "mock_result": "{\n  \"data\": [\n    {\n      \"uuid\": \"00000000-0000-4000-8000-000000000001\",\n      \"id\": 40001,\n      \"name\": \"Sample SOCaaS alert (preview)\",\n      \"severity\": \"High\",\n      \"type\": \"Intrusion detection\",\n      \"status\": \"Confirmed\",\n      \"sla\": \"Met\",\n      \"description\": \"Representative SOCaaS alert for the Data Mapping preview.\",\n      \"closure_notes\": \"\",\n      \"analysis_recommendation\": \"Review the affected endpoint and confirm containment.\",\n      \"escalation_path\": \"email\",\n      \"affected_endpoint\": \"sample-host.sample.invalid\",\n      \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n      \"client_name\": \"sample-client@sample.invalid\",\n      \"fc_account_id\": 100001,\n      \"fc_client_name\": \"\",\n      \"created_date\": \"2026-01-01T00:00:00Z\",\n      \"modified_date\": \"2026-01-01T00:05:00Z\",\n      \"self_fc_account_id\": 100001,\n      \"mssp_fc_account_id\": 100001\n    }\n  ]\n}\n",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert List",
                 "step_variables": [],
@@ -1671,7 +1671,7 @@
                 "conditions": [
                   {
                     "option": "Over Cap",
-                    "condition": "{{ (vars.steps.Fetch.data | default([]) | length) >= (vars.max_items | int) }}",
+                    "condition": "{{ (vars.steps.Fetch.data | default([], true) | length) >= (vars.max_items | int) }}",
                     "step_iri": "/api/3/workflow_steps/296f72c1-b418-5ed5-82b0-396309001ec4",
                     "step_name": "Window Over Cap"
                   },
@@ -1700,7 +1700,7 @@
                 "config": "",
                 "mock_result": "{\"error\": \"window over Maximum Records Per Run\"}\n",
                 "params": {
-                  "msg": "{{ (vars.steps.Fetch.data | default([]) | length) }} Fortinet FortiGuard SOCaaS records in the window from {{vars.window_from}} reach Maximum Records Per Run ({{vars.max_items}}); the watermark was not advanced. Raise the cap or shorten the schedule."
+                  "msg": "{{ (vars.steps.Fetch.data | default([], true) | length) }} Fortinet FortiGuard SOCaaS records in the window from {{vars.window_from}} reach Maximum Records Per Run ({{vars.max_items}}); the watermark was not advanced. Raise the cap or shorten the schedule."
                 },
                 "version": "3.7.3",
                 "name": "Utilities",
@@ -1945,7 +1945,7 @@
             "drafts"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796830823,
+          "lastModifyDate": 1797474911,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/c0743d31-e769-5911-96f1-5db1186e0219",
@@ -2016,7 +2016,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "{\n  \"uuid\": \"00000000-0000-4000-8000-000000000001\",\n  \"id\": 40001,\n  \"name\": \"Sample SOCaaS alert\",\n  \"severity\": \"High\",\n  \"type\": \"Intrusion detection\",\n  \"status\": \"Confirmed\",\n  \"sla\": \"Met\",\n  \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n  \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n  \"client_name\": \"sample-client@sample.invalid\",\n  \"detected_date\": \"2026-01-01T00:00:00Z\",\n  \"escalation_date\": \"2026-01-01T00:05:00Z\",\n  \"events\": [\n    {\n      \"uuid\": \"evt-1\",\n      \"type\": \"IPS\"\n    }\n  ],\n  \"indicators\": [\n    {\n      \"value\": \"203.0.113.9\",\n      \"type\": \"ip\"\n    }\n  ],\n  \"assets\": [\n    {\n      \"name\": \"sample-asset\"\n    }\n  ],\n  \"endpoints\": [\n    {\n      \"name\": \"sample-endpoint\"\n    }\n  ],\n  \"event_users\": [],\n  \"forensic_analysis\": [],\n  \"attachments\": [],\n  \"alerts\": []\n}",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Details",
                 "step_variables": [],
@@ -2048,7 +2048,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-01-01T00:10:00.000000Z\"\n  }\n]",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Comment List",
                 "step_variables": [],
@@ -2232,7 +2232,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796830823,
+          "lastModifyDate": 1797474911,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/83927f87-d731-5889-a5fa-dd766d2ed3d8",
@@ -2329,7 +2329,7 @@
               "name": "Return Sample",
               "description": null,
               "arguments": {
-                "sample": "{% if vars.steps.Fetch_Records.data | default([]) | length > 0 %}{{ vars.steps.Fetch_Records.data[0] }}{% else %}{{ {\"uuid\": \"00000000-0000-4000-8000-000000000001\", \"id\": 40001, \"name\": \"Sample SOCaaS alert (preview)\", \"severity\": \"High\", \"type\": \"Intrusion detection\", \"status\": \"Confirmed\", \"sla\": \"Met\", \"description\": \"Representative SOCaaS alert for the Data Mapping preview.\", \"closure_notes\": \"\", \"analysis_recommendation\": \"Review the affected endpoint and confirm containment.\", \"escalation_path\": \"email\", \"affected_endpoint\": \"sample-host.sample.invalid\", \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\", \"client_name\": \"sample-client@sample.invalid\", \"fc_account_id\": 100001, \"fc_client_name\": \"\", \"created_date\": \"2026-01-01T00:00:00Z\", \"modified_date\": \"2026-01-01T00:05:00Z\", \"self_fc_account_id\": 100001, \"mssp_fc_account_id\": 100001} }}{% endif %}"
+                "sample": "{% if vars.steps.Fetch_Records.data | default([], true) | length > 0 %}{{ vars.steps.Fetch_Records.data[0] }}{% else %}{{ {\"uuid\": \"00000000-0000-4000-8000-000000000001\", \"id\": 40001, \"name\": \"Sample SOCaaS alert (preview)\", \"severity\": \"High\", \"type\": \"Intrusion detection\", \"status\": \"Confirmed\", \"sla\": \"Met\", \"description\": \"Representative SOCaaS alert for the Data Mapping preview.\", \"closure_notes\": \"\", \"analysis_recommendation\": \"Review the affected endpoint and confirm containment.\", \"escalation_path\": \"email\", \"affected_endpoint\": \"sample-host.sample.invalid\", \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\", \"client_name\": \"sample-client@sample.invalid\", \"fc_account_id\": 100001, \"fc_client_name\": \"\", \"created_date\": \"2026-01-01T00:00:00Z\", \"modified_date\": \"2026-01-01T00:05:00Z\", \"self_fc_account_id\": 100001, \"mssp_fc_account_id\": 100001} }}{% endif %}"
               },
               "status": null,
               "top": "510",
@@ -2658,7 +2658,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796830823,
+          "lastModifyDate": 1797474911,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/4aa427e8-6c5e-5539-a616-617075aaadcd",
@@ -2747,7 +2747,7 @@
                   "uuid": "{{ vars.item }}"
                 },
                 "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\"\n  }\n]",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Comment List",
                 "step_variables": [],
@@ -2778,7 +2778,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"id\": 43871,\n    \"name\": \"Sample SOCaaS alert\",\n    \"status\": \"Confirmed\",\n    \"severity\": \"High\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n    \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"modified_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"IPS\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"name\": \"sample-asset\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [\n      {\n        \"portal_uuid\": \"att-0001\",\n        \"filename\": \"evidence.zip\"\n      }\n    ],\n    \"alerts\": []\n  }\n}",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Details",
                 "step_variables": [],
@@ -2849,7 +2849,7 @@
                   "files": "{{ vars.sync_jobs.file_uuids | default([], true) | toJSON }}"
                 },
                 "mock_result": "[\n  {\n    \"portal_uuid\": \"att-0001\",\n    \"ok\": true,\n    \"filename\": \"sample-evidence.png\",\n    \"content_type\": \"image/png\",\n    \"file_content\": \"c2FtcGxlIGV2aWRlbmNlIGJ5dGVz\"\n  },\n  {\n    \"portal_uuid\": \"att-0002\",\n    \"ok\": false,\n    \"error\": \"SOCaaS error on download file: RecordNotFound (no record for the given UUID)\"\n  }\n]",
-                "version": "1.1.4"
+                "version": "1.1.6"
               },
               "status": null,
               "top": "1030",
@@ -3134,7 +3134,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 comment from the SOCaaS portal\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.4",
+                "version": "1.1.6",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],

@@ -1135,7 +1135,7 @@ def build_spec(version: str) -> IngestionSpec:
         status_expr=STATUS_EXPR,
         default_status="Open",
         sample_record=SAMPLE_ALERT,
-        backfill_days=7,
+        backfill_days=30,
         max_items=1000,
         lag_seconds=300,
         version=version,

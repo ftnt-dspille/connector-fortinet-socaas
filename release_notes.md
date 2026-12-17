@@ -1,5 +1,20 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.6
+
+* Ingestion first-run backfill raised from 7 to 30 days. When the
+  last-pull-time watermark is missing (a fresh install), the Fetch playbook
+  now reads back 30 days of SOCaaS alerts instead of 7, so a tenant's
+  existing escalations arrive in the first run. The default is still
+  configurable in the Fetch playbook's Configuration step
+  (Initial Backfill (Days)); scheduled runs are unaffected - they read from
+  the watermark as before.
+* Take Triage: the summary line now names the triage task actually created.
+  The step read the task from the create-record step's `.data`, which the
+  platform renders empty for create_record results (the result is the bare
+  record); it fell back to "created" instead of the task name. The step now
+  reads the record's name directly.
+
 ## version 1.1.5
 
 * Declare pydantic in requirements.txt. On a FortiSOC tenant the health check

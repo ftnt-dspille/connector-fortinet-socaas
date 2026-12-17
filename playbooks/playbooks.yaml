@@ -248,7 +248,7 @@ playbooks:
       and the acknowledgement the SOC team will see.
     vars:
       triage_summary: >-
-        Triage task "{{ vars.steps.Create_Triage_Task.data.name | default('created', true) | e }}"
+        Triage task "{{ vars.steps.Create_Triage_Task.name | default('created', true) | e }}"
         linked to the alert; acknowledgement posted to the SOCaaS portal.
 
 # ---------------------------------------------------------------------------

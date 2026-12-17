@@ -31,7 +31,7 @@ setup: $(VENV)/.installed
 
 $(VENV)/.installed: requirements.txt
 	$(PY) -m venv $(VENV)
-	$(VENV)/bin/pip install -q pytest pytest-cov pydantic requests pyyaml
+	$(VENV)/bin/pip install -q pytest pytest-cov pydantic requests pyyaml jinja2 markupsafe
 	@touch $@
 
 test: setup
