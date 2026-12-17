@@ -26,7 +26,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797474909,
+          "lastModifyDate": 1797475994,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/bd09e40c-f292-5613-b028-d5ba7521156c",
@@ -449,7 +449,7 @@
             "closure_notes"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797474909,
+          "lastModifyDate": 1797475994,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/886f9fd2-54a3-5725-b7cb-3e2d92ed0061",
@@ -680,7 +680,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797474909,
+          "lastModifyDate": 1797475994,
           "collection": "/api/3/workflow_collections/3897547f-dc80-5eb6-9b6c-f0059368005f",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/243abf40-4dda-5d39-aa2b-544cf88e2838",
@@ -1309,7 +1309,7 @@
             "overrideIfNoMatch"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797474911,
+          "lastModifyDate": 1797475995,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/e2c03d8b-6dc1-5f1f-8e8b-d82fc2504a6c",
@@ -1530,7 +1530,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797474911,
+          "lastModifyDate": 1797475995,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/23ce88fd-ea49-59aa-bbbf-2d8a4baf599e",
@@ -1671,7 +1671,7 @@
                 "conditions": [
                   {
                     "option": "Over Cap",
-                    "condition": "{{ (vars.steps.Fetch.data | default([], true) | length) >= (vars.max_items | int) }}",
+                    "condition": "{{ (vars.steps.Fetch.data | default([]) | length) >= (vars.max_items | int) }}",
                     "step_iri": "/api/3/workflow_steps/296f72c1-b418-5ed5-82b0-396309001ec4",
                     "step_name": "Window Over Cap"
                   },
@@ -1700,7 +1700,7 @@
                 "config": "",
                 "mock_result": "{\"error\": \"window over Maximum Records Per Run\"}\n",
                 "params": {
-                  "msg": "{{ (vars.steps.Fetch.data | default([], true) | length) }} Fortinet FortiGuard SOCaaS records in the window from {{vars.window_from}} reach Maximum Records Per Run ({{vars.max_items}}); the watermark was not advanced. Raise the cap or shorten the schedule."
+                  "msg": "{{ (vars.steps.Fetch.data | default([]) | length) }} Fortinet FortiGuard SOCaaS records in the window from {{vars.window_from}} reach Maximum Records Per Run ({{vars.max_items}}); the watermark was not advanced. Raise the cap or shorten the schedule."
                 },
                 "version": "3.7.3",
                 "name": "Utilities",
@@ -1945,7 +1945,7 @@
             "drafts"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797474911,
+          "lastModifyDate": 1797475995,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/c0743d31-e769-5911-96f1-5db1186e0219",
@@ -2232,7 +2232,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797474911,
+          "lastModifyDate": 1797475995,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/83927f87-d731-5889-a5fa-dd766d2ed3d8",
@@ -2329,7 +2329,7 @@
               "name": "Return Sample",
               "description": null,
               "arguments": {
-                "sample": "{% if vars.steps.Fetch_Records.data | default([], true) | length > 0 %}{{ vars.steps.Fetch_Records.data[0] }}{% else %}{{ {\"uuid\": \"00000000-0000-4000-8000-000000000001\", \"id\": 40001, \"name\": \"Sample SOCaaS alert (preview)\", \"severity\": \"High\", \"type\": \"Intrusion detection\", \"status\": \"Confirmed\", \"sla\": \"Met\", \"description\": \"Representative SOCaaS alert for the Data Mapping preview.\", \"closure_notes\": \"\", \"analysis_recommendation\": \"Review the affected endpoint and confirm containment.\", \"escalation_path\": \"email\", \"affected_endpoint\": \"sample-host.sample.invalid\", \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\", \"client_name\": \"sample-client@sample.invalid\", \"fc_account_id\": 100001, \"fc_client_name\": \"\", \"created_date\": \"2026-01-01T00:00:00Z\", \"modified_date\": \"2026-01-01T00:05:00Z\", \"self_fc_account_id\": 100001, \"mssp_fc_account_id\": 100001} }}{% endif %}"
+                "sample": "{% if vars.steps.Fetch_Records.data | default([]) | length > 0 %}{{ vars.steps.Fetch_Records.data[0] }}{% else %}{{ {\"uuid\": \"00000000-0000-4000-8000-000000000001\", \"id\": 40001, \"name\": \"Sample SOCaaS alert (preview)\", \"severity\": \"High\", \"type\": \"Intrusion detection\", \"status\": \"Confirmed\", \"sla\": \"Met\", \"description\": \"Representative SOCaaS alert for the Data Mapping preview.\", \"closure_notes\": \"\", \"analysis_recommendation\": \"Review the affected endpoint and confirm containment.\", \"escalation_path\": \"email\", \"affected_endpoint\": \"sample-host.sample.invalid\", \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\", \"client_name\": \"sample-client@sample.invalid\", \"fc_account_id\": 100001, \"fc_client_name\": \"\", \"created_date\": \"2026-01-01T00:00:00Z\", \"modified_date\": \"2026-01-01T00:05:00Z\", \"self_fc_account_id\": 100001, \"mssp_fc_account_id\": 100001} }}{% endif %}"
               },
               "status": null,
               "top": "510",
@@ -2658,7 +2658,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797474911,
+          "lastModifyDate": 1797475995,
           "collection": "/api/3/workflow_collections/b82b2480-7eca-5ad9-85ab-9d4c2393d469",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/4aa427e8-6c5e-5539-a616-617075aaadcd",

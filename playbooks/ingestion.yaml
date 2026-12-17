@@ -222,7 +222,7 @@ playbooks:
       the API's limit may have cut the window short, so reaching it fails too.
     conditions:
     - display: Over Cap
-      when: '{{ (vars.steps.Fetch.data | default([], true) | length) >= (vars.max_items | int) }}'
+      when: '{{ (vars.steps.Fetch.data | default([]) | length) >= (vars.max_items | int) }}'
       next: Window Over Cap
     - display: Within Cap
       default: true
@@ -235,9 +235,9 @@ playbooks:
     mock_result: |
       {"error": "window over Maximum Records Per Run"}
     params:
-      msg: '{{ (vars.steps.Fetch.data | default([], true) | length) }} Fortinet FortiGuard SOCaaS records
-        in the window from {{vars.window_from}} reach Maximum Records Per Run ({{vars.max_items}}); the
-        watermark was not advanced. Raise the cap or shorten the schedule.'
+      msg: '{{ (vars.steps.Fetch.data | default([]) | length) }} Fortinet FortiGuard SOCaaS records in
+        the window from {{vars.window_from}} reach Maximum Records Per Run ({{vars.max_items}}); the watermark
+        was not advanced. Raise the cap or shorten the schedule.'
   - name: Save Result
     type: set_variable
     comment: The Fetch -> Ingest contract; Ingest reads these off its workflow_reference step.
@@ -401,7 +401,7 @@ playbooks:
   - name: Return Sample
     type: set_variable
     vars:
-      sample: '{% if vars.steps.Fetch_Records.data | default([], true) | length > 0 %}{{ vars.steps.Fetch_Records.data[0]
+      sample: '{% if vars.steps.Fetch_Records.data | default([]) | length > 0 %}{{ vars.steps.Fetch_Records.data[0]
         }}{% else %}{{ {"uuid": "00000000-0000-4000-8000-000000000001", "id": 40001, "name": "Sample SOCaaS
         alert (preview)", "severity": "High", "type": "Intrusion detection", "status": "Confirmed", "sla":
         "Met", "description": "Representative SOCaaS alert for the Data Mapping preview.", "closure_notes":
