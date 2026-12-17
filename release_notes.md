@@ -1,5 +1,9 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.11
+
+- tools/setup_config.py also rebinds the Data Ingestion Fetch and Sync steps whose configuration is empty or no longer exists.
+
 ## version 1.1.10
 
 - A configuration with no cached token (every save clears it) now gets a token on the first action instead of failing with "Unauthorized".

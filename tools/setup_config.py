@@ -72,19 +72,28 @@ def bind_playbooks(c, config_id: str) -> list[str]:
     SOCaaS configuration when the only one lives on an agent ("INTEGRATION-12:
     Could not find a connector configuration"). The shipped playbooks leave the
     configuration empty, so an agent deployment binds them here. Idempotent.
+
+    Outside the use-case collection (the Data Ingestion wizard's Fetch/Sync
+    playbooks) only steps whose configuration is empty or no longer exists are
+    rebound, so a step deliberately pointed at another live configuration stays.
     """
     bound = []
     collection = next((col for col in c.workflow_collections.list() if col.name == USE_CASE_COLLECTION), None)
-    if collection is None:
-        return bound
-    # playbooks.list(collection=<name>) returns nothing on 8.0.1: match the collection IRI instead
-    members = [wf for wf in c.playbooks.list(limit=5000) if str(wf.collection or "").endswith(collection.uuid)]
-    for wf in members:
-        steps = c.playbooks.get_definition(wf.uuid).to_dict()["steps"]
+    use_case = collection.uuid if collection is not None else None
+    live = {cfg.config_id for cfg in c.connectors.list_configurations(page_size=1000)}
+    for wf in c.playbooks.list(limit=5000):
+        # playbooks.list(collection=<name>) returns nothing on 8.0.1: match the collection IRI instead
+        in_use_case = bool(use_case) and str(wf.collection or "").endswith(use_case)
+        try:
+            steps = c.playbooks.get_definition(wf.uuid).to_dict()["steps"]
+        except Exception:
+            continue
         changed = 0
         for step in steps:
             arguments = step.get("arguments") or {}
-            if arguments.get("connector") == "fortinet-socaas" and arguments.get("config") != config_id:
+            if arguments.get("connector") != "fortinet-socaas" or arguments.get("config") == config_id:
+                continue
+            if in_use_case or arguments.get("config") not in live:
                 arguments["config"] = config_id
                 changed += 1
         if changed:
