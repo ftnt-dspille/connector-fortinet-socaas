@@ -53,6 +53,46 @@ tags:
   - fortinet-socaas
   - Fortinet
   - use-case
+
+# Operator settings, shown on the Playbook Control Panel's Settings tab. Each value
+# lives in the Configuration step of the playbook that reads it. Only what a newcomer
+# must choose is here: the gate's web filter profile and LAN-side interface (used by
+# SOCaaS - Onboard FortiGate) and the most addresses one Respond run blocks.
+# Deliberately not settings: the internal-address skip list (internal ranges are never
+# blocked, full stop), and Respond automatic/manual (no automatic trigger ships yet).
+settings:
+  - name: gate_webfilter_profile
+    kind: text
+    label: Web filter profile on the gate
+    tooltip: >-
+      The web filter profile on each FortiGate that Block URL attaches the
+      FSR_Blocked_URLs table to. Use the profile the gate's firewall policies apply
+      to web traffic. SOCaaS - Onboard FortiGate uses this value unless a run names
+      another profile.
+  - name: gate_ingress_interface
+    kind: text
+    label: LAN-side interface on the gate
+    tooltip: >-
+      The FortiGate interface the FSR_Deny_Blocked_IPs deny policy matches traffic
+      from, the side your users sit on. Use the interface name exactly as the gate
+      shows it (port1 is the common default). SOCaaS - Onboard FortiGate uses this
+      value unless a run names another interface.
+  - name: max_blocks_per_run
+    kind: integer
+    min: 1
+    max: 500
+    label: Most addresses one Respond run blocks
+    tooltip: >-
+      The most URL hosts and the most public IP addresses one Respond on FortiGate
+      run blocks. Anything above the cap is reported on the alert and not blocked, so
+      one noisy alert cannot fill the gate's block lists.
+
+# The checks and use cases the Control Panel shows are in readiness_ui.json. fsrpb
+# compiles only the connector list and five check kinds, so build.py adds the rest to
+# the `_readiness` carrier of every Configuration step.
+readiness:
+  connectors: [fortinet-socaas, fortigatev2]
+
 playbooks:
 
 # ---------------------------------------------------------------------------
@@ -73,6 +113,14 @@ playbooks:
     module: alerts
     requires_record: true
     button_label: SOCaaS - Take Triage
+    next: Configuration
+
+  - name: Configuration
+    type: set_variable
+    comment: >-
+      No values to set here. The step carries the Control Panel's readiness
+      declaration, so the playbook's checks and use cases show on the page.
+    vars: {}
     next: Is SOCaaS Alert
 
   - name: Is SOCaaS Alert
@@ -260,7 +308,7 @@ playbooks:
     SOCaaS closure workflow (inprogress, confirmed, closed(duplicate),
     closed(falsepositive), closed(riskaccepted), closed(resolved)), then
     leaves a comment the Fortinet SOC team reads next to the alert.
-  is_active: false
+  is_active: true
   parameters:
     source_id: string
     status: string
@@ -275,6 +323,14 @@ playbooks:
     - {name: source_id}
     - {name: status}
     - {name: closure_notes}
+    next: Configuration
+
+  - name: Configuration
+    type: set_variable
+    comment: >-
+      No values to set here. The step carries the Control Panel's readiness
+      declaration, so the playbook's checks and use cases show on the page.
+    vars: {}
     next: Update Status
 
   - name: Update Status
@@ -346,13 +402,23 @@ playbooks:
     "From FortiSOAR" comment so the SOC team sees the containment (and the
     Sync from Portal feed never mirrors it back). Runs from the alert's
     Execute menu; keys on the alert's sourceId.
-  is_active: true
+  is_active: false
   steps:
   - name: Start
     type: start
     module: alerts
     requires_record: true
     button_label: SOCaaS - Respond on FortiGate
+    next: Configuration
+
+  - name: Configuration
+    type: set_variable
+    comment: >-
+      The per-run cap on how many URL hosts and IP addresses one run blocks
+      (Settings tab). Above the cap, addresses are reported on the alert, not
+      blocked. The readiness declaration rides on this step too.
+    vars:
+      max_blocks_per_run: 50
     next: Is SOCaaS Alert
 
   - name: Is SOCaaS Alert
@@ -478,7 +544,8 @@ playbooks:
         {%- set g = gates[0] if gates else {} -%}
         {%- set gate = g.get('gate_name', '') -%}
         {%- set sn = g.get('device_sn', '') -%}
-        {{ {'gate_name': gate, 'device_sn': sn, 'cfg_name': gate, 'urls': urls, 'ips': ips, 'skipped_internal': internal, 'public_source_not_blocked': public_src} }}
+        {%- set cap = (vars.max_blocks_per_run | default(50, true) | int) -%}
+        {{ {'gate_name': gate, 'device_sn': sn, 'cfg_name': gate, 'urls': urls[:cap], 'ips': ips[:cap], 'over_cap': ([(urls | length) - cap, 0] | max) + ([(ips | length) - cap, 0] | max), 'skipped_internal': internal, 'public_source_not_blocked': public_src} }}
     next: Gate Found
 
   - name: Gate Found
@@ -550,7 +617,8 @@ playbooks:
         {{ vars.steps.Block_IPs.data.newly_blocked | default([], true) | length }} IP(s) newly blocked
         (+{{ vars.steps.Block_IPs.data.already_blocked | default([], true) | length }} already);
         {{ vars.targets.skipped_internal | default([], true) | length }} internal address(es) skipped
-        ({{ vars.targets.skipped_internal | default([], true) | join(', ') | default('none', true) }}).
+        ({{ vars.targets.skipped_internal | default([], true) | join(', ') | default('none', true) }}),
+        {{ vars.targets.over_cap | default(0, true) }} over the per-run cap (max_blocks_per_run) not blocked.
     message:
       content: "{{ vars.respond_summary | default('', true) }}"
       record: "{{ vars.input.records[0]['@id'] }}"
@@ -631,7 +699,7 @@ playbooks:
     it again changes nothing. The configuration must already exist, named
     exactly after the gate's hostname in SOCaaS, bound to an agent that
     reaches the gate. Runs from the playbook's own Execute.
-  is_active: true
+  is_active: false
   parameters:
     gate: string
     profile: string
@@ -646,19 +714,29 @@ playbooks:
     - {name: gate}
     - {name: profile}
     - {name: srcintf}
+    next: Configuration
+
+  - name: Configuration
+    type: set_variable
+    comment: >-
+      The gate's web filter profile and LAN-side interface (Settings tab). A run
+      that names its own profile or interface overrides them.
+    vars:
+      gate_webfilter_profile: default
+      gate_ingress_interface: port1
     next: Set Gate
 
   - name: Set Gate
     type: set_variable
     comment: >-
       The gate is the fortigatev2 configuration name (the hostname SOCaaS
-      shows for the device). The web filter profile defaults to default and
-      the deny policy's ingress interface to port1.
+      shows for the device). The profile and interface come from the
+      Configuration step unless the run names them.
     vars:
       gate: >-
         {{ {'cfg_name': (vars.input.params.gate | default('', true) | trim),
-            'profile': (vars.input.params.profile | default('default', true) | trim),
-            'srcintf': (vars.input.params.srcintf | default('port1', true) | trim)} }}
+            'profile': (vars.input.params.profile | default(vars.gate_webfilter_profile | default('default', true), true) | trim),
+            'srcintf': (vars.input.params.srcintf | default(vars.gate_ingress_interface | default('port1', true), true) | trim)} }}
     next: Check Address
 
   - name: Check Address
