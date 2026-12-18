@@ -61,7 +61,7 @@ def main() -> int:
         created = c.connectors.upsert_configuration(
             "fortinet-socaas", config, name=args.config, version=version, default=True, agent=agent)
     new_id = getattr(created, "config_id", None)
-    bound = bind_playbooks(c, new_id) if (agent and new_id and os.environ.get("LIVE_BIND") != "0") else []
+    bound = bind_playbooks(c, new_id, rebind_all=os.environ.get("REBIND_ALL") == "1") if (agent and new_id and os.environ.get("LIVE_BIND") != "0") else []
     print(json.dumps({"created": args.config, "config_id": new_id, "playbooks_bound": bound}))
     return 0
 
@@ -69,7 +69,7 @@ def main() -> int:
 PACK_COLLECTION_PREFIX = "Sample - Fortinet FortiGuard SOCaaS"  # the platform names it "<prefix> - <version>" on install
 
 
-def bind_playbooks(c, config_id: str) -> list[str]:
+def bind_playbooks(c, config_id: str, rebind_all: bool = False) -> list[str]:
     """Point the use-case playbooks' SOCaaS steps at an agent-bound configuration.
 
     A step with an empty configuration runs on the platform itself, which has no
@@ -79,7 +79,8 @@ def bind_playbooks(c, config_id: str) -> list[str]:
 
     Outside the use-case collection (the Data Ingestion wizard's Fetch/Sync
     playbooks) only steps whose configuration is empty or no longer exists are
-    rebound, so a step deliberately pointed at another live configuration stays.
+    rebound, so a step deliberately pointed at another live configuration stays
+    (REBIND_ALL=1 moves those too: switching the whole pack to another portal).
     """
     bound = []
     packs = [col.uuid for col in c.workflow_collections.list() if col.name.startswith(PACK_COLLECTION_PREFIX)]
@@ -96,7 +97,7 @@ def bind_playbooks(c, config_id: str) -> list[str]:
             arguments = step.get("arguments") or {}
             if arguments.get("connector") != "fortinet-socaas" or arguments.get("config") == config_id:
                 continue
-            if in_use_case or arguments.get("config") not in live:
+            if in_use_case or rebind_all or arguments.get("config") not in live:
                 arguments["config"] = config_id
                 changed += 1
         if changed:
