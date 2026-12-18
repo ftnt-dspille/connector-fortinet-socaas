@@ -112,8 +112,8 @@ def test_decision_conditions_are_boolean_expressions():
 
 def test_compiled_json_matches_the_yaml():
     doc = json.loads(JSON_PATH.read_text())["data"]
-    coll = next(p for p in doc if p["name"].startswith("SOC Use Cases"))
-    compiled_names = sorted(w.get("name") for w in coll.get("workflows", []))
+    coll = next(p for p in doc if p["name"].startswith("Sample - Fortinet FortiGuard SOCaaS"))
+    compiled_names = sorted(w.get("name") for w in coll.get("workflows", []) if w.get("name", "").startswith("SOCaaS - "))
     yaml_names = sorted(pb["name"] for pb in _use_case_playbooks())
     assert compiled_names == yaml_names, "playbooks.json is stale; run make playbooks"
     steps_by_name = {}

@@ -50,7 +50,7 @@ INFO = ROOT / "info.json"
 
 CONNECTOR = "fortinet-socaas"
 LABEL = "Fortinet FortiGuard SOCaaS"
-INGESTION_COLLECTION_NAME = "Sample - Fortinet FortiGuard SOCaaS Ingestion - 1.1.0"
+INGESTION_COLLECTION_NAME = "Sample - Fortinet FortiGuard SOCaaS - Ingestion and Use Cases"
 
 
 def _load_repo_module(name, filename):

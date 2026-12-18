@@ -187,15 +187,17 @@ snapshot, never a stale copy.
 
 ## Use-case playbooks
 
-The connector also installs a playbook collection, **SOC Use Cases - Fortinet
-FortiGuard SOCaaS**, with three playbooks - the decisions and actions an
-analyst takes on a SOCaaS escalation, including containment on the customer's
-FortiGate:
+The connector installs one playbook collection, **Sample - Fortinet
+FortiGuard SOCaaS - Ingestion and Use Cases**. Its first four playbooks are the
+ingestion chain; the last three, named **SOCaaS - ...**, are the decisions and
+actions an analyst takes on a SOCaaS escalation, including containment on the
+customer's FortiGate:
 
-![The SOC Use Cases collection](images/use-case-playbooks.png)
+![The SOCaaS collection](images/use-case-playbooks.png)
 
-All three ship **inactive**; slide the toggle to Active on the playbook list
-when you are ready to use them. (The collection shipped six playbooks before
+Take Triage and Respond on FortiGate ship **active**; Update Alert Status
+needs analyst input and ships **inactive**. Slide its toggle to Active on the
+playbook list when you are ready to use it. (The collection shipped six playbooks before
 1.0.1: indicator extraction, evidence download and the portal comment feed
 moved into the ingestion collection's Sync playbook, which runs them on a
 schedule instead of on demand.)
@@ -283,7 +285,7 @@ From then on the same action responds on that gate.
 This playbook needs analyst input, so it runs from the playbook's own
 **Execute** (it does not appear in a record's Execute menu, because FortiSOAR
 hides playbooks that prompt for input from that menu). In **Playbooks**, open
-the SOC Use Cases collection, select **SOCaaS - Update Alert Status** and click
+the SOCaaS collection, select **SOCaaS - Update Alert Status** and click
 **Execute** with:
 
 * **source_id**: the alert's SOCaaS UUID (the alert's `sourceId` field).

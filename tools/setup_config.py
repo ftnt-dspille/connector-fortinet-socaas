@@ -62,7 +62,7 @@ def main() -> int:
     return 0
 
 
-USE_CASE_COLLECTION = "SOC Use Cases - Fortinet FortiGuard SOCaaS"
+PACK_COLLECTION_PREFIX = "Sample - Fortinet FortiGuard SOCaaS"  # the platform names it "<prefix> - <version>" on install
 
 
 def bind_playbooks(c, config_id: str) -> list[str]:
@@ -78,12 +78,11 @@ def bind_playbooks(c, config_id: str) -> list[str]:
     rebound, so a step deliberately pointed at another live configuration stays.
     """
     bound = []
-    collection = next((col for col in c.workflow_collections.list() if col.name == USE_CASE_COLLECTION), None)
-    use_case = collection.uuid if collection is not None else None
+    packs = [col.uuid for col in c.workflow_collections.list() if col.name.startswith(PACK_COLLECTION_PREFIX)]
     live = {cfg.config_id for cfg in c.connectors.list_configurations(page_size=1000)}
     for wf in c.playbooks.list(limit=5000):
         # playbooks.list(collection=<name>) returns nothing on 8.0.1: match the collection IRI instead
-        in_use_case = bool(use_case) and str(wf.collection or "").endswith(use_case)
+        in_use_case = any(str(wf.collection or "").endswith(u) for u in packs) and wf.name.startswith("SOCaaS - ")
         try:
             steps = c.playbooks.get_definition(wf.uuid).to_dict()["steps"]
         except Exception:

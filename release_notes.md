@@ -1,5 +1,9 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.13
+
+- One playbook collection for the whole pack, "Sample - Fortinet FortiGuard SOCaaS - Ingestion and Use Cases": the four ingestion playbooks first, then the three "SOCaaS - " use cases. It replaces the two collections "Sample - ... Ingestion - 1.1.0" and "SOC Use Cases - ...". The Data Ingestion wizard still finds its templates there.
+
 ## version 1.1.12
 
 - The use-case and ingestion playbooks carry their operation titles, so the designer no longer shows "undefined" on connector steps. The build now stops when a connector step compiles without a title.

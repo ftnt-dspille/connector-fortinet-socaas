@@ -57,6 +57,36 @@ def compile_source(base, src, out):
     return None
 
 
+COLLECTION_DESCRIPTION = (
+    "Everything the Fortinet FortiGuard SOCaaS connector ships, in one collection. Ingestion (the '>' playbooks, tagged dataingestion): Init Macros, Fetch, Ingest and Sync turn the SOC's escalations into FortiSOC alerts and keep them current; the Data Ingestion wizard clones these, so clone before customising. Use cases (the 'SOCaaS - ' playbooks): Take Triage, Update Alert Status and Respond on FortiGate act on an escalated alert."
+)
+
+
+def merge_collections(collections):
+    """One visible collection for the whole pack.
+
+    The use-case source and the ingestion source name the same collection. The Data Ingestion
+    wizard finds its templates by the "Sample - <label>" name and the dataingestion tag on the
+    playbooks, so the use cases (untagged) can share it. Ingestion playbooks come first.
+    """
+    merged = {}
+    for col in collections:
+        name = col["name"]
+        if name not in merged:
+            merged[name] = col
+            continue
+        keep = merged[name]
+        keep["workflows"] = list(keep.get("workflows", [])) + list(col.get("workflows", []))
+        for key in ("tags", "exported_tags"):
+            if isinstance(keep.get(key), list) and isinstance(col.get(key), list):
+                keep[key] = keep[key] + [t for t in col[key] if t not in keep[key]]
+    for col in merged.values():
+        col["description"] = COLLECTION_DESCRIPTION
+        # ingestion chain first (its '>' names sort as they run), then the use cases in analyst order
+        col["workflows"] = sorted(col.get("workflows", []), key=lambda w: (str(w.get("name", "")).startswith("SOCaaS - "), 0))
+    return list(merged.values())
+
+
 def untitled_connector_steps(doc):
     """Names of connector steps that compiled without an operationTitle (stale catalog, lax compile)."""
     out = []
@@ -97,6 +127,7 @@ def main(argv):
                 sys.exit(f"compile failed for {src.name}; playbooks.json not written")
             collections.extend(json.loads(out.read_text()).get("data", []))
 
+    collections = merge_collections(collections)
     doc = {"data": collections}
     untitled = untitled_connector_steps(doc)
     if untitled:

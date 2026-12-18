@@ -39,7 +39,7 @@
 #
 # connectors: fortinet-socaas, fortigatev2
 
-collection: SOC Use Cases - Fortinet FortiGuard SOCaaS
+collection: Sample - Fortinet FortiGuard SOCaaS - Ingestion and Use Cases
 description: >-
   Use-case playbooks for the Fortinet FortiGuard SOCaaS connector: act on an
   escalated SOCaaS alert (Take Triage), push a triage verdict back to the
