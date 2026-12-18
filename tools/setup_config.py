@@ -10,6 +10,8 @@ Environment (read at run time, never printed):
   SOCAAS_PASSWORD     the API user's password (required)
   SOCAAS_CLIENT_ID    the FortiCloud service id (default "socaas")
   SOCAAS_VERIFY_SSL   "0" to skip certificate verification (default verified)
+  SOCAAS_AUTH_BASE_URL  send the token request to this URL instead of the FortiCloud token service (a mock)
+  LIVE_BIND           "0" to leave the use-case playbooks bound to their current configuration
 
 Usage (through make): make configure INSTANCE=<alias> LIVE_ENV=<envrun file>
 """
@@ -43,6 +45,8 @@ def main() -> int:
         "client_id": os.environ.get("SOCAAS_CLIENT_ID") or "socaas",
         "verify_ssl": os.environ.get("SOCAAS_VERIFY_SSL", "1") != "0",
     }
+    if os.environ.get("SOCAAS_AUTH_BASE_URL"):
+        config["auth_base_url"] = os.environ["SOCAAS_AUTH_BASE_URL"]
     agent = os.environ.get("LIVE_AGENT") or None  # bind to an agent when the platform cannot reach FortiCloud
     config_id = os.environ.get("LIVE_CONFIG_ID") or None  # recreate a lost configuration under its old id
     # Pin the configuration to this checkout's version: left unset, it stays on whatever
@@ -57,7 +61,7 @@ def main() -> int:
         created = c.connectors.upsert_configuration(
             "fortinet-socaas", config, name=args.config, version=version, default=True, agent=agent)
     new_id = getattr(created, "config_id", None)
-    bound = bind_playbooks(c, new_id) if (agent and new_id) else []
+    bound = bind_playbooks(c, new_id) if (agent and new_id and os.environ.get("LIVE_BIND") != "0") else []
     print(json.dumps({"created": args.config, "config_id": new_id, "playbooks_bound": bound}))
     return 0
 

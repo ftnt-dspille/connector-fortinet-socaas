@@ -1,6 +1,6 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
-## version 1.1.15
+## version 1.1.16
 
 - New optional configuration field **Auth Base URL (override)**: sends the token request to a mock or proxy instead of the FortiCloud token service. Empty keeps the production address.
 

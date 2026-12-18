@@ -2,7 +2,7 @@
   "name": "fortinet-socaas",
   "title": "Fortinet FortiGuard SOCaaS",
   "label": "Fortinet FortiGuard SOCaaS",
-  "version": "1.1.15",
+  "version": "1.1.16",
   "description": "This connector facilitates automated interactions with the FortiGuard SOCaaS (Security Operations Center as a Service) Portal API. It ingests the SOC alerts the Fortinet SOC team escalates, reads alert details with their correlations, updates alert statuses, works comments and attachments, raises and tracks service requests, and downloads SOC reports. MSSP accounts can scope every operation to a client and submit client onboarding requests.",
   "category": "Threat Detection",
   "publisher": "Fortinet",
