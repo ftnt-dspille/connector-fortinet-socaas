@@ -87,6 +87,36 @@ def merge_collections(collections):
     return list(merged.values())
 
 
+READINESS_UI = ROOT / "playbooks" / "readiness_ui.json"
+
+
+def inject_readiness(doc, ui):
+    """Complete every `_readiness` carrier with what fsrpb does not compile.
+
+    fsrpb keeps only the connector list and five check kinds, and it rejects the
+    useCases, the per-check useCase and group keys, and role_permission. So the
+    checks and use cases come from readiness_ui.json, and each carrier gets them.
+    A configuration pin that is a Jinja expression (fortigatev2 named from the
+    alert at run time) is dropped: the widget matches pins to configuration names,
+    and a template never matches one.
+    """
+    carriers = 0
+    for col in doc.get("data", []):
+        for wf in col.get("workflows", []):
+            for step in wf.get("steps", []):
+                args = step.get("arguments")
+                if not isinstance(args, dict) or "_readiness" not in args:
+                    continue
+                decl = json.loads(args["_readiness"])
+                for conn in decl.get("connectors", []):
+                    conn["configs"] = [n for n in conn.get("configs", []) if "{{" not in n]
+                decl["checks"] = ui["checks"]
+                decl["useCases"] = ui["useCases"]
+                args["_readiness"] = json.dumps(decl, separators=(",", ":"))
+                carriers += 1
+    return carriers
+
+
 def untitled_connector_steps(doc):
     """Names of connector steps that compiled without an operationTitle (stale catalog, lax compile)."""
     out = []
@@ -129,6 +159,8 @@ def main(argv):
 
     collections = merge_collections(collections)
     doc = {"data": collections}
+    ui = json.loads(READINESS_UI.read_text())
+    inject_readiness(doc, ui)
     untitled = untitled_connector_steps(doc)
     if untitled:
         sys.exit(
