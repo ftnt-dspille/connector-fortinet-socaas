@@ -1,5 +1,10 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.14
+
+- New playbook **SOCaaS - Onboard FortiGate**: puts the address group `FSR_Blocked_IPs`, the deny policy `FSR_Deny_Blocked_IPs` and the URL filter table on a gate through its fortigatev2 configuration, creating only what is missing. It replaces the manual gate steps.
+- tools/setup_gate.py creates the gate's fortigatev2 configuration from environment variables without printing the key; tools/onboard_gate.py is the same onboarding as a command-line tool.
+
 ## version 1.1.13
 
 - One playbook collection for the whole pack, "Sample - Fortinet FortiGuard SOCaaS - Ingestion and Use Cases": the four ingestion playbooks first, then the three "SOCaaS - " use cases. It replaces the two collections "Sample - ... Ingestion - 1.1.0" and "SOC Use Cases - ...". The Data Ingestion wizard still finds its templates there.

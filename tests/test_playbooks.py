@@ -26,12 +26,16 @@ def _connector_steps():
                 yield pb["name"], step
 
 
+SETUP_INPUTS = {"SOCaaS - Onboard FortiGate": ["gate", "profile", "srcintf"]}
+
+
 def test_use_case_playbooks():
     names = [pb["name"] for pb in _use_case_playbooks()]
     assert names == [
         "SOCaaS - Take Triage",
         "SOCaaS - Update Alert Status",
         "SOCaaS - Respond on FortiGate",
+        "SOCaaS - Onboard FortiGate",
     ]
 
 
@@ -81,6 +85,12 @@ def test_start_steps_deliver_their_inputs():
             assert start.get("requires_record") is True, pb["name"]
             assert "vars.input.records[0]['sourceId']" in body, \
                 pb["name"] + ": never reads the alert's sourceId"
+        elif pb["name"] in SETUP_INPUTS:
+            # A setup playbook: no alert, its own inputs, all of them read.
+            assert inputs == SETUP_INPUTS[pb["name"]], pb["name"] + ": inputs changed"
+            for name in inputs:
+                assert "vars.input.params.%s" % name in body, \
+                    pb["name"] + ": input " + name + " is never read"
         else:
             assert "source_id" in inputs, pb["name"] + ": no source_id input (the SOCaaS alert UUID)"
             # connector steps reference the input through vars.input.params.<name>

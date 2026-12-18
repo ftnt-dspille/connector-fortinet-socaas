@@ -33,7 +33,7 @@
             "overrideIfNoMatch"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797622868,
+          "lastModifyDate": 1797624519,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/f4827d82-3717-55a3-a909-b7277506b2d5",
@@ -254,7 +254,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797622868,
+          "lastModifyDate": 1797624519,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/dc183e98-f40e-5667-85a4-954002513ff4",
@@ -375,7 +375,7 @@
                   "enrich_limit": "150"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"alerts\": [\n      {\n        \"uuid\": \"00000000-0000-4000-8000-000000000001\",\n        \"id\": 40001,\n        \"name\": \"Device(s) stopped sending logs to SOCaaS (preview)\",\n        \"severity\": \"High\",\n        \"type\": \"Logging\",\n        \"status\": \"Closed (Resolved)\",\n        \"sla\": \"Met\",\n        \"description\": \"<div style=\\\"font-family:inherit;font-size:14px;line-height:1.4;border-left:4px solid #f0762a;padding:4px 0 4px 14px\\\"><div style=\\\"font-size:16px;font-weight:700\\\">Device(s) stopped sending logs to SOCaaS (preview)</div><div style=\\\"margin-top:6px\\\"><span style=\\\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:#f0762a;color:#fff;border:1px solid #f0762a\\\">High</span><span style=\\\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:rgba(128,140,160,.16);border:1px solid rgba(128,140,160,.35)\\\">Closed</span><span style=\\\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:rgba(128,140,160,.16);border:1px solid rgba(128,140,160,.35)\\\">Logging</span></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">Summary</div><div style=\\\"font-size:13px\\\">Fortinet SOC has detected Device Logging Issue for the sample device.</div></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">Recommendation</div><div style=\\\"font-size:13px\\\">Please, identify the affected device(s). Resolve the issue to resume monitoring.</div></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">Details</div><table style=\\\"border:0;border-collapse:collapse;font-size:13px\\\"><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Device</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">FGT_Sample | 198.51.100.10 | FortiGate-VM64 | serial FGVMSAMPLE000001</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Client</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">sample-client@sample.invalid</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Escalation path</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">CSE_Sample_Escalation Path</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">SLA</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">Met</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Created (UTC)</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">2026-01-01 00:00:00</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Detected (UTC)</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">2026-01-01 00:00:00</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Escalated (UTC)</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">2026-01-01 00:05:00</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Correlated</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">1 event(s), 1 indicator(s), 1 asset(s), 1 endpoint(s), 0 attachment(s)</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Closure notes</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">resolved</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">SOCaaS alert</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">#40001</td></tr></table></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">Indicators (1)</div><div style=\\\"font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:12px\\\">198.51.100.10 (ip)</div></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">SOCaaS comments (1)</div><div style=\\\"font-size:13px\\\"><div style=\\\"margin:0 0 6px 0\\\"><b>soc-analyst@fortinet.example @ 2026-01-01 00:10:00</b><br>comment from the SOCaaS portal</div></div></div></div>\",\n        \"closure_notes\": \"resolved\",\n        \"analysis_recommendation\": \"The logging status for the device mentioned below is down: \\r\\n\\r\\n Device Name FGT_Sample IP Address 198.51.100.10 Device Platform FortiGate-VM64 Serial Number FGVMSAMPLE000001 Please, identify the affected device(s). Resolve the issue to resume monitoring..\",\n        \"escalation_path\": \"CSE_Sample_Escalation Path\",\n        \"affected_endpoint\": \"FGVMSAMPLE000001\",\n        \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n        \"client_name\": \"sample-client@sample.invalid\",\n        \"fc_account_id\": 100001,\n        \"fc_client_name\": \"\",\n        \"created_date\": \"2026-01-01T00:00:00Z\",\n        \"modified_date\": \"2026-01-02T00:00:00Z\",\n        \"self_fc_account_id\": 100001,\n        \"mssp_fc_account_id\": 100001,\n        \"socaas_description\": \"Fortinet SOC has detected Device Logging Issue for the sample device.\",\n        \"alert_status\": \"Closed\",\n        \"alert_type\": \"Logging\",\n        \"alert_closure_reason\": \"Resolved\",\n        \"alert_sla\": \"Met\",\n        \"sourceTool\": \"FortiGuard SOCaaS\",\n        \"ticketID\": \"40001\",\n        \"category\": \"Logging\",\n        \"subSource\": \"sample-client@sample.invalid\",\n        \"instanceID\": \"100001\",\n        \"escalationReason\": \"CSE_Sample_Escalation Path\",\n        \"alertDetectionDate\": 1767225600,\n        \"firstSeen\": 1767225600,\n        \"resolveddate\": 1767312000,\n        \"closureNotes\": \"resolved\",\n        \"attachmentNames\": \"\",\n        \"socaas_enriched\": true,\n        \"socaas_events\": [\n          {\n            \"uuid\": \"evt-1\",\n            \"type\": \"Logging\"\n          }\n        ],\n        \"socaas_indicators\": [\n          {\n            \"value\": \"198.51.100.10\",\n            \"type\": \"ip\"\n          }\n        ],\n        \"socaas_assets\": [\n          {\n            \"name\": \"sample-asset\"\n          }\n        ],\n        \"socaas_endpoints\": [\n          {\n            \"name\": \"sample-endpoint\"\n          }\n        ],\n        \"socaas_forensics\": [],\n        \"socaas_attachments\": [],\n        \"socaas_detected_date\": \"2026-01-01T00:00:00Z\",\n        \"socaas_escalation_date\": \"2026-01-01T00:05:00Z\",\n        \"socaas_comments\": [\n          {\n            \"content\": \"comment from the SOCaaS portal\",\n            \"tag\": \"\",\n            \"create_user\": \"soc-analyst@fortinet.example\",\n            \"created_date\": \"2026-01-01T00:10:00.000000Z\"\n          }\n        ],\n        \"socaas_last_comment_date\": \"2026-01-01T00:10:00.000000Z\",\n        \"hostName\": \"FGT_Sample\",\n        \"hostIP\": \"198.51.100.10\",\n        \"deviceSerialNo\": \"FGVMSAMPLE000001\",\n        \"reportingDeviceName\": \"FGT_Sample\",\n        \"reportingDeviceIP\": \"198.51.100.10\",\n        \"monitoredDeviceType\": \"FortiGate-VM64\"\n      }\n    ]\n  }\n}\n",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Records",
                 "step_variables": [],
@@ -669,7 +669,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797622868,
+          "lastModifyDate": 1797624519,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/f2b6200d-9fd7-5949-8d7f-fc99d48bb889",
@@ -1027,7 +1027,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797622868,
+          "lastModifyDate": 1797624519,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/1433bee1-7466-5b4b-ba28-3614d46681e9",
@@ -1116,7 +1116,7 @@
                   "uuid": "{{ vars.item }}"
                 },
                 "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\"\n  }\n]",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Comment List",
                 "step_variables": [],
@@ -1147,7 +1147,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"id\": 43871,\n    \"name\": \"Sample SOCaaS alert\",\n    \"status\": \"Confirmed\",\n    \"severity\": \"High\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n    \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"modified_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"IPS\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"name\": \"sample-asset\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [\n      {\n        \"portal_uuid\": \"att-0001\",\n        \"filename\": \"evidence.zip\"\n      }\n    ],\n    \"alerts\": []\n  }\n}",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Details",
                 "step_variables": [],
@@ -1218,7 +1218,7 @@
                   "files": "{{ vars.sync_jobs.file_uuids | default([], true) | toJSON }}"
                 },
                 "mock_result": "[\n  {\n    \"portal_uuid\": \"att-0001\",\n    \"ok\": true,\n    \"filename\": \"sample-evidence.png\",\n    \"content_type\": \"image/png\",\n    \"file_content\": \"c2FtcGxlIGV2aWRlbmNlIGJ5dGVz\"\n  },\n  {\n    \"portal_uuid\": \"att-0002\",\n    \"ok\": false,\n    \"error\": \"SOCaaS error on download file: RecordNotFound (no record for the given UUID)\"\n  }\n]",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Download Files",
                 "step_variables": [],
@@ -1507,7 +1507,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 comment from the SOCaaS portal\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -2121,7 +2121,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797622867,
+          "lastModifyDate": 1797624518,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/700d4012-75d9-565a-a3cc-6113a095b4f2",
@@ -2208,7 +2208,7 @@
                   "alert_uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"id\": 43871,\n    \"name\": \"Sample SOCaaS alert\",\n    \"status\": \"Confirmed\",\n    \"severity\": \"High\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n    \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"IPS\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"name\": \"sample-asset\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [\n      {\n        \"portal_uuid\": \"cfae1dc1-1201-47e9-8100-e1e97ed9e4d2\",\n        \"created_date\": \"2026-01-01T00:00:00Z\",\n        \"file\": {\n          \"portal_uuid\": \"2b3f59cf-5043-467c-b2db-641ad11adcd0\",\n          \"fsr_uuid\": \"00000000-0000-0000-0000-000000000000\",\n          \"content_type\": \"image/png\",\n          \"filename\": \"sample-evidence.png\",\n          \"size\": 100748\n        }\n      }\n    ],\n    \"alerts\": []\n  }\n}",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Details",
                 "step_variables": [],
@@ -2234,7 +2234,7 @@
                   "uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\"\n  }\n]",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Comment List",
                 "step_variables": [],
@@ -2285,7 +2285,7 @@
                   "content": "From FortiSOAR \u00b7 Triage task opened for alert \"{{ vars.input.records[0].name | default('unnamed alert', true) | e }}\"."
                 },
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Triage task opened for alert \\\"Sample SOCaaS alert\\\".\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -2544,7 +2544,7 @@
             "closure_notes"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797622867,
+          "lastModifyDate": 1797624518,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/8a698007-6b2f-5325-801c-b3ad81a71bcc",
@@ -2632,7 +2632,7 @@
                   "closure_notes": "{{ vars.input.params.closure_notes }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"status\": \"closed(falsepositive)\"\n  }\n}",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Update Alert Status",
                 "step_variables": [],
@@ -2659,7 +2659,7 @@
                   "content": "From FortiSOAR \u00b7 Status set to {{ vars.input.params.status | default('unknown', true) | e }}. {{ vars.input.params.closure_notes | default('', true) | e }}"
                 },
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Status set to closed(falsepositive). Sample note.\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -2775,7 +2775,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797622867,
+          "lastModifyDate": 1797624518,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/9c4ae9c9-2967-5af6-9215-76c9e0dc2fd4",
@@ -2862,7 +2862,7 @@
                   "alert_uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"1194a2e7-67ac-4c88-8a6d-73ae12b856a0\",\n    \"id\": 806857,\n    \"name\": \"Malware EICAR_TEST_FILE detected by Fortigate AV\",\n    \"status\": \"Open\",\n    \"severity\": \"Medium\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Fortinet SOC detected Malware Download for Endpoints.</p>\",\n    \"client_uuid\": \"479bb006-ce5c-489c-93b4-e88891187545\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"Malware\",\n        \"url\": \"http://203.0.113.9/eicar.com.txt\",\n        \"source_ip\": \"10.0.1.50\",\n        \"destination_ip\": \"203.0.113.9\",\n        \"resolved_ip\": \"\",\n        \"source_device_name\": \"FGT_DunderMifflin\",\n        \"threat_name\": \"EICAR_TEST_FILE\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"hostname\": \"FGT_DunderMifflin\",\n        \"device_sn\": \"FGVM000000000000\",\n        \"device_type\": \"FortiGate\",\n        \"criticality\": \"Medium\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [],\n    \"alerts\": []\n  }\n}",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Details",
                 "step_variables": [],
@@ -3006,7 +3006,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Containment applied on FortiGate FGT_DunderMifflin: 203.0.113.9; no IPs.\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.13",
+                "version": "1.1.14",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -3367,6 +3367,1008 @@
           "playbookOrigin": null,
           "isEditable": true,
           "uuid": "e5b9b006-9f35-5133-83dc-d52339d4535d",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "SOCaaS - Onboard FortiGate",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Puts the objects Respond on FortiGate relies on onto one gate, through the gate's fortigatev2 configuration on the execution agent: a placeholder address (documentation range, so the group is never empty), the address group FSR_Blocked_IPs that Block IP adds public addresses to, the deny policy FSR_Deny_Blocked_IPs enforcing the group (moved above the other policies), and the URL filter table the web filter profile uses for Block URL. Each object is read first and created only when missing, so running it again changes nothing. The configuration must already exist, named exactly after the gate's hostname in SOCaaS, bound to an agent that reaches the gate. Runs from the playbook's own Execute.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "gate",
+            "profile",
+            "srcintf"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1797624518,
+          "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/9dc30167-abbd-53b0-9b0e-e861494bbf18",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "gate",
+                    "formType": "text",
+                    "label": "Gate",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "profile",
+                    "formType": "text",
+                    "label": "Profile",
+                    "dataType": "text",
+                    "type": "string"
+                  },
+                  {
+                    "name": "srcintf",
+                    "formType": "text",
+                    "label": "Srcintf",
+                    "dataType": "text",
+                    "type": "string"
+                  }
+                ],
+                "title": "SOCaaS - Onboard FortiGate",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "bd72b4ce-1261-5d6f-adab-27c7e0b17725",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "gate": "{{vars.request.data[\"gate\"]}}",
+                      "profile": "{{vars.request.data[\"profile\"]}}",
+                      "srcintf": "{{vars.request.data[\"srcintf\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "9dc30167-abbd-53b0-9b0e-e861494bbf18"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Set Gate",
+              "description": null,
+              "arguments": {
+                "gate": "{{ {'cfg_name': (vars.input.params.gate | default('', true) | trim),\n    'profile': (vars.input.params.profile | default('default', true) | trim),\n    'srcintf': (vars.input.params.srcintf | default('port1', true) | trim)} }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "16d6f739-827b-5d56-b1a6-d7bcb0857d7b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Check Address",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "ignore_errors": true,
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "GET",
+                  "endpoint": "/api/v2/cmdb/firewall/address/FSR_Blocked_Placeholder"
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "44f6f4a9-6914-59d9-a536-aba5df72a2c4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Address Missing",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Missing",
+                    "condition": "{{ (vars.steps.Check_Address.data.results | default([], true)) | length == 0 }}",
+                    "step_iri": "/api/3/workflow_steps/d3a67d39-795d-59b0-9ec7-bc8fd4f7cd39",
+                    "step_name": "Create Address"
+                  },
+                  {
+                    "option": "Already there",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/268529fd-dd6c-574b-8ea1-29e4bff9a2bb",
+                    "step_name": "Check Group"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "cef054bb-34c6-5c57-beec-d777ec96c324"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Address",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "POST",
+                  "endpoint": "/api/v2/cmdb/firewall/address",
+                  "request_body": {
+                    "name": "FSR_Blocked_Placeholder",
+                    "subnet": "192.0.2.254 255.255.255.255",
+                    "comment": "documentation address; keeps the group non-empty"
+                  }
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "d3a67d39-795d-59b0-9ec7-bc8fd4f7cd39"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Check Group",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "ignore_errors": true,
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "GET",
+                  "endpoint": "/api/v2/cmdb/firewall/addrgrp/FSR_Blocked_IPs"
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "268529fd-dd6c-574b-8ea1-29e4bff9a2bb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Group Missing",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Missing",
+                    "condition": "{{ (vars.steps.Check_Group.data.results | default([], true)) | length == 0 }}",
+                    "step_iri": "/api/3/workflow_steps/6bdd292e-669e-5dff-989b-9445243029d4",
+                    "step_name": "Create Group"
+                  },
+                  {
+                    "option": "Already there",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/c1dab021-ab04-5713-9565-1d9e1098fd31",
+                    "step_name": "Check Policy"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "900",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "041ea6e9-a92e-5e61-9e75-30ed8a9db2a8"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Group",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "POST",
+                  "endpoint": "/api/v2/cmdb/firewall/addrgrp",
+                  "request_body": {
+                    "name": "FSR_Blocked_IPs",
+                    "member": [
+                      {
+                        "name": "FSR_Blocked_Placeholder"
+                      }
+                    ],
+                    "comment": "FortiSOC Respond on FortiGate: public IPs blocked by playbook"
+                  }
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "6bdd292e-669e-5dff-989b-9445243029d4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Check Policy",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "ignore_errors": true,
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "GET",
+                  "endpoint": "/api/v2/cmdb/firewall/policy?filter=name==FSR_Deny_Blocked_IPs"
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1160",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c1dab021-ab04-5713-9565-1d9e1098fd31"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Policy Missing",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Missing",
+                    "condition": "{{ (vars.steps.Check_Policy.data.results | default([], true)) | length == 0 }}",
+                    "step_iri": "/api/3/workflow_steps/fd7ca44c-c0f1-541c-9cde-9c8dc2b15723",
+                    "step_name": "Read Policy Order"
+                  },
+                  {
+                    "option": "Already there",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/92ca9b6a-d227-5e64-b23c-5a0867ee4bf1",
+                    "step_name": "Check Table"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1290",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "a3f9e8e4-568d-5f46-b612-ce8470d7cccf"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Policy Order",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "GET",
+                  "endpoint": "/api/v2/cmdb/firewall/policy?format=policyid"
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1420",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "fd7ca44c-c0f1-541c-9cde-9c8dc2b15723"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Policy",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "POST",
+                  "endpoint": "/api/v2/cmdb/firewall/policy",
+                  "request_body": {
+                    "name": "FSR_Deny_Blocked_IPs",
+                    "srcintf": [
+                      {
+                        "name": "{{ vars.gate.srcintf }}"
+                      }
+                    ],
+                    "dstintf": [
+                      {
+                        "name": "any"
+                      }
+                    ],
+                    "srcaddr": [
+                      {
+                        "name": "all"
+                      }
+                    ],
+                    "dstaddr": [
+                      {
+                        "name": "FSR_Blocked_IPs"
+                      }
+                    ],
+                    "action": "deny",
+                    "schedule": "always",
+                    "service": [
+                      {
+                        "name": "ALL"
+                      }
+                    ],
+                    "logtraffic": "all",
+                    "status": "enable",
+                    "nat": "disable"
+                  }
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1550",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "d7a144eb-7d90-5e8a-a9d1-379750c50293"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find Policy",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "GET",
+                  "endpoint": "/api/v2/cmdb/firewall/policy?filter=name==FSR_Deny_Blocked_IPs&format=policyid"
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1680",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "5b9e3123-069f-5818-b5a7-0e4fbe0a50fc"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Move Policy",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "PUT",
+                  "endpoint": "/api/v2/cmdb/firewall/policy/{{ vars.steps.Find_Policy.data.results[0].policyid }}?action=move&before={{ vars.steps.Read_Policy_Order.data.results[0].policyid }}"
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1810",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "cebd591c-ac4c-5687-91eb-dfea32045e59"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Check Table",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "ignore_errors": true,
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "GET",
+                  "endpoint": "/api/v2/cmdb/webfilter/urlfilter/1"
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1940",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "92ca9b6a-d227-5e64-b23c-5a0867ee4bf1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Table Missing",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Missing",
+                    "condition": "{{ (vars.steps.Check_Table.data.results | default([], true)) | length == 0 }}",
+                    "step_iri": "/api/3/workflow_steps/7cccad57-bb9b-5109-89ad-7db474f8cd18",
+                    "step_name": "Create Table"
+                  },
+                  {
+                    "option": "Already there",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/9785edf1-cd4c-508d-b8f9-86cfd414330f",
+                    "step_name": "Attach Table"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "2070",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "17a722ce-2dc2-5d40-b213-92c946a6f0a5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Table",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "POST",
+                  "endpoint": "/api/v2/cmdb/webfilter/urlfilter",
+                  "request_body": {
+                    "id": 1,
+                    "name": "FSR_Blocked_URLs",
+                    "comment": "FortiSOC Respond on FortiGate: URL hosts blocked by playbook"
+                  }
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "2200",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7cccad57-bb9b-5109-89ad-7db474f8cd18"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Attach Table",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "{{ vars.gate.cfg_name }}",
+                "params": {
+                  "method": "PUT",
+                  "endpoint": "/api/v2/cmdb/webfilter/profile/{{ vars.gate.profile }}",
+                  "request_body": {
+                    "web": {
+                      "urlfilter-table": 1
+                    }
+                  }
+                },
+                "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "2330",
+              "left": "1560",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "9785edf1-cd4c-508d-b8f9-86cfd414330f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "DONE",
+              "description": null,
+              "arguments": {
+                "onboarded_gate": "{{ vars.gate.cfg_name }}"
+              },
+              "status": null,
+              "top": "2460",
+              "left": "1560",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "2713c5e5-a6d3-56df-bb5a-c72fc34f3ead"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Set Gate",
+              "targetStep": "/api/3/workflow_steps/16d6f739-827b-5d56-b1a6-d7bcb0857d7b",
+              "sourceStep": "/api/3/workflow_steps/9dc30167-abbd-53b0-9b0e-e861494bbf18",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fc1928fe-88cc-5eb0-a779-26f608fb0c22"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Set Gate -> Check Address",
+              "targetStep": "/api/3/workflow_steps/44f6f4a9-6914-59d9-a536-aba5df72a2c4",
+              "sourceStep": "/api/3/workflow_steps/16d6f739-827b-5d56-b1a6-d7bcb0857d7b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1f8daefa-8b0f-524d-9b7c-d62b11b175e8"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Check Address -> Address Missing",
+              "targetStep": "/api/3/workflow_steps/cef054bb-34c6-5c57-beec-d777ec96c324",
+              "sourceStep": "/api/3/workflow_steps/44f6f4a9-6914-59d9-a536-aba5df72a2c4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "bc462ee8-40a8-5d55-8d2c-94c2b67710f2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Address Missing -> Create Address",
+              "targetStep": "/api/3/workflow_steps/d3a67d39-795d-59b0-9ec7-bc8fd4f7cd39",
+              "sourceStep": "/api/3/workflow_steps/cef054bb-34c6-5c57-beec-d777ec96c324",
+              "label": "Missing",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4494e90b-a506-51dc-8cfb-84c8a063dde5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Address Missing -> Check Group",
+              "targetStep": "/api/3/workflow_steps/268529fd-dd6c-574b-8ea1-29e4bff9a2bb",
+              "sourceStep": "/api/3/workflow_steps/cef054bb-34c6-5c57-beec-d777ec96c324",
+              "label": "Already there",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "978b2db3-4ef1-5518-945a-59d33013646d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create Address -> Check Group",
+              "targetStep": "/api/3/workflow_steps/268529fd-dd6c-574b-8ea1-29e4bff9a2bb",
+              "sourceStep": "/api/3/workflow_steps/d3a67d39-795d-59b0-9ec7-bc8fd4f7cd39",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "36a22d03-d799-5d4c-be28-1e1b0a15fd00"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Check Group -> Group Missing",
+              "targetStep": "/api/3/workflow_steps/041ea6e9-a92e-5e61-9e75-30ed8a9db2a8",
+              "sourceStep": "/api/3/workflow_steps/268529fd-dd6c-574b-8ea1-29e4bff9a2bb",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b984c2ad-5fc3-5c27-a97b-0f0faeb820cb"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Group Missing -> Create Group",
+              "targetStep": "/api/3/workflow_steps/6bdd292e-669e-5dff-989b-9445243029d4",
+              "sourceStep": "/api/3/workflow_steps/041ea6e9-a92e-5e61-9e75-30ed8a9db2a8",
+              "label": "Missing",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "45599f95-bfa4-5a88-bb94-a8f165707cbf"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Group Missing -> Check Policy",
+              "targetStep": "/api/3/workflow_steps/c1dab021-ab04-5713-9565-1d9e1098fd31",
+              "sourceStep": "/api/3/workflow_steps/041ea6e9-a92e-5e61-9e75-30ed8a9db2a8",
+              "label": "Already there",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d44c4726-4261-572f-9e34-11249052c1d4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create Group -> Check Policy",
+              "targetStep": "/api/3/workflow_steps/c1dab021-ab04-5713-9565-1d9e1098fd31",
+              "sourceStep": "/api/3/workflow_steps/6bdd292e-669e-5dff-989b-9445243029d4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "dbd64c24-5b17-5ddf-b181-d2f3d0d252f6"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Check Policy -> Policy Missing",
+              "targetStep": "/api/3/workflow_steps/a3f9e8e4-568d-5f46-b612-ce8470d7cccf",
+              "sourceStep": "/api/3/workflow_steps/c1dab021-ab04-5713-9565-1d9e1098fd31",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ecc38fa7-9936-5669-ba77-d59844204afc"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Policy Missing -> Read Policy Order",
+              "targetStep": "/api/3/workflow_steps/fd7ca44c-c0f1-541c-9cde-9c8dc2b15723",
+              "sourceStep": "/api/3/workflow_steps/a3f9e8e4-568d-5f46-b612-ce8470d7cccf",
+              "label": "Missing",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b8520387-6f2b-579a-a6f0-cb51796c75f5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Policy Missing -> Check Table",
+              "targetStep": "/api/3/workflow_steps/92ca9b6a-d227-5e64-b23c-5a0867ee4bf1",
+              "sourceStep": "/api/3/workflow_steps/a3f9e8e4-568d-5f46-b612-ce8470d7cccf",
+              "label": "Already there",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b2d60fd3-0c7c-5885-bd21-5143d908e4be"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Policy Order -> Create Policy",
+              "targetStep": "/api/3/workflow_steps/d7a144eb-7d90-5e8a-a9d1-379750c50293",
+              "sourceStep": "/api/3/workflow_steps/fd7ca44c-c0f1-541c-9cde-9c8dc2b15723",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "dbf9fc04-38c7-5cc2-8f55-f63d8e7c3318"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create Policy -> Find Policy",
+              "targetStep": "/api/3/workflow_steps/5b9e3123-069f-5818-b5a7-0e4fbe0a50fc",
+              "sourceStep": "/api/3/workflow_steps/d7a144eb-7d90-5e8a-a9d1-379750c50293",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "849f325b-80d0-5d37-a655-67d05cd09529"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find Policy -> Move Policy",
+              "targetStep": "/api/3/workflow_steps/cebd591c-ac4c-5687-91eb-dfea32045e59",
+              "sourceStep": "/api/3/workflow_steps/5b9e3123-069f-5818-b5a7-0e4fbe0a50fc",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "abe901f0-5e57-5c68-9542-a66a51267339"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Move Policy -> Check Table",
+              "targetStep": "/api/3/workflow_steps/92ca9b6a-d227-5e64-b23c-5a0867ee4bf1",
+              "sourceStep": "/api/3/workflow_steps/cebd591c-ac4c-5687-91eb-dfea32045e59",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4d550da1-5892-5bcb-8024-d20500b2eb64"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Check Table -> Table Missing",
+              "targetStep": "/api/3/workflow_steps/17a722ce-2dc2-5d40-b213-92c946a6f0a5",
+              "sourceStep": "/api/3/workflow_steps/92ca9b6a-d227-5e64-b23c-5a0867ee4bf1",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "3860386a-dd7d-520e-89f3-1be2cb88a448"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Table Missing -> Create Table",
+              "targetStep": "/api/3/workflow_steps/7cccad57-bb9b-5109-89ad-7db474f8cd18",
+              "sourceStep": "/api/3/workflow_steps/17a722ce-2dc2-5d40-b213-92c946a6f0a5",
+              "label": "Missing",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f761d4bd-e25a-5182-b441-4fc3fbe1bd4b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Table Missing -> Attach Table",
+              "targetStep": "/api/3/workflow_steps/9785edf1-cd4c-508d-b8f9-86cfd414330f",
+              "sourceStep": "/api/3/workflow_steps/17a722ce-2dc2-5d40-b213-92c946a6f0a5",
+              "label": "Already there",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "05d1a87c-ab32-51f4-8963-2e6f742fbe26"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create Table -> Attach Table",
+              "targetStep": "/api/3/workflow_steps/9785edf1-cd4c-508d-b8f9-86cfd414330f",
+              "sourceStep": "/api/3/workflow_steps/7cccad57-bb9b-5109-89ad-7db474f8cd18",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b9634ca9-ae2d-5954-b70c-3fda265b30da"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Attach Table -> DONE",
+              "targetStep": "/api/3/workflow_steps/2713c5e5-a6d3-56df-bb5a-c72fc34f3ead",
+              "sourceStep": "/api/3/workflow_steps/9785edf1-cd4c-508d-b8f9-86cfd414330f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "266d257c-a16e-5865-bef1-0a33f905a22f"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Set Gate",
+              "description": "The gate is the fortigatev2 configuration name (the hostname SOCaaS shows for the device). The web filter profile defaults to default and the deny policy's ingress interface to port1.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "250",
+              "left": "540",
+              "height": "138",
+              "width": "440",
+              "uuid": "34b410df-37fe-571b-bac5-91b13bca2aeb",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Address Missing",
+              "description": "Create the placeholder address only when the gate has none.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "510",
+              "left": "540",
+              "height": "94",
+              "width": "440",
+              "uuid": "db6bf977-340c-5ba0-a281-415ab7e46462",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Group Missing",
+              "description": "Create the address group only when the gate has none.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "900",
+              "left": "880",
+              "height": "72",
+              "width": "440",
+              "uuid": "28b24ec3-29ae-57f9-908d-a5455e4adc1c",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Check Policy",
+              "description": "Policies are keyed by id on a FortiGate, so this one is found by name with a filter.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1160",
+              "left": "1220",
+              "height": "94",
+              "width": "440",
+              "uuid": "0379eeea-76fd-50a9-93ef-abc11d8f78a4",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Policy Missing",
+              "description": "Create the deny policy only when the gate has none.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1290",
+              "left": "1220",
+              "height": "72",
+              "width": "440",
+              "uuid": "29ab3f17-c833-582f-8179-aaa555f1d26e",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Read Policy Order",
+              "description": "The first policy id, read before the new policy exists, is where the deny policy is moved above.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1420",
+              "left": "1220",
+              "height": "94",
+              "width": "440",
+              "uuid": "6e2e8f9c-5b21-5b18-8972-94a581a319ae",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Move Policy",
+              "description": "Above every other policy, so the deny wins.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "1810",
+              "left": "1560",
+              "height": "72",
+              "width": "440",
+              "uuid": "12ccdb27-8ac8-5df9-bd19-042a93ea3983",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Table Missing",
+              "description": "Create the URL filter table only when the gate has none.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2070",
+              "left": "1560",
+              "height": "72",
+              "width": "440",
+              "uuid": "92da8797-73d3-5c4b-bab3-1fca442af062",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Attach Table",
+              "description": "Setting the same value again changes nothing, so this runs on every pass.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2330",
+              "left": "1900",
+              "height": "94",
+              "width": "440",
+              "uuid": "544dcf81-bda5-59e6-9ca5-00ca2c98817d",
+              "recordTags": []
+            },
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: DONE",
+              "description": "Terminal step: the gate has the group, the deny policy and the URL filter table Respond on FortiGate needs.",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "2460",
+              "left": "1900",
+              "height": "94",
+              "width": "440",
+              "uuid": "dd3d05f9-8097-5013-8b4e-060b092d5106",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "e4d28b2d-fddb-5a36-9a27-abd6a5bc5f99",
           "owners": [],
           "isPrivate": false
         }

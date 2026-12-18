@@ -615,3 +615,277 @@ playbooks:
       respond_summary; DONE passes it through as the run's visible result.
     vars:
       respond_summary: "{{ vars.respond_summary | default('', true) }}"
+
+# ---------------------------------------------------------------------------
+# UC-7 Onboard a FortiGate: the objects Respond on FortiGate relies on
+# ---------------------------------------------------------------------------
+- name: "SOCaaS - Onboard FortiGate"
+  description: >-
+    Puts the objects Respond on FortiGate relies on onto one gate, through the
+    gate's fortigatev2 configuration on the execution agent: a placeholder
+    address (documentation range, so the group is never empty), the address
+    group FSR_Blocked_IPs that Block IP adds public addresses to, the deny
+    policy FSR_Deny_Blocked_IPs enforcing the group (moved above the other
+    policies), and the URL filter table the web filter profile uses for Block
+    URL. Each object is read first and created only when missing, so running
+    it again changes nothing. The configuration must already exist, named
+    exactly after the gate's hostname in SOCaaS, bound to an agent that
+    reaches the gate. Runs from the playbook's own Execute.
+  is_active: true
+  parameters:
+    gate: string
+    profile: string
+    srcintf: string
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    requires_record: false
+    button_label: SOCaaS - Onboard FortiGate
+    inputVariables:
+    - {name: gate}
+    - {name: profile}
+    - {name: srcintf}
+    next: Set Gate
+
+  - name: Set Gate
+    type: set_variable
+    comment: >-
+      The gate is the fortigatev2 configuration name (the hostname SOCaaS
+      shows for the device). The web filter profile defaults to default and
+      the deny policy's ingress interface to port1.
+    vars:
+      gate: >-
+        {{ {'cfg_name': (vars.input.params.gate | default('', true) | trim),
+            'profile': (vars.input.params.profile | default('default', true) | trim),
+            'srcintf': (vars.input.params.srcintf | default('port1', true) | trim)} }}
+    next: Check Address
+
+  - name: Check Address
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    ignore_errors: true
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/address/FSR_Blocked_Placeholder"
+    mock_result:
+      status: success
+      results: []
+    next: Address Missing
+
+  - name: Address Missing
+    type: decision
+    comment: >-
+      Create the placeholder address only when the gate has none.
+    conditions:
+    - display: Missing
+      when: "{{ (vars.steps.Check_Address.data.results | default([], true)) | length == 0 }}"
+      next: Create Address
+    - display: Already there
+      default: true
+      next: Check Group
+
+  - name: Create Address
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: POST
+      endpoint: "/api/v2/cmdb/firewall/address"
+      request_body: {name: FSR_Blocked_Placeholder, subnet: "192.0.2.254 255.255.255.255", comment: "documentation address; keeps the group non-empty"}
+    mock_result:
+      status: success
+      results: []
+    next: Check Group
+
+  - name: Check Group
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    ignore_errors: true
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/addrgrp/FSR_Blocked_IPs"
+    mock_result:
+      status: success
+      results: []
+    next: Group Missing
+
+  - name: Group Missing
+    type: decision
+    comment: >-
+      Create the address group only when the gate has none.
+    conditions:
+    - display: Missing
+      when: "{{ (vars.steps.Check_Group.data.results | default([], true)) | length == 0 }}"
+      next: Create Group
+    - display: Already there
+      default: true
+      next: Check Policy
+
+  - name: Create Group
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: POST
+      endpoint: "/api/v2/cmdb/firewall/addrgrp"
+      request_body: {name: FSR_Blocked_IPs, member: [{name: FSR_Blocked_Placeholder}], comment: "FortiSOC Respond on FortiGate: public IPs blocked by playbook"}
+    mock_result:
+      status: success
+      results: []
+    next: Check Policy
+
+  - name: Check Policy
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    comment: >-
+      Policies are keyed by id on a FortiGate, so this one is found by name with a filter.
+    ignore_errors: true
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/policy?filter=name==FSR_Deny_Blocked_IPs"
+    mock_result:
+      status: success
+      results: []
+    next: Policy Missing
+
+  - name: Policy Missing
+    type: decision
+    comment: >-
+      Create the deny policy only when the gate has none.
+    conditions:
+    - display: Missing
+      when: "{{ (vars.steps.Check_Policy.data.results | default([], true)) | length == 0 }}"
+      next: Read Policy Order
+    - display: Already there
+      default: true
+      next: Check Table
+
+  - name: Read Policy Order
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    comment: >-
+      The first policy id, read before the new policy exists, is where the deny policy is moved above.
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/policy?format=policyid"
+    mock_result:
+      status: success
+      results: []
+    next: Create Policy
+
+  - name: Create Policy
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: POST
+      endpoint: "/api/v2/cmdb/firewall/policy"
+      request_body: {name: FSR_Deny_Blocked_IPs, srcintf: [{name: "{{ vars.gate.srcintf }}"}], dstintf: [{name: any}], srcaddr: [{name: all}], dstaddr: [{name: FSR_Blocked_IPs}], action: deny, schedule: always, service: [{name: ALL}], logtraffic: all, status: enable, nat: disable}
+    mock_result:
+      status: success
+      results: []
+    next: Find Policy
+
+  - name: Find Policy
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/policy?filter=name==FSR_Deny_Blocked_IPs&format=policyid"
+    mock_result:
+      status: success
+      results: []
+    next: Move Policy
+
+  - name: Move Policy
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    comment: >-
+      Above every other policy, so the deny wins.
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: PUT
+      endpoint: "/api/v2/cmdb/firewall/policy/{{ vars.steps.Find_Policy.data.results[0].policyid }}?action=move&before={{ vars.steps.Read_Policy_Order.data.results[0].policyid }}"
+    mock_result:
+      status: success
+      results: []
+    next: Check Table
+
+  - name: Check Table
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    ignore_errors: true
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/webfilter/urlfilter/1"
+    mock_result:
+      status: success
+      results: []
+    next: Table Missing
+
+  - name: Table Missing
+    type: decision
+    comment: >-
+      Create the URL filter table only when the gate has none.
+    conditions:
+    - display: Missing
+      when: "{{ (vars.steps.Check_Table.data.results | default([], true)) | length == 0 }}"
+      next: Create Table
+    - display: Already there
+      default: true
+      next: Attach Table
+
+  - name: Create Table
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: POST
+      endpoint: "/api/v2/cmdb/webfilter/urlfilter"
+      request_body: {id: 1, name: FSR_Blocked_URLs, comment: "FortiSOC Respond on FortiGate: URL hosts blocked by playbook"}
+    mock_result:
+      status: success
+      results: []
+    next: Attach Table
+
+  - name: Attach Table
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    comment: >-
+      Setting the same value again changes nothing, so this runs on every pass.
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: PUT
+      endpoint: "/api/v2/cmdb/webfilter/profile/{{ vars.gate.profile }}"
+      request_body: {web: {urlfilter-table: 1}}
+    mock_result:
+      status: success
+      results: []
+    next: DONE
+
+  - name: DONE
+    type: set_variable
+    comment: >-
+      Terminal step: the gate has the group, the deny policy and the URL
+      filter table Respond on FortiGate needs.
+    vars:
+      onboarded_gate: "{{ vars.gate.cfg_name }}"

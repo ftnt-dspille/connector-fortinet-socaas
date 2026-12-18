@@ -273,10 +273,15 @@ One playbook covers every gate; onboarding a gate is wiring, not coding:
    the device's SOCaaS hostname, bound to an execution agent that can reach
    that gate, with the gate's API address and key, and the web filter block
    profile in the configuration's URL block policy field.
-2. **On the gate**: a web filter profile and URL filter table named `default`,
-   the address group `FSR_Blocked_IPs`, and a deny policy named
-   `FSR_Deny_Blocked_IPs` enforcing the group, placed above the accept
-   policies.
+2. **On the gate**: run **SOCaaS - Onboard FortiGate** from the playbook's own
+   **Execute** with the configuration name from step 1 (it takes `gate`, and
+   optionally `profile`, default `default`, and `srcintf`, default `port1`). It
+   creates the address group `FSR_Blocked_IPs` (with a documentation-range
+   placeholder so the group is never empty), the deny policy
+   `FSR_Deny_Blocked_IPs` enforcing the group above the other policies, and the
+   URL filter table the web filter profile uses. Each object is read first and
+   created only when missing, so running it again changes nothing. The key
+   needs write access to firewall address, policy and web filter objects.
 
 From then on the same action responds on that gate.
 
