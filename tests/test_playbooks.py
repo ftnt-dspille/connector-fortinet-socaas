@@ -36,6 +36,7 @@ def test_use_case_playbooks():
         "SOCaaS - Update Alert Status",
         "SOCaaS - Respond on FortiGate",
         "SOCaaS - Onboard FortiGate",
+        "SOCaaS - Push Comment",
     ]
 
 
@@ -73,6 +74,13 @@ RECORD_DRIVEN = {
 def test_start_steps_deliver_their_inputs():
     for pb in _use_case_playbooks():
         start = pb["steps"][0]
+        if pb["name"] == "SOCaaS - Push Comment":
+            # Event-driven: fires when a comment is created, reads the trigger
+            # record, takes no input and is off until someone turns it on.
+            assert start["type"] == "start_on_create", pb["name"]
+            assert start.get("module") == "comments", pb["name"]
+            assert pb.get("is_active") is False, pb["name"]
+            continue
         assert start["type"] == "start", pb["name"]
         body = json.dumps(pb["steps"])
         assert start.get("module") == "alerts", pb["name"]

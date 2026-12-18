@@ -889,3 +889,227 @@ playbooks:
       filter table Respond on FortiGate needs.
     vars:
       onboarded_gate: "{{ vars.gate.cfg_name }}"
+
+# ---------------------------------------------------------------------------
+# UC-8 Automatic sync, outbound: an analyst comment reaches the portal at once
+# ---------------------------------------------------------------------------
+- name: "SOCaaS - Push Comment"
+  description: >-
+    Sends an analyst's comment on a SOCaaS alert to the portal as soon as it is
+    saved, instead of waiting for the next Sync run. It can never feed itself:
+    comments it or Sync wrote ("Synced from SOCaaS", "From FortiSOAR"),
+    comments written by playbooks, and comments on alerts that did not come
+    from SOCaaS are skipped; the portal thread is read first and a comment
+    already there is not sent twice; a burst of comments on one alert stops at
+    a limit (the portal allows five writes a minute); and the sent comment is
+    read back, a miss failing the run visibly. The text is sent in exactly the
+    form Sync uses ("From FortiSOAR · " + the comment text), so the next Sync
+    recognises it as already pushed.
+  is_active: false
+  steps:
+  - name: Start
+    type: start_on_create
+    module: comments
+    when:
+      logic: AND
+      filters:
+      - field: content
+        op: not_contains
+        value: "Synced from SOCaaS"
+      - field: content
+        op: not_contains
+        value: "From FortiSOAR"
+    next: Load Comment
+
+  - name: Load Comment
+    type: find_record
+    module: comments
+    logic: AND
+    filters:
+    - {field: uuid, operator: eq, value: "{{ vars.input.records[0].uuid }}"}
+    limit: 1
+    comment: >-
+      The trigger record can carry the author as a bare reference; the stored
+      comment has it in full. The alert link is read from the alert side
+      (Load Alert): the comment's own alerts field reads empty.
+    next: Is Analyst Comment
+
+  - name: Is Analyst Comment
+    type: decision
+    comment: >-
+      Loop guard 1. Only a person's comment on an alert goes out. A comment a
+      playbook wrote (author type Appliance: Respond's receipt, Take Triage,
+      our own notes) is never sent, nor one that is empty after stripping the
+      markup, nor one that carries either sync marker (the trigger filter
+      already excludes them; this repeats the check on the stored text so a
+      change to the filter cannot open a loop).
+    conditions:
+    - display: Analyst comment on an alert
+      when: >-
+        {% set c = (vars.steps.Load_Comment | default([], true) | first | default({}, true)) %}
+        {% set au = c.createUser | default({}, true) %}
+        {% set text = (c.content | default('', true) | striptags | trim) %}
+        {{ (au is mapping and au['@type'] | default('', true) != 'Appliance')
+           and (text | length > 0)
+           and ('Synced from SOCaaS' not in text)
+           and ('From FortiSOAR' not in text) }}
+      next: Load Alert
+    - display: Skip
+      default: true
+      next: Skipped
+
+  - name: Load Alert
+    type: find_record
+    module: alerts
+    logic: AND
+    filters:
+    - {field: comments.uuid, operator: eq, value: "{{ (vars.steps.Load_Comment | first).uuid }}"}
+    limit: 1
+    next: Is SOCaaS Alert
+
+  - name: Is SOCaaS Alert
+    type: decision
+    conditions:
+    - display: SOCaaS alert
+      when: "{{ (vars.steps.Load_Alert | default([], true) | length > 0) and ((vars.steps.Load_Alert | first).sourceId | default('', true)) != '' }}"
+      next: Check Burst
+    - display: Not a SOCaaS alert
+      default: true
+      next: Skipped
+
+  - name: Check Burst
+    type: find_record
+    module: comments
+    logic: AND
+    filters:
+    - {field: alerts.uuid, operator: eq, value: "{{ (vars.steps.Load_Alert | first).uuid }}"}
+    - {field: createDate, operator: gt, value: "{{ (arrow.utcnow().int_timestamp - 60) }}"}
+    limit: 20
+    comment: >-
+      Loop guard 4. The portal accepts five writes a minute per source address
+      and a runaway would also flood the alert. More than four comments on this
+      alert in the last minute stops the push; the Sync run picks the rest up.
+    next: Under Limit
+
+  - name: Under Limit
+    type: decision
+    conditions:
+    - display: Under the limit
+      when: "{{ vars.steps.Check_Burst | default([], true) | length <= 4 }}"
+      next: Read Portal Thread
+    - display: "Burst - leave it to Sync"
+      default: true
+      next: Burst Skipped
+
+  - name: Read Portal Thread
+    type: connector
+    connector: fortinet-socaas
+    operation: get_comment_list
+    config: ""
+    comment: >-
+      Loop guard 2: compare, do not remember. If the portal thread already
+      holds this text in the Sync form, nothing is sent.
+    params:
+      module: alerts
+      uuid: "{{ (vars.steps.Load_Alert | first).sourceId }}"
+    mock_result:
+    - content: comment from the SOCaaS portal
+      tag: ""
+      create_user: soc-analyst@fortinet.example
+      created_date: "2026-03-06T19:39:55.411706Z"
+    next: Already Sent
+
+  - name: Already Sent
+    type: set_variable
+    vars:
+      push_text: "{{ (vars.steps.Load_Comment | first).content | default('', true) | striptags | trim }}"
+      already: >-
+        {% set t = 'From FortiSOAR · ' ~ ((vars.steps.Load_Comment | first).content | default('', true) | striptags | trim) %}
+        {% set hit = [] %}
+        {% for c in vars.steps.Read_Portal_Thread.data | default([], true) %}{% if t in (c.content | default('', true) | striptags | trim) %}{% set _ = hit.append(1) %}{% endif %}{% endfor %}
+        {{ hit | length > 0 }}
+    next: Send Or Not
+
+  - name: Send Or Not
+    type: decision
+    conditions:
+    - display: Already on the portal
+      when: "{{ vars.already | string | lower == 'true' }}"
+      next: Skipped
+    - display: Send it
+      default: true
+      next: Send Comment
+
+  - name: Send Comment
+    type: connector
+    connector: fortinet-socaas
+    operation: create_comment
+    config: ""
+    comment: >-
+      No ignore_errors: a failed send fails the run where the analyst can see
+      it, and Sync (which sends the same text) retries it at its next run.
+    params:
+      module: alerts
+      uuid: "{{ (vars.steps.Load_Alert | first).sourceId }}"
+      content: "From FortiSOAR · {{ vars.push_text }}"
+    mock_result:
+      content: 'From FortiSOAR · sample comment'
+      tag: ""
+      create_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      modify_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      created_date: "2026-03-06T19:44:39.731200048Z"
+      modified_date: "2026-03-06T19:44:39.731200145Z"
+    next: Read Back
+
+  - name: Read Back
+    type: connector
+    connector: fortinet-socaas
+    operation: get_comment_list
+    config: ""
+    comment: Read the thread again - the comment must be there in the Sync form.
+    params:
+      module: alerts
+      uuid: "{{ (vars.steps.Load_Alert | first).sourceId }}"
+    mock_result:
+    - content: 'From FortiSOAR · sample comment'
+      tag: ""
+      create_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      created_date: "2026-03-06T19:44:39.731200048Z"
+    next: Confirm
+
+  - name: Confirm
+    type: decision
+    conditions:
+    - display: On the portal
+      when: >-
+        {% set t = 'From FortiSOAR · ' ~ vars.push_text %}
+        {% set hit = [] %}
+        {% for c in vars.steps.Read_Back.data | default([], true) %}{% if t in (c.content | default('', true) | striptags | trim) %}{% set _ = hit.append(1) %}{% endif %}{% endfor %}
+        {{ hit | length > 0 }}
+      next: Sent
+    - display: Not found after sending
+      default: true
+      next: Send Not Confirmed
+
+  - name: Sent
+    type: set_variable
+    vars:
+      push_result: Comment sent to the portal and read back.
+
+  - name: Skipped
+    type: set_variable
+    vars:
+      push_result: Nothing to send (not an analyst comment on a SOCaaS alert, or already on the portal).
+
+  - name: Burst Skipped
+    type: set_variable
+    vars:
+      push_result: More than four comments on this alert in the last minute; the next Sync run sends the rest.
+
+  - name: Send Not Confirmed
+    type: set_variable
+    comment: >-
+      The send returned but the thread does not show the comment. The run ends
+      here with this receipt; Sync retries the same text at its next run.
+    vars:
+      push_result: "The comment was sent but is not in the portal thread; Sync will retry."

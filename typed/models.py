@@ -357,6 +357,7 @@ class AlertDetail(_Out):
 
 class Comment(_Out):
     content: Optional[str] = None
+    alert_uuid: Optional[str] = None  # stamped by get_comment_list
     tag: Optional[str] = None
     create_user: Optional[str] = None
     modify_user: Optional[str] = None

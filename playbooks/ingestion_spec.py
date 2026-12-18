@@ -256,8 +256,13 @@ _SYNC_STATUS_DISPLAY = (
     "((a.status.itemValue if a.status is mapping else a.status) | default('', true) | string)"
 )
 
-# The whole diff in one expression. Positions stitch the looped connector
-# results back to their alerts (every loop runs in record order); the sourcedata
+# The whole diff in one expression. The looped portal reads are stitched back
+# to their alerts BY ID (threads: the alert_uuid get_comment_list stamps on every
+# comment; details: the detail's own uuid), never by position: the platform does
+# not return a for_each's results in input order (measured: an alert at position
+# 105 got the thread that belonged at 103 and its whole local thread was pushed
+# again as duplicates). A thread comment without alert_uuid (an older connector)
+# skips the alert's diff instead of guessing. The sourcedata
 # snapshot (the enriched draft Ingest wrote) is the dedup for all of it.
 BUILD_SYNC_JOBS = (
     "{%- set alerts = vars.steps.Get_SOCaaS_Alerts | default([], true) -%}"
@@ -273,19 +278,23 @@ BUILD_SYNC_JOBS = (
     "{%- set asset_names = [] -%}"
     "{%- set skipped = [] -%}"
     "{%- set opens = [] -%}"
+    "{%- set untagged = [] -%}"
+    "{%- for t in threads %}{% for c in (t.data | default([], true)) %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == '' %}{% set _ = untagged.append(1) %}{% endif %}{% endfor %}{% endfor -%}"
     "{%- for a in alerts -%}"
     "{%- set disp = " + _SYNC_STATUS_DISPLAY + " -%}"
     "{%- set disp = ('' if disp.startswith('/') else disp) -%}"
     "{%- if (not disp) or ((disp | lower) == 'open') -%}"
     "{%- set _ = opens.append(1) -%}"
-    "{%- set thread = (threads[loop.index0].data | default([], true)) if loop.index0 < (threads | length) else [] -%}"
-    "{%- set det = (details[loop.index0].data | default({}, true)) if loop.index0 < (details | length) else {} -%}"
+    "{%- set thread = [] -%}"
+    "{%- for t in threads %}{% for c in (t.data | default([], true)) %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = thread.append(c) %}{% endif %}{% endfor %}{% endfor -%}"
+    "{%- set det = {} -%}"
+    "{%- for d in details %}{% if d.data is mapping and (d.data.uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = det.update(d.data) %}{% endif %}{% endfor -%}"
     "{%- set local = a.comments | default([], true) -%}"
     "{%- set bad = [] -%}"
     "{%- for l in local %}{% if l is not mapping or l.content is not defined %}{% set _ = bad.append(l) %}{% endif %}{% endfor -%}"
     "{%- set texts = [] -%}"
     "{%- for c in thread %}{% set _ = texts.append(c.content | default('', true) | striptags | trim) %}{% endfor -%}"
-    "{%- if bad -%}"
+    "{%- if bad or untagged -%}"
     "{%- set _ = skipped.append(a.sourceId | default('', true) | string) -%}"
     "{%- else -%}"
     "{%- for c in thread -%}"
@@ -636,6 +645,7 @@ SYNC_STEPS = [
             "tag": "",
             "create_user": "soc-analyst@fortinet.example",
             "created_date": "2026-03-06T19:39:55.411706Z",
+            "alert_uuid": "3a90b295-c110-4333-a361-469789cb5b16",
         }],
         "next": "Get Portal Details",
     },

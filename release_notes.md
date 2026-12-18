@@ -1,5 +1,10 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.17
+
+- **Sync no longer re-pushes comments.** The looped portal reads came back in no guaranteed order, so Sync could compare an alert's comments with another alert's thread and push the whole local thread again. Sync now matches threads and details to their alert by id. `get_comment_list` stamps `alert_uuid` on every comment it returns; Sync skips an alert whose thread carries no such id (an older connector) instead of guessing.
+- New playbook **SOCaaS - Push Comment** (off by default): sends an analyst's comment to the portal as soon as it is saved. It skips comments written by playbooks, comments carrying either sync marker, alerts that did not come from SOCaaS and text already on the portal, stops at four comments a minute per alert, and reads the portal back to confirm.
+
 ## version 1.1.16
 
 - New optional configuration field **Auth Base URL (override)**: sends the token request to a mock or proxy instead of the FortiCloud token service. Empty keeps the production address.

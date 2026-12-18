@@ -272,7 +272,15 @@ def get_comment_list(config, params, connector_info):
         response = make_api_call(
             ENDPOINTS['comment_list'], 'GET', connector_info, config,
             params={'module': module, 'uuid': uuid})
-        return unwrap_result(response, 'get comment list')
+        thread = unwrap_result(response, 'get comment list')
+        # Stamp the alert on every comment: the playbooks that loop this call
+        # over many alerts get the results back in no guaranteed order and
+        # match them to their alert by this id.
+        if isinstance(thread, list):
+            for item in thread:
+                if isinstance(item, dict):
+                    item.setdefault('alert_uuid', uuid)
+        return thread
     except ConnectorError:
         raise
     except Exception as err:
