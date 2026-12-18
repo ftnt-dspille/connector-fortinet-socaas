@@ -1,5 +1,9 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.15
+
+- New optional configuration field **Auth Base URL (override)**: sends the token request to a mock or proxy instead of the FortiCloud token service. Empty keeps the production address.
+
 ## version 1.1.14
 
 - New playbook **SOCaaS - Onboard FortiGate**: puts the address group `FSR_Blocked_IPs`, the deny policy `FSR_Deny_Blocked_IPs` and the URL filter table on a gate through its fortigatev2 configuration, creating only what is missing. It replaces the manual gate steps.

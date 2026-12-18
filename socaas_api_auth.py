@@ -43,6 +43,10 @@ class SOCAAS:
         if self.host.endswith("/"):
             self.host = self.host.rstrip("/")
         self.refresh_token = config.get("refreshToken")
+        # Optional override of the FortiCloud token service (a lab mock or proxy).
+        # Empty keeps the production token endpoint exactly as before.
+        auth_base = (config.get("auth_base_url") or "").strip().rstrip("/")
+        self.token_url = (auth_base + "/api/v1/oauth/token/") if auth_base else FC_AUTH_TOKEN_URL
 
     def get_new_token(self):
         """Request a fresh token with the password grant."""
@@ -104,7 +108,7 @@ class SOCAAS:
         ))
         try:
             response = requests.post(
-                FC_AUTH_TOKEN_URL, data=json.dumps(data), headers=headers,
+                self.token_url, data=json.dumps(data), headers=headers,
                 verify=self.verify_ssl, timeout=60,
             )
             logger.debug("Token response status: {0}".format(response.status_code))

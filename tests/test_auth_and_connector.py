@@ -112,3 +112,13 @@ def test_check_health_through_the_connector_class(fake, config, auth_module, tok
     inst = connector_module.FortiSOCaaS()
     inst._info_json = {"name": "fortinet-socaas", "version": "1.0.0"}
     assert inst.check_health(dict(config)) is None or True
+
+
+def test_auth_base_url_override_and_default(fake, config, auth_module):
+    config.pop("accessToken")
+    default = auth_module.SOCAAS(config)
+    assert default.token_url == auth_module.FC_AUTH_TOKEN_URL
+    config["auth_base_url"] = fake.base + "/"
+    override = auth_module.SOCAAS(config)
+    assert override.token_url == fake.base + "/api/v1/oauth/token/"
+    assert override.get_new_token()["accessToken"] == fake.token
