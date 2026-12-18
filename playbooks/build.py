@@ -57,6 +57,25 @@ def compile_source(base, src, out):
     return None
 
 
+def untitled_connector_steps(doc):
+    """Names of connector steps that compiled without an operationTitle (stale catalog, lax compile)."""
+    out = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            a = o.get("arguments")
+            if isinstance(a, dict) and "connector" in a and "operation" in a and not a.get("operationTitle"):
+                out.append("{0} ({1}.{2})".format(o.get("name"), a["connector"], a["operation"]))
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(doc)
+    return out
+
+
 def main(argv):
     try:
         from pyfsr.connector_live import pin_own_connector, strip_box_config_ids
@@ -79,6 +98,14 @@ def main(argv):
             collections.extend(json.loads(out.read_text()).get("data", []))
 
     doc = {"data": collections}
+    untitled = untitled_connector_steps(doc)
+    if untitled:
+        sys.exit(
+            "connector steps without an operationTitle (the designer shows them as \"undefined\"): "
+            + ", ".join(untitled)
+            + "\nthe catalog copy does not know these connectors; warm it from a box that has them "
+            "(fsrpb warm --instance <alias> playbooks/playbooks.yaml) and pass --db. playbooks.json not written."
+        )
     info = json.loads(INFO.read_text())
     pin_own_connector(doc, info["name"], info["version"])
     strip_box_config_ids(doc)

@@ -1,5 +1,9 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.12
+
+- The use-case and ingestion playbooks carry their operation titles, so the designer no longer shows "undefined" on connector steps. The build now stops when a connector step compiles without a title.
+
 ## version 1.1.11
 
 - tools/setup_config.py also rebinds the Data Ingestion Fetch and Sync steps whose configuration is empty or no longer exists.
