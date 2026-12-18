@@ -33,7 +33,7 @@
             "overrideIfNoMatch"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797624519,
+          "lastModifyDate": 1797625248,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/f4827d82-3717-55a3-a909-b7277506b2d5",
@@ -254,7 +254,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797624519,
+          "lastModifyDate": 1797625248,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/dc183e98-f40e-5667-85a4-954002513ff4",
@@ -669,7 +669,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797624519,
+          "lastModifyDate": 1797625248,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/f2b6200d-9fd7-5949-8d7f-fc99d48bb889",
@@ -1027,7 +1027,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797624519,
+          "lastModifyDate": 1797625248,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/1433bee1-7466-5b4b-ba28-3614d46681e9",
@@ -2121,7 +2121,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797624518,
+          "lastModifyDate": 1797625247,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/700d4012-75d9-565a-a3cc-6113a095b4f2",
@@ -2544,7 +2544,7 @@
             "closure_notes"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797624518,
+          "lastModifyDate": 1797625247,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/8a698007-6b2f-5325-801c-b3ad81a71bcc",
@@ -2775,7 +2775,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797624518,
+          "lastModifyDate": 1797625247,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/9c4ae9c9-2967-5af6-9215-76c9e0dc2fd4",
@@ -3387,7 +3387,7 @@
             "srcintf"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797624518,
+          "lastModifyDate": 1797625247,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/9dc30167-abbd-53b0-9b0e-e861494bbf18",
@@ -3486,7 +3486,7 @@
                 "config": "{{ vars.gate.cfg_name }}",
                 "params": {
                   "method": "GET",
-                  "endpoint": "/api/v2/cmdb/firewall/address/FSR_Blocked_Placeholder"
+                  "endpoint": "/api/v2/cmdb/firewall/address?filter=name==FSR_Blocked_Placeholder"
                 },
                 "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
                 "version": "1.1.0",
@@ -3571,7 +3571,7 @@
                 "config": "{{ vars.gate.cfg_name }}",
                 "params": {
                   "method": "GET",
-                  "endpoint": "/api/v2/cmdb/firewall/addrgrp/FSR_Blocked_IPs"
+                  "endpoint": "/api/v2/cmdb/firewall/addrgrp?filter=name==FSR_Blocked_IPs"
                 },
                 "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
                 "version": "1.1.0",
@@ -3851,7 +3851,7 @@
                 "config": "{{ vars.gate.cfg_name }}",
                 "params": {
                   "method": "GET",
-                  "endpoint": "/api/v2/cmdb/webfilter/urlfilter/1"
+                  "endpoint": "/api/v2/cmdb/webfilter/urlfilter?filter=id==1"
                 },
                 "mock_result": "{\n  \"status\": \"success\",\n  \"results\": []\n}",
                 "version": "1.1.0",

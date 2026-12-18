@@ -669,7 +669,7 @@ playbooks:
     config: "{{ vars.gate.cfg_name }}"
     params:
       method: GET
-      endpoint: "/api/v2/cmdb/firewall/address/FSR_Blocked_Placeholder"
+      endpoint: "/api/v2/cmdb/firewall/address?filter=name==FSR_Blocked_Placeholder"
     mock_result:
       status: success
       results: []
@@ -709,7 +709,7 @@ playbooks:
     config: "{{ vars.gate.cfg_name }}"
     params:
       method: GET
-      endpoint: "/api/v2/cmdb/firewall/addrgrp/FSR_Blocked_IPs"
+      endpoint: "/api/v2/cmdb/firewall/addrgrp?filter=name==FSR_Blocked_IPs"
     mock_result:
       status: success
       results: []
@@ -834,7 +834,7 @@ playbooks:
     config: "{{ vars.gate.cfg_name }}"
     params:
       method: GET
-      endpoint: "/api/v2/cmdb/webfilter/urlfilter/1"
+      endpoint: "/api/v2/cmdb/webfilter/urlfilter?filter=id==1"
     mock_result:
       status: success
       results: []
