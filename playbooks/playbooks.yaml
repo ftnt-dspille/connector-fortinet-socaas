@@ -39,7 +39,7 @@
 #
 # connectors: fortinet-socaas, fortigatev2
 
-collection: SOC Use Cases - Fortinet FortiGuard SOCaaS
+collection: Sample - Fortinet FortiGuard SOCaaS - Ingestion and Use Cases
 description: >-
   Use-case playbooks for the Fortinet FortiGuard SOCaaS connector: act on an
   escalated SOCaaS alert (Take Triage), push a triage verdict back to the
@@ -53,6 +53,46 @@ tags:
   - fortinet-socaas
   - Fortinet
   - use-case
+
+# Operator settings, shown on the Playbook Control Panel's Settings tab. Each value
+# lives in the Configuration step of the playbook that reads it. Only what a newcomer
+# must choose is here: the gate's web filter profile and LAN-side interface (used by
+# SOCaaS - Onboard FortiGate) and the most addresses one Respond run blocks.
+# Deliberately not settings: the internal-address skip list (internal ranges are never
+# blocked, full stop), and Respond automatic/manual (no automatic trigger ships yet).
+settings:
+  - name: gate_webfilter_profile
+    kind: text
+    label: Web filter profile on the gate
+    tooltip: >-
+      The web filter profile on each FortiGate that Block URL attaches the
+      FSR_Blocked_URLs table to. Use the profile the gate's firewall policies apply
+      to web traffic. SOCaaS - Onboard FortiGate uses this value unless a run names
+      another profile.
+  - name: gate_ingress_interface
+    kind: text
+    label: LAN-side interface on the gate
+    tooltip: >-
+      The FortiGate interface the FSR_Deny_Blocked_IPs deny policy matches traffic
+      from, the side your users sit on. Use the interface name exactly as the gate
+      shows it (port1 is the common default). SOCaaS - Onboard FortiGate uses this
+      value unless a run names another interface.
+  - name: max_blocks_per_run
+    kind: integer
+    min: 1
+    max: 500
+    label: Most addresses one Respond run blocks
+    tooltip: >-
+      The most URL hosts and the most public IP addresses one Respond on FortiGate
+      run blocks. Anything above the cap is reported on the alert and not blocked, so
+      one noisy alert cannot fill the gate's block lists.
+
+# The checks and use cases the Control Panel shows are in readiness_ui.json. fsrpb
+# compiles only the connector list and five check kinds, so build.py adds the rest to
+# the `_readiness` carrier of every Configuration step.
+readiness:
+  connectors: [fortinet-socaas, fortigatev2]
+
 playbooks:
 
 # ---------------------------------------------------------------------------
@@ -66,13 +106,21 @@ playbooks:
     correlations, links it to the alert, and acknowledges the escalation on
     the SOCaaS portal so the SOC team sees FortiSOAR picked it up. Runs from
     the alert's Execute menu; keys on the alert's sourceId.
-  is_active: false
+  is_active: true
   steps:
   - name: Start
     type: start
     module: alerts
     requires_record: true
     button_label: SOCaaS - Take Triage
+    next: Configuration
+
+  - name: Configuration
+    type: set_variable
+    comment: >-
+      No values to set here. The step carries the Control Panel's readiness
+      declaration, so the playbook's checks and use cases show on the page.
+    vars: {}
     next: Is SOCaaS Alert
 
   - name: Is SOCaaS Alert
@@ -248,7 +296,7 @@ playbooks:
       and the acknowledgement the SOC team will see.
     vars:
       triage_summary: >-
-        Triage task "{{ vars.steps.Create_Triage_Task.data.name | default('created', true) | e }}"
+        Triage task "{{ vars.steps.Create_Triage_Task.name | default('created', true) | e }}"
         linked to the alert; acknowledgement posted to the SOCaaS portal.
 
 # ---------------------------------------------------------------------------
@@ -260,7 +308,7 @@ playbooks:
     SOCaaS closure workflow (inprogress, confirmed, closed(duplicate),
     closed(falsepositive), closed(riskaccepted), closed(resolved)), then
     leaves a comment the Fortinet SOC team reads next to the alert.
-  is_active: false
+  is_active: true
   parameters:
     source_id: string
     status: string
@@ -275,6 +323,14 @@ playbooks:
     - {name: source_id}
     - {name: status}
     - {name: closure_notes}
+    next: Configuration
+
+  - name: Configuration
+    type: set_variable
+    comment: >-
+      No values to set here. The step carries the Control Panel's readiness
+      declaration, so the playbook's checks and use cases show on the page.
+    vars: {}
     next: Update Status
 
   - name: Update Status
@@ -346,13 +402,23 @@ playbooks:
     "From FortiSOAR" comment so the SOC team sees the containment (and the
     Sync from Portal feed never mirrors it back). Runs from the alert's
     Execute menu; keys on the alert's sourceId.
-  is_active: true
+  is_active: false
   steps:
   - name: Start
     type: start
     module: alerts
     requires_record: true
     button_label: SOCaaS - Respond on FortiGate
+    next: Configuration
+
+  - name: Configuration
+    type: set_variable
+    comment: >-
+      The per-run cap on how many URL hosts and IP addresses one run blocks
+      (Settings tab). Above the cap, addresses are reported on the alert, not
+      blocked. The readiness declaration rides on this step too.
+    vars:
+      max_blocks_per_run: 50
     next: Is SOCaaS Alert
 
   - name: Is SOCaaS Alert
@@ -478,7 +544,8 @@ playbooks:
         {%- set g = gates[0] if gates else {} -%}
         {%- set gate = g.get('gate_name', '') -%}
         {%- set sn = g.get('device_sn', '') -%}
-        {{ {'gate_name': gate, 'device_sn': sn, 'cfg_name': gate, 'urls': urls, 'ips': ips, 'skipped_internal': internal, 'public_source_not_blocked': public_src} }}
+        {%- set cap = (vars.max_blocks_per_run | default(50, true) | int) -%}
+        {{ {'gate_name': gate, 'device_sn': sn, 'cfg_name': gate, 'urls': urls[:cap], 'ips': ips[:cap], 'over_cap': ([(urls | length) - cap, 0] | max) + ([(ips | length) - cap, 0] | max), 'skipped_internal': internal, 'public_source_not_blocked': public_src} }}
     next: Gate Found
 
   - name: Gate Found
@@ -550,7 +617,8 @@ playbooks:
         {{ vars.steps.Block_IPs.data.newly_blocked | default([], true) | length }} IP(s) newly blocked
         (+{{ vars.steps.Block_IPs.data.already_blocked | default([], true) | length }} already);
         {{ vars.targets.skipped_internal | default([], true) | length }} internal address(es) skipped
-        ({{ vars.targets.skipped_internal | default([], true) | join(', ') | default('none', true) }}).
+        ({{ vars.targets.skipped_internal | default([], true) | join(', ') | default('none', true) }}),
+        {{ vars.targets.over_cap | default(0, true) }} over the per-run cap (max_blocks_per_run) not blocked.
     message:
       content: "{{ vars.respond_summary | default('', true) }}"
       record: "{{ vars.input.records[0]['@id'] }}"
@@ -615,3 +683,511 @@ playbooks:
       respond_summary; DONE passes it through as the run's visible result.
     vars:
       respond_summary: "{{ vars.respond_summary | default('', true) }}"
+
+# ---------------------------------------------------------------------------
+# UC-7 Onboard a FortiGate: the objects Respond on FortiGate relies on
+# ---------------------------------------------------------------------------
+- name: "SOCaaS - Onboard FortiGate"
+  description: >-
+    Puts the objects Respond on FortiGate relies on onto one gate, through the
+    gate's fortigatev2 configuration on the execution agent: a placeholder
+    address (documentation range, so the group is never empty), the address
+    group FSR_Blocked_IPs that Block IP adds public addresses to, the deny
+    policy FSR_Deny_Blocked_IPs enforcing the group (moved above the other
+    policies), and the URL filter table the web filter profile uses for Block
+    URL. Each object is read first and created only when missing, so running
+    it again changes nothing. The configuration must already exist, named
+    exactly after the gate's hostname in SOCaaS, bound to an agent that
+    reaches the gate. Runs from the playbook's own Execute.
+  is_active: false
+  parameters:
+    gate: string
+    profile: string
+    srcintf: string
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    requires_record: false
+    button_label: SOCaaS - Onboard FortiGate
+    inputVariables:
+    - {name: gate}
+    - {name: profile}
+    - {name: srcintf}
+    next: Configuration
+
+  - name: Configuration
+    type: set_variable
+    comment: >-
+      The gate's web filter profile and LAN-side interface (Settings tab). A run
+      that names its own profile or interface overrides them.
+    vars:
+      gate_webfilter_profile: default
+      gate_ingress_interface: port1
+    next: Set Gate
+
+  - name: Set Gate
+    type: set_variable
+    comment: >-
+      The gate is the fortigatev2 configuration name (the hostname SOCaaS
+      shows for the device). The profile and interface come from the
+      Configuration step unless the run names them.
+    vars:
+      gate: >-
+        {{ {'cfg_name': (vars.input.params.gate | default('', true) | trim),
+            'profile': (vars.input.params.profile | default(vars.gate_webfilter_profile | default('default', true), true) | trim),
+            'srcintf': (vars.input.params.srcintf | default(vars.gate_ingress_interface | default('port1', true), true) | trim)} }}
+    next: Check Address
+
+  - name: Check Address
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    ignore_errors: true
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/address?filter=name==FSR_Blocked_Placeholder"
+    mock_result:
+      status: success
+      results: []
+    next: Address Missing
+
+  - name: Address Missing
+    type: decision
+    comment: >-
+      Create the placeholder address only when the gate has none.
+    conditions:
+    - display: Missing
+      when: "{{ (vars.steps.Check_Address.data.results | default([], true)) | length == 0 }}"
+      next: Create Address
+    - display: Already there
+      default: true
+      next: Check Group
+
+  - name: Create Address
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: POST
+      endpoint: "/api/v2/cmdb/firewall/address"
+      request_body: {name: FSR_Blocked_Placeholder, subnet: "192.0.2.254 255.255.255.255", comment: "documentation address; keeps the group non-empty"}
+    mock_result:
+      status: success
+      results: []
+    next: Check Group
+
+  - name: Check Group
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    ignore_errors: true
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/addrgrp?filter=name==FSR_Blocked_IPs"
+    mock_result:
+      status: success
+      results: []
+    next: Group Missing
+
+  - name: Group Missing
+    type: decision
+    comment: >-
+      Create the address group only when the gate has none.
+    conditions:
+    - display: Missing
+      when: "{{ (vars.steps.Check_Group.data.results | default([], true)) | length == 0 }}"
+      next: Create Group
+    - display: Already there
+      default: true
+      next: Check Policy
+
+  - name: Create Group
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: POST
+      endpoint: "/api/v2/cmdb/firewall/addrgrp"
+      request_body: {name: FSR_Blocked_IPs, member: [{name: FSR_Blocked_Placeholder}], comment: "FortiSOC Respond on FortiGate: public IPs blocked by playbook"}
+    mock_result:
+      status: success
+      results: []
+    next: Check Policy
+
+  - name: Check Policy
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    comment: >-
+      Policies are keyed by id on a FortiGate, so this one is found by name with a filter.
+    ignore_errors: true
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/policy?filter=name==FSR_Deny_Blocked_IPs"
+    mock_result:
+      status: success
+      results: []
+    next: Policy Missing
+
+  - name: Policy Missing
+    type: decision
+    comment: >-
+      Create the deny policy only when the gate has none.
+    conditions:
+    - display: Missing
+      when: "{{ (vars.steps.Check_Policy.data.results | default([], true)) | length == 0 }}"
+      next: Read Policy Order
+    - display: Already there
+      default: true
+      next: Check Table
+
+  - name: Read Policy Order
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    comment: >-
+      The first policy id, read before the new policy exists, is where the deny policy is moved above.
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/policy?format=policyid"
+    mock_result:
+      status: success
+      results: []
+    next: Create Policy
+
+  - name: Create Policy
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: POST
+      endpoint: "/api/v2/cmdb/firewall/policy"
+      request_body: {name: FSR_Deny_Blocked_IPs, srcintf: [{name: "{{ vars.gate.srcintf }}"}], dstintf: [{name: any}], srcaddr: [{name: all}], dstaddr: [{name: FSR_Blocked_IPs}], action: deny, schedule: always, service: [{name: ALL}], logtraffic: all, status: enable, nat: disable}
+    mock_result:
+      status: success
+      results: []
+    next: Find Policy
+
+  - name: Find Policy
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/firewall/policy?filter=name==FSR_Deny_Blocked_IPs&format=policyid"
+    mock_result:
+      status: success
+      results: []
+    next: Move Policy
+
+  - name: Move Policy
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    comment: >-
+      Above every other policy, so the deny wins.
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: PUT
+      endpoint: "/api/v2/cmdb/firewall/policy/{{ vars.steps.Find_Policy.data.results[0].policyid }}?action=move&before={{ vars.steps.Read_Policy_Order.data.results[0].policyid }}"
+    mock_result:
+      status: success
+      results: []
+    next: Check Table
+
+  - name: Check Table
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    ignore_errors: true
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: GET
+      endpoint: "/api/v2/cmdb/webfilter/urlfilter?filter=id==1"
+    mock_result:
+      status: success
+      results: []
+    next: Table Missing
+
+  - name: Table Missing
+    type: decision
+    comment: >-
+      Create the URL filter table only when the gate has none.
+    conditions:
+    - display: Missing
+      when: "{{ (vars.steps.Check_Table.data.results | default([], true)) | length == 0 }}"
+      next: Create Table
+    - display: Already there
+      default: true
+      next: Attach Table
+
+  - name: Create Table
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: POST
+      endpoint: "/api/v2/cmdb/webfilter/urlfilter"
+      request_body: {id: 1, name: FSR_Blocked_URLs, comment: "FortiSOC Respond on FortiGate: URL hosts blocked by playbook"}
+    mock_result:
+      status: success
+      results: []
+    next: Attach Table
+
+  - name: Attach Table
+    type: connector
+    connector: fortigatev2
+    operation: execute_api_request
+    comment: >-
+      Setting the same value again changes nothing, so this runs on every pass.
+    config: "{{ vars.gate.cfg_name }}"
+    params:
+      method: PUT
+      endpoint: "/api/v2/cmdb/webfilter/profile/{{ vars.gate.profile }}"
+      request_body: {web: {urlfilter-table: 1}}
+    mock_result:
+      status: success
+      results: []
+    next: DONE
+
+  - name: DONE
+    type: set_variable
+    comment: >-
+      Terminal step: the gate has the group, the deny policy and the URL
+      filter table Respond on FortiGate needs.
+    vars:
+      onboarded_gate: "{{ vars.gate.cfg_name }}"
+
+# ---------------------------------------------------------------------------
+# UC-8 Automatic sync, outbound: an analyst comment reaches the portal at once
+# ---------------------------------------------------------------------------
+- name: "SOCaaS - Push Comment"
+  description: >-
+    Sends an analyst's comment on a SOCaaS alert to the portal as soon as it is
+    saved, instead of waiting for the next Sync run. It can never feed itself:
+    comments it or Sync wrote ("Synced from SOCaaS", "From FortiSOAR"),
+    comments written by playbooks, and comments on alerts that did not come
+    from SOCaaS are skipped; the portal thread is read first and a comment
+    already there is not sent twice; a burst of comments on one alert stops at
+    a limit (the portal allows five writes a minute); and the sent comment is
+    read back, a miss failing the run visibly. The text is sent in exactly the
+    form Sync uses ("From FortiSOAR · " + the comment text), so the next Sync
+    recognises it as already pushed.
+  is_active: false
+  steps:
+  - name: Start
+    type: start_on_create
+    module: comments
+    when:
+      logic: AND
+      filters:
+      - field: content
+        op: not_contains
+        value: "Synced from SOCaaS"
+      - field: content
+        op: not_contains
+        value: "From FortiSOAR"
+    next: Load Comment
+
+  - name: Load Comment
+    type: find_record
+    module: comments
+    logic: AND
+    filters:
+    - {field: uuid, operator: eq, value: "{{ vars.input.records[0].uuid }}"}
+    limit: 1
+    comment: >-
+      The trigger record can carry the author as a bare reference; the stored
+      comment has it in full. The alert link is read from the alert side
+      (Load Alert): the comment's own alerts field reads empty.
+    next: Is Analyst Comment
+
+  - name: Is Analyst Comment
+    type: decision
+    comment: >-
+      Loop guard 1. Only a person's comment on an alert goes out. A comment a
+      playbook wrote (author type Appliance: Respond's receipt, Take Triage,
+      our own notes) is never sent, nor one that is empty after stripping the
+      markup, nor one that carries either sync marker (the trigger filter
+      already excludes them; this repeats the check on the stored text so a
+      change to the filter cannot open a loop).
+    conditions:
+    - display: Analyst comment on an alert
+      when: >-
+        {% set c = (vars.steps.Load_Comment | default([], true) | first | default({}, true)) %}
+        {% set au = c.createUser | default({}, true) %}
+        {% set text = (c.content | default('', true) | striptags | trim) %}
+        {{ (au is mapping and au['@type'] | default('', true) != 'Appliance')
+           and (text | length > 0)
+           and ('Synced from SOCaaS' not in text)
+           and ('From FortiSOAR' not in text) }}
+      next: Load Alert
+    - display: Skip
+      default: true
+      next: Skipped
+
+  - name: Load Alert
+    type: find_record
+    module: alerts
+    logic: AND
+    filters:
+    - {field: comments.uuid, operator: eq, value: "{{ (vars.steps.Load_Comment | first).uuid }}"}
+    limit: 1
+    next: Is SOCaaS Alert
+
+  - name: Is SOCaaS Alert
+    type: decision
+    conditions:
+    - display: SOCaaS alert
+      when: "{{ (vars.steps.Load_Alert | default([], true) | length > 0) and ((vars.steps.Load_Alert | first).sourceId | default('', true)) != '' }}"
+      next: Check Burst
+    - display: Not a SOCaaS alert
+      default: true
+      next: Skipped
+
+  - name: Check Burst
+    type: find_record
+    module: comments
+    logic: AND
+    filters:
+    - {field: alerts.uuid, operator: eq, value: "{{ (vars.steps.Load_Alert | first).uuid }}"}
+    - {field: createDate, operator: gt, value: "{{ (arrow.utcnow().int_timestamp - 60) }}"}
+    limit: 20
+    comment: >-
+      Loop guard 4. The portal accepts five writes a minute per source address
+      and a runaway would also flood the alert. More than four comments on this
+      alert in the last minute stops the push; the Sync run picks the rest up.
+    next: Under Limit
+
+  - name: Under Limit
+    type: decision
+    conditions:
+    - display: Under the limit
+      when: "{{ vars.steps.Check_Burst | default([], true) | length <= 4 }}"
+      next: Read Portal Thread
+    - display: "Burst - leave it to Sync"
+      default: true
+      next: Burst Skipped
+
+  - name: Read Portal Thread
+    type: connector
+    connector: fortinet-socaas
+    operation: get_comment_list
+    config: ""
+    comment: >-
+      Loop guard 2: compare, do not remember. If the portal thread already
+      holds this text in the Sync form, nothing is sent.
+    params:
+      module: alerts
+      uuid: "{{ (vars.steps.Load_Alert | first).sourceId }}"
+    mock_result:
+    - content: comment from the SOCaaS portal
+      tag: ""
+      create_user: soc-analyst@fortinet.example
+      created_date: "2026-03-06T19:39:55.411706Z"
+    next: Already Sent
+
+  - name: Already Sent
+    type: set_variable
+    vars:
+      push_text: "{{ (vars.steps.Load_Comment | first).content | default('', true) | striptags | trim }}"
+      already: >-
+        {% set t = 'From FortiSOAR · ' ~ ((vars.steps.Load_Comment | first).content | default('', true) | striptags | trim) %}
+        {% set hit = [] %}
+        {% for c in vars.steps.Read_Portal_Thread.data | default([], true) %}{% if t in (c.content | default('', true) | striptags | trim) %}{% set _ = hit.append(1) %}{% endif %}{% endfor %}
+        {{ hit | length > 0 }}
+    next: Send Or Not
+
+  - name: Send Or Not
+    type: decision
+    conditions:
+    - display: Already on the portal
+      when: "{{ vars.already | string | lower == 'true' }}"
+      next: Skipped
+    - display: Send it
+      default: true
+      next: Send Comment
+
+  - name: Send Comment
+    type: connector
+    connector: fortinet-socaas
+    operation: create_comment
+    config: ""
+    comment: >-
+      No ignore_errors: a failed send fails the run where the analyst can see
+      it, and Sync (which sends the same text) retries it at its next run.
+    params:
+      module: alerts
+      uuid: "{{ (vars.steps.Load_Alert | first).sourceId }}"
+      content: "From FortiSOAR · {{ vars.push_text }}"
+    mock_result:
+      content: 'From FortiSOAR · sample comment'
+      tag: ""
+      create_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      modify_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      created_date: "2026-03-06T19:44:39.731200048Z"
+      modified_date: "2026-03-06T19:44:39.731200145Z"
+    next: Read Back
+
+  - name: Read Back
+    type: connector
+    connector: fortinet-socaas
+    operation: get_comment_list
+    config: ""
+    comment: Read the thread again - the comment must be there in the Sync form.
+    params:
+      module: alerts
+      uuid: "{{ (vars.steps.Load_Alert | first).sourceId }}"
+    mock_result:
+    - content: 'From FortiSOAR · sample comment'
+      tag: ""
+      create_user: APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)
+      created_date: "2026-03-06T19:44:39.731200048Z"
+    next: Confirm
+
+  - name: Confirm
+    type: decision
+    conditions:
+    - display: On the portal
+      when: >-
+        {% set t = 'From FortiSOAR · ' ~ vars.push_text %}
+        {% set hit = [] %}
+        {% for c in vars.steps.Read_Back.data | default([], true) %}{% if t in (c.content | default('', true) | striptags | trim) %}{% set _ = hit.append(1) %}{% endif %}{% endfor %}
+        {{ hit | length > 0 }}
+      next: Sent
+    - display: Not found after sending
+      default: true
+      next: Send Not Confirmed
+
+  - name: Sent
+    type: set_variable
+    vars:
+      push_result: Comment sent to the portal and read back.
+
+  - name: Skipped
+    type: set_variable
+    vars:
+      push_result: Nothing to send (not an analyst comment on a SOCaaS alert, or already on the portal).
+
+  - name: Burst Skipped
+    type: set_variable
+    vars:
+      push_result: More than four comments on this alert in the last minute; the next Sync run sends the rest.
+
+  - name: Send Not Confirmed
+    type: set_variable
+    comment: >-
+      The send returned but the thread does not show the comment. The run ends
+      here with this receipt; Sync retries the same text at its next run.
+    vars:
+      push_result: "The comment was sent but is not in the portal thread; Sync will retry."

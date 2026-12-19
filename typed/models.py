@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, List, Literal, Optional
+from typing import Any, List, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, TypeAdapter
 
@@ -80,6 +80,18 @@ class AlertListIn(ClientScopeIn):
     @classmethod
     def _to(cls, v):
         return _rfc3339(v, "created_date_to") if v else v
+
+
+class AlertRecordsIn(AlertListIn):
+    """The ingestion window: the list scope plus the per-run enrichment cap (0 = list values only)."""
+    enrich_limit: Optional[int] = Field(default=None, ge=0, le=1000)
+
+
+class SyncDataIn(_In):
+    """get_sync_data: the alerts to read (a list, or comma separated text) and the pacing."""
+    alert_uuids: Union[List[str], str]
+    gets_per_minute: Optional[int] = Field(default=None, ge=1, le=100)
+    time_budget: Optional[int] = None
 
 
 class AlertUuidIn(_In):
@@ -281,6 +293,42 @@ class AlertResponse(_Out):
     mssp_fc_account_id: Optional[int] = None
 
 
+class PreparedAlert(_Out):
+    """One alert the ingestion writes: the SOCaaS record plus its FortiSOAR-ready fields."""
+    uuid: Optional[str] = None
+    id: Optional[int] = None
+    name: Optional[str] = None
+    severity: Optional[str] = None
+    description: Optional[str] = None
+    alert_status: Optional[str] = None
+    alert_type: Optional[str] = None
+    alert_closure_reason: Optional[str] = None
+    alert_sla: Optional[str] = None
+    socaas_enriched: Optional[bool] = None
+
+
+class AlertRecordsOut(_Out):
+    """get_alert_records: the window's prepared alerts and what the enrichment did with them."""
+    alerts: List[PreparedAlert] = []
+    count: Optional[int] = None
+    enriched: Optional[int] = None
+    degraded: Optional[int] = None
+    rate_limited: Optional[bool] = None
+
+
+class SyncDataOut(_Out):
+    """get_sync_data: flat comment threads and alert details, and which alerts were (not) read."""
+    threads: List[Comment] = []
+    details: List[AlertDetail] = []
+    thread_read: List[str] = []
+    failed_threads: List[str] = []
+    failed_details: List[str] = []
+    not_read: List[str] = []
+    requested: Optional[int] = None
+    rate_limited: Optional[bool] = None
+    seconds: Optional[float] = None
+
+
 class FileRef(_Out):
     """A file reference as SOCaaS embeds it in attachments and reports."""
     portal_uuid: Optional[str] = None
@@ -329,6 +377,7 @@ class AlertDetail(_Out):
 
 class Comment(_Out):
     content: Optional[str] = None
+    alert_uuid: Optional[str] = None  # stamped by get_comment_list
     tag: Optional[str] = None
     create_user: Optional[str] = None
     modify_user: Optional[str] = None
@@ -427,6 +476,8 @@ class OnboardingInfo(_Out):
 OPERATION_MODELS: dict = {
     "get_alert_list": (AlertListIn, AlertResponse),
     "get_alert_details": (AlertUuidIn, AlertDetail),
+    "get_alert_records": (AlertRecordsIn, AlertRecordsOut),
+    "get_sync_data": (SyncDataIn, SyncDataOut),
     "update_alert_status": (AlertStatusUpdateIn, Ack),
     "get_comment_list": (CommentModuleIn, Comment),
     "create_comment": (CommentCreateIn, Comment),

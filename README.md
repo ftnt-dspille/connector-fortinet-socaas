@@ -142,7 +142,8 @@ What the block does on the gate: URL hosts go into the web filter's URL
 filter table (block entries), public IP addresses become members of the
 address group `FSR_Blocked_IPs`, which a top-of-list deny policy
 (`FSR_Deny_Blocked_IPs`) enforces. The onboarding runbook - the connector
-configuration, the agent binding, and the two objects the gate needs - is in
+configuration, the agent binding, and the **SOCaaS - Onboard FortiGate** playbook that
+puts the objects on the gate - is in
 [docs/setup.md](docs/setup.md#contain-on-the-customers-fortigate-respond-on-fortigate).
 
 ## Rate limits

@@ -53,12 +53,15 @@ def test_validate_token_refreshes_an_expired_token(fake, config, auth_module, to
     assert saved_configs, "the refreshed token was not persisted"
 
 
-def test_validate_token_rejects_a_missing_token(fake, config, auth_module):
+def test_validate_token_grants_when_no_token_is_cached(fake, config, auth_module, token_url):
+    """Saving a configuration clears its token; the first action grants one
+    instead of failing with Unauthorized."""
     config.pop("accessToken")
+    config.pop("expiresOn", None)
     co = auth_module.SOCAAS(config)
-    from connectors.core.connector import ConnectorError
-    with pytest.raises(ConnectorError, match="Unauthorized"):
-        co.validate_token(config, config["connector_info"])
+    header = co.validate_token(config, config["connector_info"])
+    assert header == "Bearer " + fake.token
+    assert saved_configs, "the granted token was not persisted"
 
 
 def test_refresh_failure_falls_back_to_the_password_grant(fake, config, auth_module, token_url):
@@ -109,3 +112,13 @@ def test_check_health_through_the_connector_class(fake, config, auth_module, tok
     inst = connector_module.FortiSOCaaS()
     inst._info_json = {"name": "fortinet-socaas", "version": "1.0.0"}
     assert inst.check_health(dict(config)) is None or True
+
+
+def test_auth_base_url_override_and_default(fake, config, auth_module):
+    config.pop("accessToken")
+    default = auth_module.SOCAAS(config)
+    assert default.token_url == auth_module.FC_AUTH_TOKEN_URL
+    config["auth_base_url"] = fake.base + "/"
+    override = auth_module.SOCAAS(config)
+    assert override.token_url == fake.base + "/api/v1/oauth/token/"
+    assert override.get_new_token()["accessToken"] == fake.token

@@ -25,7 +25,7 @@ ENVRUN := $(if $(LIVE_ENV),envrun $(LIVE_ENV) --,)
 # the fsr-playbook-framework checkout (ingestion template + fsrpb), for regenerating
 FSR_FRAMEWORK ?= $(HOME)/PycharmProjects/fsr-playbook-framework
 
-.PHONY: setup test playbooks mocks pack deploy configure healthcheck smoke probe ingestion-setup ingestion
+.PHONY: setup test playbooks mocks pack deploy configure gate healthcheck smoke probe ingestion-setup ingestion
 
 setup: $(VENV)/.installed
 
@@ -60,6 +60,10 @@ deploy:
 configure:
 	@test -n "$(INSTANCE)" || { echo "usage: make configure INSTANCE=<pyfsr-alias>" >&2; exit 2; }
 	$(ENVRUN) env $(PYFSR_PY) tools/setup_config.py --instance $(INSTANCE)
+
+gate:
+	@test -n "$(INSTANCE)" -a -n "$(GATE)" || { echo "usage: make gate INSTANCE=<pyfsr-alias> GATE=<hostname> GATE_ENV=<envrun file> LIVE_AGENT=<agent>" >&2; exit 2; }
+	$(if $(GATE_ENV),envrun $(GATE_ENV) --,) env $(PYFSR_PY) tools/setup_gate.py --instance $(INSTANCE) --gate "$(GATE)"
 
 healthcheck:
 	@test -n "$(INSTANCE)" || { echo "usage: make healthcheck INSTANCE=<pyfsr-alias>" >&2; exit 2; }

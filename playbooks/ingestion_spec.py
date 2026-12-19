@@ -1,26 +1,24 @@
 #!/usr/bin/env python3
 """Generate playbooks/ingestion.yaml: the Data Ingestion Wizard collection for Fortinet FortiGuard SOCaaS.
 
-Built from fsr_playbooks.ingestion_template (the framework's three-playbook chain: Init Macros,
-Fetch, Ingest). Everything comes from the spec; there is no post-processing.
+Built from fsr_playbooks.ingestion_template (the framework's ingestion chain: Init Macros, Fetch,
+Ingest, and the Sync schedule playbook). The design follows the FortiNDR Cloud connector: complicated
+logic lives in the connector, the playbook stays simple.
 
 The use case: the alerts the Fortinet SOCaaS team escalates become FortiSOAR alerts, one per
 SOCaaS alert, so the customer's SOC triages them in FortiSOAR next to their own sources.
 
-* Fetch calls the connector's get_alert_list with the watermark window: created_date_from is the
-  last-pull time (or now minus the backfill on a cold start), created_date_to is now minus the
-  lag. The list endpoint has no paging, so Maximum Records Per Run is a cap the run refuses to
-  exceed (the Within Cap step fails loudly rather than truncating).
-* Enrich (the template's optional enrichment stage) runs between Fetch and Create Record: per
-  fetched alert it calls Get Alert Details and Get Comment List and merges the SOCaaS side the
-  list endpoint does not carry (correlations, detected/escalation dates, attachments, the
-  comment thread) onto the draft, so a record is complete the moment it lands. Every connector
-  step carries ignore_errors: a failed call degrades that alert to an un-enriched record, it
-  never blocks the ingest.
-* Create Record upserts on sourceId, the SOCaaS alert UUID, so a re-read of a window never
-  duplicates.
-* severity, status, name and description map from the alert; state is create-only, so local
-  triage state is never reset.
+* Fetch calls ONE connector op, get_alert_records, with the watermark window: created_date_from is
+  the last-pull time (or now minus the backfill on a cold start), created_date_to is now minus the
+  lag. The op lists the window, reads the detail and the comment thread for up to enrich_limit
+  alerts (paced under the SOCaaS GET limit), and returns every alert with its FortiSOAR fields
+  prepared (socaas_alerts.py): the HTML description card, status, type, closure, device and host
+  fields. An alert past the cap, or whose detail call fails, is still written from its list values.
+  The list endpoint has no paging, so Maximum Records Per Run is a cap the run refuses to exceed
+  (the Within Cap step fails loudly rather than truncating).
+* Create Record is a plain 1:1 map of the prepared fields. It upserts on sourceId, the SOCaaS alert
+  UUID, so a re-read of a window never duplicates. Status and the closure fields are create-only,
+  so local triage is never reset.
 * SOCaaS windows on the alert CREATION date, which never changes: a status change on the SOCaaS
   side does not re-enter the window. The scheduled half that keeps the moving parts (comments,
   status, severity, indicators, evidence, assets) current is the Sync playbook
@@ -37,6 +35,7 @@ Then run ``python3 playbooks/build.py`` to compile both YAML sources into playbo
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import pathlib
 import sys
@@ -51,7 +50,22 @@ INFO = ROOT / "info.json"
 
 CONNECTOR = "fortinet-socaas"
 LABEL = "Fortinet FortiGuard SOCaaS"
-INGESTION_COLLECTION_NAME = "Sample - Fortinet FortiGuard SOCaaS Ingestion - 1.1.0"
+INGESTION_COLLECTION_NAME = "Sample - Fortinet FortiGuard SOCaaS - Ingestion and Use Cases"
+
+
+def _load_repo_module(name, filename):
+    """The connector's pure modules by file path (no package import: the spec runs standalone)."""
+    spec = importlib.util.spec_from_file_location(name, ROOT / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+alerts = _load_repo_module("socaas_alerts", "socaas_alerts.py")
+constants = _load_repo_module("socaas_constants", "constants.py")
+
+# Maximum alerts per run whose detail and comment thread the op reads (constants.py owns it).
+ENRICH_LIMIT = constants.ALERT_RECORD_ENRICH_LIMIT
 
 # SOCaaS severities as the example queries show them (capitalized display
 # values); both cases are mapped so a later API case change cannot drop an
@@ -71,109 +85,111 @@ SEVERITY_MAP = {
     "Info": "Low",
 }
 
-# SOCaaS status values come back as display names ("Confirmed", "Closed
-# (False Positive)"). Closed states (and the false-positive state) map to the
-# FortiSOAR Closed status; everything else stays Open. The expression is
-# case-insensitive so the update-endpoint's lowercase forms also map.
-STATUS_EXPR = (
-    "(\"Closed\" if ((vars.item.status | default('', true) | string | lower).startswith('closed') "
-    "or (vars.item.status | default('', true) | string | lower) == 'false positive') else \"Open\")"
-)
+# The FortiSOAR alert type picklist, identity-mapped from the connector's own list: the op emits
+# the picklist item (alert_type), and anything it does not know lands on the default.
+TYPE_MAP = {value: value for value in alerts.ALERT_TYPE_VALUES}
 
-# Synthetic record: the Data Mapping preview and the offline mock both read it.
-# Invented values only (sample.invalid domain), no real client or endpoint.
-SAMPLE_ALERT = {
+# Synthetic record: the Data Mapping preview and the offline mock both read it. It is the real
+# prepare_alert() output for an invented SOCaaS alert (sample.invalid, documentation addresses).
+SAMPLE_RAW = {
     "uuid": "00000000-0000-4000-8000-000000000001",
     "id": 40001,
-    "name": "Sample SOCaaS alert (preview)",
+    "name": "Device(s) stopped sending logs to SOCaaS (preview)",
     "severity": "High",
-    "type": "Intrusion detection",
-    "status": "Confirmed",
+    "type": "Logging",
+    "status": "Closed (Resolved)",
     "sla": "Met",
-    "description": "Representative SOCaaS alert for the Data Mapping preview.",
-    "closure_notes": "",
-    "analysis_recommendation": "Review the affected endpoint and confirm containment.",
-    "escalation_path": "email",
-    "affected_endpoint": "sample-host.sample.invalid",
+    "description": "Fortinet SOC has detected Device Logging Issue for the sample device.",
+    "closure_notes": "resolved",
+    "analysis_recommendation": (
+        "The logging status for the device mentioned below is down: \r\n\r\n "
+        "Device Name FGT_Sample IP Address 198.51.100.10 Device Platform FortiGate-VM64 "
+        "Serial Number FGVMSAMPLE000001 Please, identify the affected device(s). "
+        "Resolve the issue to resume monitoring.."),
+    "escalation_path": "CSE_Sample_Escalation Path",
+    "affected_endpoint": "FGVMSAMPLE000001",
     "client_uuid": "00000000-0000-4000-8000-0000000000aa",
     "client_name": "sample-client@sample.invalid",
     "fc_account_id": 100001,
     "fc_client_name": "",
     "created_date": "2026-01-01T00:00:00Z",
-    "modified_date": "2026-01-01T00:05:00Z",
+    "modified_date": "2026-01-02T00:00:00Z",
     "self_fc_account_id": 100001,
     "mssp_fc_account_id": 100001,
 }
+SAMPLE_DETAIL = {
+    "detected_date": "2026-01-01T00:00:00Z",
+    "escalation_date": "2026-01-01T00:05:00Z",
+    "events": [{"uuid": "evt-1", "type": "Logging"}],
+    "indicators": [{"value": "198.51.100.10", "type": "ip"}],
+    "assets": [{"name": "sample-asset"}],
+    "endpoints": [{"name": "sample-endpoint"}],
+    "attachments": [],
+    "forensic_analysis": [],
+}
+SAMPLE_COMMENTS = [{"content": "comment from the SOCaaS portal", "tag": "",
+                    "create_user": "soc-analyst@fortinet.example",
+                    "created_date": "2026-01-01T00:10:00.000000Z"}]
+SAMPLE_ALERT = alerts.prepare_alert(SAMPLE_RAW, SAMPLE_DETAIL, SAMPLE_COMMENTS)
 
 NAME_TEMPLATE = (
     "{{ vars.item.name | default('SOCaaS alert ' ~ (vars.item.id | default('', true) | string), true) "
     "| truncate(250) }}"
 )
 
-_DESCRIPTION_BASE = (
-    "SOCaaS alert {{ vars.item.id | default('', true) }} escalated by the Fortinet SOC. "
-    "Type: {{ vars.item.type | default('unknown', true) | e }}. "
-    "SLA: {{ vars.item.sla | default('unknown', true) | e }}. "
-    "SOCaaS status: {{ vars.item.status | default('unknown', true) | e }}. "
-    "Affected endpoint: {{ vars.item.affected_endpoint | default('none', true) | e }}. "
-    "Escalation path: {{ vars.item.escalation_path | default('none', true) | e }}. "
-    "Analysis recommendation: {{ vars.item.analysis_recommendation | default('none', true) | striptags | e }}. "
-    "Client: {{ vars.item.client_name | default('none', true) | e }}. "
-    "SOCaaS description: {{ vars.item.description | default('', true) | striptags | truncate(800) | e }}"
-)
+# The description is the connector's HTML card (summary and recommendation first, inside FortiSOC's
+# clip; device, correlations and portal thread after it). Create Record writes it as is.
+DESCRIPTION_TEMPLATE = "{{ vars.item.description | default('', true) }}"
 
-# Everything below reads the keys the Enrich playbook merges onto the draft
-# (socaas_*); every one defaults, so the same template also renders for a run
-# whose enrichment degraded (or for the wizard's mapping preview, which sees
-# the raw Fetch records before Enrich).
-_DESCRIPTION_ENRICHMENT = (
-    "<br>Detected: {{ vars.item.socaas_detected_date | default('unknown', true) | e }}. "
-    "Escalated: {{ vars.item.socaas_escalation_date | default('unknown', true) | e }}."
-    "<br>Correlations from the SOCaaS portal: "
-    "{{ vars.item.socaas_events | default([], true) | length }} event(s), "
-    "{{ vars.item.socaas_indicators | default([], true) | length }} indicator(s), "
-    "{{ vars.item.socaas_assets | default([], true) | length }} asset(s), "
-    "{{ vars.item.socaas_endpoints | default([], true) | length }} endpoint(s), "
-    "{{ vars.item.socaas_attachments | default([], true) | length }} attachment(s)."
-    "<br>Indicators: "
-    "{% set inds = vars.item.socaas_indicators | default([], true) %}"
-    "{% set vals = [] %}"
-    "{% for i in inds[:10] %}"
-    "{% set _ = vals.append((i.value | default('?', true) | string ~ ' (' ~ (i.type | default('unknown', true) | string) ~ ')') | e) %}"
-    "{% endfor %}"
-    "{{ (vals | join(', ') | default('none', true)) | truncate(400) }}"
-    "{% if inds | length > 10 %} and {{ inds | length - 10 }} more{% endif %}."
-    "<br>SOCaaS comment thread ({{ vars.item.socaas_comments | default([], true) | length }} "
-    "{% if vars.item.socaas_comments | default([], true) | length == 1 %}comment{% else %}comments{% endif %}"
-    "{% if vars.item.socaas_comments | default([], true) | length > 5 %}, latest 5{% endif %}):"
-    "{% set cs = vars.item.socaas_comments | default([], true) %}"
-    "{% set lines = [] %}"
-    "{% for c in cs[:5] %}"
-    "{% set _ = lines.append("
-    "(c.create_user | default('unknown', true) | string) | e ~ ' @ ' ~ (c.created_date | default('', true) | string) | e ~ ': '"
-    "~ (c.content | default('', true) | striptags | truncate(300) | e)"
-    ") %}"
-    "{% endfor %}"
-    "{% for l in lines %}<br>{{ l }}{% endfor %}"
-)
+# Plain 1:1 map of the prepared fields the op returns (FortiSOAR field name -> the op's key).
+EXTRA_FIELDS = {
+    "sourceTool": alerts.FSR_SOURCE_TOOL,
+    "ticketID": "{{ vars.item.ticketID | default('', true) }}",
+    "category": "{{ vars.item.category | default('', true) }}",
+    "subSource": "{{ vars.item.subSource | default('', true) }}",
+    "instanceID": "{{ vars.item.instanceID | default('', true) }}",
+    "escalationReason": "{{ vars.item.escalationReason | default('', true) }}",
+    "hostName": "{{ vars.item.hostName | default('', true) }}",
+    "hostIP": "{{ vars.item.hostIP | default('', true) }}",
+    "deviceSerialNo": "{{ vars.item.deviceSerialNo | default('', true) }}",
+    "reportingDeviceName": "{{ vars.item.reportingDeviceName | default('', true) }}",
+    "reportingDeviceIP": "{{ vars.item.reportingDeviceIP | default('', true) }}",
+    "monitoredDeviceType": "{{ vars.item.monitoredDeviceType | default('', true) }}",
+    "alertDetectionDate": "{{ vars.item.alertDetectionDate | default('', true) }}",
+    "firstSeen": "{{ vars.item.firstSeen | default('', true) }}",
+    "attachmentNames": "{{ vars.item.attachmentNames | default('', true) }}",
+    "respSlaStatus": "{{ 'SLAState' | picklist(vars.item.alert_sla | default('NA', true)) }}",
+}
 
-DESCRIPTION_TEMPLATE = _DESCRIPTION_BASE + _DESCRIPTION_ENRICHMENT
+# Set on create, never on an update: an analyst's triage is never reset by a re-read. The closure
+# fields come from the SOCaaS closure, which the SOC has already made when the alert is first read.
+CREATE_ONLY_FIELDS = {
+    "state": '{{ "AlertState" | picklist("New") }}',
+    "status": ('{% if vars.item.alert_status == "Closed" %}{{ "AlertStatus" | picklist("Closed") }}'
+               '{% else %}{{ "AlertStatus" | picklist("Open") }}{% endif %}'),
+    "closureReason": ('{% if vars.item.alert_closure_reason %}'
+                      '{{ "Closure Reason" | picklist(vars.item.alert_closure_reason) }}{% endif %}'),
+    "closureNotes": "{{ vars.item.closureNotes | default('', true) }}",
+    "resolveddate": "{{ vars.item.resolveddate | default('', true) }}",
+}
 
 FETCH_DESCRIPTION = (
     "Reads the last-pull-time watermark and fetches the SOCaaS alerts the Fortinet SOC team "
-    "escalated since then (Get Alert List, windowed on created_date). The rest of the chain is "
-    "the framework's ingestion pattern."
+    "escalated since then (Get Alert Records, windowed on created_date). The op returns each alert "
+    "with its FortiSOAR fields prepared; the rest of the chain is the framework's ingestion pattern."
 )
 
 FETCH_COMMENT = (
-    "Get Alert List on the SOCaaS Portal API: created_date_from is the watermark (or now minus "
-    "the backfill on a cold start), created_date_to is now minus the lag, so an alert still "
-    "moving in the SOCaaS portal is not read until it has settled. When the wizard's optional "
-    "Client UUID is set (MSSP), the call scopes the list to that client. The endpoint has no "
-    "paging, so Maximum Records Per Run is a hard cap the run refuses to exceed. Create Record "
-    "upserts on sourceId (the SOCaaS alert UUID); state is create-only, so local triage is never "
-    "reset. SOCaaS windows on the creation date, which never changes: a status change on the "
-    "SOCaaS side does not re-enter the window, so ingestion is create-only by design."
+    "Get Alert Records on the SOCaaS Portal API: created_date_from is the watermark (or now minus "
+    "the backfill on a cold start), created_date_to is now minus the lag, so an alert still moving "
+    "in the SOCaaS portal is not read until it has settled. When the wizard's optional Client UUID "
+    "is set (MSSP), the window is scoped to that client. The op reads the detail and the comment "
+    "thread for up to enrich_limit alerts, paced under the SOCaaS GET limit; an alert past the cap, "
+    "or whose detail call fails, is still written from its list values. The endpoint has no paging, "
+    "so Maximum Records Per Run is a hard cap the run refuses to exceed. Create Record upserts on "
+    "sourceId (the SOCaaS alert UUID); status and the closure fields are create-only, so local "
+    "triage is never reset. SOCaaS windows on the creation date, which never changes: a status "
+    "change on the SOCaaS side does not re-enter the window; the Sync playbook carries it."
 )
 
 FETCH_START_FIELDS = [
@@ -188,130 +204,13 @@ FETCH_START_FIELDS = [
 # comment envelopes (the looped steps return one result per draft, in order)
 # onto each draft as socaas_* keys. A failed call leaves that draft's piece at
 # its default, so one bad alert never blocks the window.
-MERGE_ENRICHMENT = (
-    "{% set details = vars.steps.Get_Alert_Details | default([], true) %}"
-    "{% set comments = vars.steps.Get_Comment_Thread | default([], true) %}"
-    "{% set out = [] %}"
-    "{% for d in vars.input.params.drafts | default([], true) %}"
-    "{% set nd = {} %}"
-    "{% set _ = nd.update(d) %}"
-    "{% set det = details[loop.index0].data | default({}, true) %}"
-    "{% set com = comments[loop.index0].data | default([], true) %}"
-    "{% set wm = (com | map(attribute='created_date') | list | max) if com else '' %}"
-    "{% set _ = nd.update({"
-    "'socaas_events': det.events | default([], true), "
-    "'socaas_indicators': det.indicators | default([], true), "
-    "'socaas_assets': det.assets | default([], true), "
-    "'socaas_endpoints': det.endpoints | default([], true), "
-    "'socaas_forensics': det.forensic_analysis | default([], true), "
-    "'socaas_attachments': det.attachments | default([], true), "
-    "'socaas_detected_date': det.detected_date | default('', true), "
-    "'socaas_escalation_date': det.escalation_date | default('', true), "
-    "'socaas_comments': com, "
-    "'socaas_last_comment_date': wm"
-    "}) %}"
-    "{% set _ = out.append(nd) %}"
-    "{% endfor %}"
-    "{{ out }}"
-)
 
-# -- the Enrich playbook (pre-create enrichment) --------------------------------
-# The template hands the Enrich playbook the fetched drafts as
-# vars.input.params.drafts. Both connector steps loop over the drafts
-# (for_each / vars.item), keyed on the draft's uuid -- the SOCaaS alert UUID.
-# ignore_errors on both: a failed call leaves that alert's enrichment empty
-# (the description renders its defaults) instead of failing the whole ingest.
-# Each mock_result is the operation's real output shape, so the chain stays
-# exercisable offline (tests validate the shapes against typed/models.py).
-
-ENRICH_DETAILS_MOCK = {
-    "uuid": "00000000-0000-4000-8000-000000000001",
-    "id": 40001,
-    "name": "Sample SOCaaS alert",
-    "severity": "High",
-    "type": "Intrusion detection",
-    "status": "Confirmed",
-    "sla": "Met",
-    "description": "<p>Representative SOCaaS alert detail.</p>",
-    "client_uuid": "00000000-0000-4000-8000-0000000000aa",
-    "client_name": "sample-client@sample.invalid",
-    "detected_date": "2026-01-01T00:00:00Z",
-    "escalation_date": "2026-01-01T00:05:00Z",
-    "events": [{"uuid": "evt-1", "type": "IPS"}],
-    "indicators": [{"value": "203.0.113.9", "type": "ip"}],
-    "assets": [{"name": "sample-asset"}],
-    "endpoints": [{"name": "sample-endpoint"}],
-    "event_users": [],
-    "forensic_analysis": [],
-    "attachments": [],
-    "alerts": [],
+FETCH_PARAMS = {
+    "created_date_from": "{{ vars.window_from }}",
+    "created_date_to": "{{ vars.curr_timestamp }}",
+    "client_uuid": "{{ vars.client_uuid | default('', true) }}",
+    "enrich_limit": str(ENRICH_LIMIT),
 }
-
-ENRICH_COMMENTS_MOCK = [
-    {"content": "comment from the SOCaaS portal", "tag": "",
-     "create_user": "soc-analyst@fortinet.example",
-     "created_date": "2026-01-01T00:10:00.000000Z"},
-]
-
-# Per fetched alert: one Get Alert Details call and one Get Comment List call,
-# run sequentially (parallel: false) so a backfill never slams the SOCaaS
-# rate limits (100 GET/minute per source IP).
-ENRICHMENT_STEPS = [
-    {
-        "name": "Get Alert Details",
-        "type": "connector",
-        "connector": "fortinet-socaas",
-        "operation": "get_alert_details",
-        "config": "",
-        "comment": "The full SOCaaS alert for this draft: correlated events, indicators, "
-                   "assets, endpoints, forensic analysis and attachments. ignore_errors: a "
-                   "failed call degrades this alert to an un-enriched record.",
-        "params": {"alert_uuid": "{{ vars.item.uuid }}"},
-        "for_each": {"item": "{{ vars.input.params.drafts }}", "parallel": False, "condition": ""},
-        "ignore_errors": True,
-        "mock_result": ENRICH_DETAILS_MOCK,
-        "next": "Get Comment Thread",
-    },
-    {
-        "name": "Get Comment Thread",
-        "type": "connector",
-        "connector": "fortinet-socaas",
-        "operation": "get_comment_list",
-        "config": "",
-        "comment": "The SOCaaS-side comment thread for this draft. An empty list is a normal "
-                   "answer (no comments yet). ignore_errors for the same reason as above.",
-        "params": {"module": "alerts", "uuid": "{{ vars.item.uuid }}"},
-        "for_each": {"item": "{{ vars.input.params.drafts }}", "parallel": False, "condition": ""},
-        "ignore_errors": True,
-        "mock_result": ENRICH_COMMENTS_MOCK,
-        "next": "Merge Enrichment",
-    },
-    {
-        "name": "Merge Enrichment",
-        "type": "set_variable",
-        "comment": "Stitches the per-alert details and comments back onto their drafts by "
-                   "position (the two looped steps return one envelope per draft, in order). "
-                   "Sets vars.enriched_records, which the template's Return step hands back to "
-                   "Ingest; Create Record maps the socaas_* keys into the description and "
-                   "sourceData carries the whole enriched draft. socaas_last_comment_date (the "
-                   "newest SOCaaS comment seen) is the watermark the Sync from Portal playbook "
-                   "advances -- an empty value means nothing was mirrored yet, so the first "
-                   "sync mirrors the whole thread.",
-        "vars": {"enriched_records": MERGE_ENRICHMENT},
-    },
-]
-
-
-ENRICHMENT_DESCRIPTION = (
-    "Pulls the SOCaaS side the list endpoint does not carry, per fetched alert: the full "
-    "alert detail (correlated events, indicators, assets, endpoints, forensic analysis, "
-    "attachments) and the SOCaaS comment thread, and merges both onto the drafts Create "
-    "Record is about to write. Both connector calls loop over the drafts with ignore_errors, "
-    "so a failed call degrades that alert to an un-enriched record instead of blocking the "
-    "ingest. The description mapping renders the enriched keys; sourceData carries the whole "
-    "enriched draft, including the comment-thread watermark (socaas_last_comment_date) the "
-    "sync playbook advances."
-)
 
 
 # -- the Sync playbook (the scheduled half of ingestion) ------------------------
@@ -320,7 +219,7 @@ ENRICHMENT_DESCRIPTION = (
 # SOC's correlated indicators and evidence -- never re-enter the fetch window.
 # Sync is the other half: point a schedule at it (hourly is the documented
 # interval) and it walks every OPEN alert Ingest created, pulls the portal
-# side (thread + detail, the same two GETs Enrich makes), and applies the
+# side (thread + detail, the same two GETs get_alert_records makes), and applies the
 # delta onto the records:
 #
 #   * portal comments land on the alert, analyst comments reach the portal
@@ -352,18 +251,26 @@ ENRICHMENT_DESCRIPTION = (
 SYNC_MAX_FILES_PER_RUN = 10
 SYNC_MAX_INDICATORS_PER_NOTE = 25
 SYNC_MAX_FILE_ATTEMPTS = 3
+SYNC_MAX_ALERTS_PER_RUN = 100
 
 _SYNC_STATUS_DISPLAY = (
     "((a.status.itemValue if a.status is mapping else a.status) | default('', true) | string)"
 )
 
-# The whole diff in one expression. Positions stitch the looped connector
-# results back to their alerts (every loop runs in record order); the sourcedata
+# The whole diff in one expression. The looped portal reads are stitched back
+# to their alerts BY ID (threads: the alert_uuid get_comment_list stamps on every
+# comment; details: the detail's own uuid), never by position: the platform does
+# not return a for_each's results in input order (measured: an alert at position
+# 105 got the thread that belonged at 103 and its whole local thread was pushed
+# again as duplicates). A thread comment without alert_uuid (an older connector)
+# skips the alert's diff instead of guessing. The sourcedata
 # snapshot (the enriched draft Ingest wrote) is the dedup for all of it.
 BUILD_SYNC_JOBS = (
     "{%- set alerts = vars.steps.Get_SOCaaS_Alerts | default([], true) -%}"
-    "{%- set threads = vars.steps.Get_Portal_Threads | default([], true) -%}"
-    "{%- set details = vars.steps.Get_Portal_Details | default([], true) -%}"
+    "{%- set portal = (vars.steps.Get_Portal_Data | default({}, true)).data | default({}, true) -%}"
+    "{%- set threads = portal.threads | default([], true) -%}"
+    "{%- set details = portal.details | default([], true) -%}"
+    "{%- set thread_read = portal.thread_read | default([], true) -%}"
     "{%- set pulls = [] -%}"
     "{%- set pushes = [] -%}"
     "{%- set updates = [] -%}"
@@ -374,19 +281,23 @@ BUILD_SYNC_JOBS = (
     "{%- set asset_names = [] -%}"
     "{%- set skipped = [] -%}"
     "{%- set opens = [] -%}"
+    "{%- set untagged = [] -%}"
+    "{%- for c in threads %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == '' %}{% set _ = untagged.append(1) %}{% endif %}{% endfor -%}"
     "{%- for a in alerts -%}"
     "{%- set disp = " + _SYNC_STATUS_DISPLAY + " -%}"
     "{%- set disp = ('' if disp.startswith('/') else disp) -%}"
     "{%- if (not disp) or ((disp | lower) == 'open') -%}"
     "{%- set _ = opens.append(1) -%}"
-    "{%- set thread = (threads[loop.index0].data | default([], true)) if loop.index0 < (threads | length) else [] -%}"
-    "{%- set det = (details[loop.index0].data | default({}, true)) if loop.index0 < (details | length) else {} -%}"
+    "{%- set thread = [] -%}"
+    "{%- for c in threads %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = thread.append(c) %}{% endif %}{% endfor -%}"
+    "{%- set det = {} -%}"
+    "{%- for d in details %}{% if d is mapping and (d.uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = det.update(d) %}{% endif %}{% endfor -%}"
     "{%- set local = a.comments | default([], true) -%}"
     "{%- set bad = [] -%}"
     "{%- for l in local %}{% if l is not mapping or l.content is not defined %}{% set _ = bad.append(l) %}{% endif %}{% endfor -%}"
     "{%- set texts = [] -%}"
     "{%- for c in thread %}{% set _ = texts.append(c.content | default('', true) | striptags | trim) %}{% endfor -%}"
-    "{%- if bad -%}"
+    "{%- if bad or untagged or ((a.sourceId | default('', true) | string) not in thread_read) -%}"
     "{%- set _ = skipped.append(a.sourceId | default('', true) | string) -%}"
     "{%- else -%}"
     "{%- for c in thread -%}"
@@ -712,53 +623,41 @@ SYNC_STEPS = [
                    "until someone clears it from the snapshot).",
         "vars": {"max_files_per_run": SYNC_MAX_FILES_PER_RUN,
                  "max_indicators_per_note": SYNC_MAX_INDICATORS_PER_NOTE,
-                 "max_file_attempts": SYNC_MAX_FILE_ATTEMPTS},
-        "next": "Get Portal Threads",
+                 "max_file_attempts": SYNC_MAX_FILE_ATTEMPTS,
+                 "max_alerts_per_run": SYNC_MAX_ALERTS_PER_RUN},
+        "next": "Get Portal Data",
     },
     {
-        "name": "Get Portal Threads",
+        "name": "Get Portal Data",
         "type": "connector",
         "connector": "fortinet-socaas",
-        "operation": "get_comment_list",
+        "operation": "get_sync_data",
         "config": "",
-        "comment": "One GET per alert, in the same order as Get SOCaaS Alerts, so the later "
-                   "steps stitch the two lists back together by position. No ignore_errors ON "
-                   "PURPOSE: the local-vs-portal comparison IS the loop prevention - running "
-                   "with an empty thread for one alert would re-push that alert's whole local "
-                   "thread as duplicates. A failed run is the safe failure; the next schedule "
-                   "run picks the window back up.",
-        "params": {"module": "alerts", "uuid": "{{ vars.item }}"},
-        "for_each": {
-            "item": "{{ vars.steps.Get_SOCaaS_Alerts | map(attribute='sourceId') | list }}",
-            "condition": "",
-        },
-        "mock_result": [{
-            "content": "comment from the SOCaaS portal",
-            "tag": "",
-            "create_user": "soc-analyst@fortinet.example",
-            "created_date": "2026-03-06T19:39:55.411706Z",
-        }],
-        "next": "Get Portal Details",
-    },
-    {
-        "name": "Get Portal Details",
-        "type": "connector",
-        "connector": "fortinet-socaas",
-        "operation": "get_alert_details",
-        "config": "",
-        "comment": "One GET per alert: the detail the whole non-comment diff reads (status, "
-                   "severity, name, indicators, attachments, assets). ignore_errors ON "
-                   "PURPOSE, and the asymmetry with Get Portal Threads is deliberate: a "
-                   "missed thread would corrupt the push dedup (duplicates), while a missed "
-                   "detail only means no drift check for that alert this round.",
-        "params": {"alert_uuid": "{{ vars.item }}"},
-        "for_each": {
-            "item": "{{ vars.steps.Get_SOCaaS_Alerts | map(attribute='sourceId') | list }}",
-            "condition": "",
-        },
-        "ignore_errors": True,
+        "comment": "ONE agent call reads the detail and the comment thread of every OPEN alert "
+                   "(at most max_alerts_per_run, paced under the portal GET limit). It replaces "
+                   "two loops of one call per alert, which on a busy tenant meant hundreds of "
+                   "queued agent round trips and runs that sat in awaiting. Closed alerts are "
+                   "not read at all. An alert whose thread could not be read, or that the time "
+                   "budget did not reach, is listed in failed_threads / not_read and Build Sync "
+                   "Jobs SKIPS it: the local-vs-portal comparison is the loop prevention, so an "
+                   "alert is never pushed against an empty thread (only alerts in thread_read are diffed). A missing portal alert only "
+                   "costs its drift check (failed_details).",
+        "params": {"alert_uuids": "{%- set out = [] -%}"
+                                  "{%- for a in vars.steps.Get_SOCaaS_Alerts -%}"
+                                  "{%- set d = " + _SYNC_STATUS_DISPLAY + " -%}"
+                                  "{%- set d = ('' if d.startswith('/') else d) -%}"
+                                  "{%- if (not d) or ((d | lower) == 'open') -%}{%- set _ = out.append(a.sourceId) -%}{%- endif -%}"
+                                  "{%- endfor -%}"
+                                  "{{ out[:vars.max_alerts_per_run] | join(',') }}"},
         "mock_result": {
-            "data": {
+            "threads": [{
+                "content": "comment from the SOCaaS portal",
+                "tag": "",
+                "create_user": "soc-analyst@fortinet.example",
+                "created_date": "2026-03-06T19:39:55.411706Z",
+                "alert_uuid": "3a90b295-c110-4333-a361-469789cb5b16",
+            }],
+            "details": [{
                 "uuid": "3a90b295-c110-4333-a361-469789cb5b16",
                 "id": 43871,
                 "name": "Sample SOCaaS alert",
@@ -779,7 +678,10 @@ SYNC_STEPS = [
                 "forensic_analysis": [],
                 "attachments": [{"portal_uuid": "att-0001", "filename": "evidence.zip"}],
                 "alerts": [],
-            }
+            }],
+            "thread_read": ["3a90b295-c110-4333-a361-469789cb5b16"],
+            "failed_threads": [], "failed_details": [], "not_read": [],
+            "requested": 1, "rate_limited": False, "seconds": 0.4,
         },
         "next": "Build Sync Jobs",
     },
@@ -1120,20 +1022,24 @@ SYNC_DESCRIPTION = (
 )
 
 
+
+
 def build_spec(version: str) -> IngestionSpec:
     return IngestionSpec(
         slug=CONNECTOR,
         label=LABEL,
         module="alerts",
         source_id_field="uuid",
-        records_path="",
+        records_path="alerts",
         name_template=NAME_TEMPLATE,
         description_template=DESCRIPTION_TEMPLATE,
+        extra_fields=EXTRA_FIELDS,
         severity_field="severity",
         severity_map=SEVERITY_MAP,
         default_severity="Medium",
-        status_expr=STATUS_EXPR,
-        default_status="Open",
+        type_field="alert_type",
+        type_map=TYPE_MAP,
+        create_only_fields=CREATE_ONLY_FIELDS,
         sample_record=SAMPLE_ALERT,
         backfill_days=7,
         max_items=1000,
@@ -1146,17 +1052,11 @@ def build_spec(version: str) -> IngestionSpec:
         # was born with, not the connector's current version.
         collection=INGESTION_COLLECTION_NAME,
         fetch_connector=CONNECTOR,
-        fetch_operation="get_alert_list",
-        fetch_params={
-            "created_date_from": "{{ vars.window_from }}",
-            "created_date_to": "{{ vars.curr_timestamp }}",
-            "client_uuid": "{{ vars.client_uuid | default('', true) }}",
-        },
+        fetch_operation="get_alert_records",
+        fetch_params=FETCH_PARAMS,
         fetch_start_fields=FETCH_START_FIELDS,
         fetch_description=FETCH_DESCRIPTION,
         fetch_comment=FETCH_COMMENT,
-        enrichment_steps=ENRICHMENT_STEPS,
-        enrichment_description=ENRICHMENT_DESCRIPTION,
         sync_steps=SYNC_STEPS,
         sync_description=SYNC_DESCRIPTION,
     )
@@ -1170,7 +1070,7 @@ def render() -> str:
         f"# Data ingestion playbooks for {LABEL} ({CONNECTOR}).\n"
         "# Generated by playbooks/ingestion_spec.py from fsr_playbooks.ingestion_template\n"
         "# (fetch_connector / fetch_operation / fetch_params / fetch_start_fields on the spec;\n"
-        "# no post-processing). Fetch is the connector's get_alert_list operation, windowed on\n"
+        "# no post-processing). Fetch is the connector's get_alert_records operation, windowed on\n"
         "# created_date; Create Record upserts alerts on sourceId (the SOCaaS alert UUID).\n\n"
     )
     return header + yaml.dump(doc, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=100)

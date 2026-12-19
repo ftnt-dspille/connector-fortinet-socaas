@@ -57,6 +57,85 @@ def compile_source(base, src, out):
     return None
 
 
+COLLECTION_DESCRIPTION = (
+    "Everything the Fortinet FortiGuard SOCaaS connector ships, in one collection. Ingestion (the '>' playbooks, tagged dataingestion): Init Macros, Fetch, Ingest and Sync turn the SOC's escalations into FortiSOC alerts and keep them current; the Data Ingestion wizard clones these, so clone before customising. Use cases (the 'SOCaaS - ' playbooks): Take Triage, Update Alert Status and Respond on FortiGate act on an escalated alert."
+)
+
+
+def merge_collections(collections):
+    """One visible collection for the whole pack.
+
+    The use-case source and the ingestion source name the same collection. The Data Ingestion
+    wizard finds its templates by the "Sample - <label>" name and the dataingestion tag on the
+    playbooks, so the use cases (untagged) can share it. Ingestion playbooks come first.
+    """
+    merged = {}
+    for col in collections:
+        name = col["name"]
+        if name not in merged:
+            merged[name] = col
+            continue
+        keep = merged[name]
+        keep["workflows"] = list(keep.get("workflows", [])) + list(col.get("workflows", []))
+        for key in ("tags", "exported_tags"):
+            if isinstance(keep.get(key), list) and isinstance(col.get(key), list):
+                keep[key] = keep[key] + [t for t in col[key] if t not in keep[key]]
+    for col in merged.values():
+        col["description"] = COLLECTION_DESCRIPTION
+        # ingestion chain first (its '>' names sort as they run), then the use cases in analyst order
+        col["workflows"] = sorted(col.get("workflows", []), key=lambda w: (str(w.get("name", "")).startswith("SOCaaS - "), 0))
+    return list(merged.values())
+
+
+READINESS_UI = ROOT / "playbooks" / "readiness_ui.json"
+
+
+def inject_readiness(doc, ui):
+    """Complete every `_readiness` carrier with what fsrpb does not compile.
+
+    fsrpb keeps only the connector list and five check kinds, and it rejects the
+    useCases, the per-check useCase and group keys, and role_permission. So the
+    checks and use cases come from readiness_ui.json, and each carrier gets them.
+    A configuration pin that is a Jinja expression (fortigatev2 named from the
+    alert at run time) is dropped: the widget matches pins to configuration names,
+    and a template never matches one.
+    """
+    carriers = 0
+    for col in doc.get("data", []):
+        for wf in col.get("workflows", []):
+            for step in wf.get("steps", []):
+                args = step.get("arguments")
+                if not isinstance(args, dict) or "_readiness" not in args:
+                    continue
+                decl = json.loads(args["_readiness"])
+                for conn in decl.get("connectors", []):
+                    conn["configs"] = [n for n in conn.get("configs", []) if "{{" not in n]
+                decl["checks"] = ui["checks"]
+                decl["useCases"] = ui["useCases"]
+                args["_readiness"] = json.dumps(decl, separators=(",", ":"))
+                carriers += 1
+    return carriers
+
+
+def untitled_connector_steps(doc):
+    """Names of connector steps that compiled without an operationTitle (stale catalog, lax compile)."""
+    out = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            a = o.get("arguments")
+            if isinstance(a, dict) and "connector" in a and "operation" in a and not a.get("operationTitle"):
+                out.append("{0} ({1}.{2})".format(o.get("name"), a["connector"], a["operation"]))
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(doc)
+    return out
+
+
 def main(argv):
     try:
         from pyfsr.connector_live import pin_own_connector, strip_box_config_ids
@@ -78,7 +157,18 @@ def main(argv):
                 sys.exit(f"compile failed for {src.name}; playbooks.json not written")
             collections.extend(json.loads(out.read_text()).get("data", []))
 
+    collections = merge_collections(collections)
     doc = {"data": collections}
+    ui = json.loads(READINESS_UI.read_text())
+    inject_readiness(doc, ui)
+    untitled = untitled_connector_steps(doc)
+    if untitled:
+        sys.exit(
+            "connector steps without an operationTitle (the designer shows them as \"undefined\"): "
+            + ", ".join(untitled)
+            + "\nthe catalog copy does not know these connectors; warm it from a box that has them "
+            "(fsrpb warm --instance <alias> playbooks/playbooks.yaml) and pass --db. playbooks.json not written."
+        )
     info = json.loads(INFO.read_text())
     pin_own_connector(doc, info["name"], info["version"])
     strip_box_config_ids(doc)

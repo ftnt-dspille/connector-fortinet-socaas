@@ -26,12 +26,17 @@ def _connector_steps():
                 yield pb["name"], step
 
 
+SETUP_INPUTS = {"SOCaaS - Onboard FortiGate": ["gate", "profile", "srcintf"]}
+
+
 def test_use_case_playbooks():
     names = [pb["name"] for pb in _use_case_playbooks()]
     assert names == [
         "SOCaaS - Take Triage",
         "SOCaaS - Update Alert Status",
         "SOCaaS - Respond on FortiGate",
+        "SOCaaS - Onboard FortiGate",
+        "SOCaaS - Push Comment",
     ]
 
 
@@ -69,6 +74,13 @@ RECORD_DRIVEN = {
 def test_start_steps_deliver_their_inputs():
     for pb in _use_case_playbooks():
         start = pb["steps"][0]
+        if pb["name"] == "SOCaaS - Push Comment":
+            # Event-driven: fires when a comment is created, reads the trigger
+            # record, takes no input and is off until someone turns it on.
+            assert start["type"] == "start_on_create", pb["name"]
+            assert start.get("module") == "comments", pb["name"]
+            assert pb.get("is_active") is False, pb["name"]
+            continue
         assert start["type"] == "start", pb["name"]
         body = json.dumps(pb["steps"])
         assert start.get("module") == "alerts", pb["name"]
@@ -81,6 +93,12 @@ def test_start_steps_deliver_their_inputs():
             assert start.get("requires_record") is True, pb["name"]
             assert "vars.input.records[0]['sourceId']" in body, \
                 pb["name"] + ": never reads the alert's sourceId"
+        elif pb["name"] in SETUP_INPUTS:
+            # A setup playbook: no alert, its own inputs, all of them read.
+            assert inputs == SETUP_INPUTS[pb["name"]], pb["name"] + ": inputs changed"
+            for name in inputs:
+                assert "vars.input.params.%s" % name in body, \
+                    pb["name"] + ": input " + name + " is never read"
         else:
             assert "source_id" in inputs, pb["name"] + ": no source_id input (the SOCaaS alert UUID)"
             # connector steps reference the input through vars.input.params.<name>
@@ -112,8 +130,8 @@ def test_decision_conditions_are_boolean_expressions():
 
 def test_compiled_json_matches_the_yaml():
     doc = json.loads(JSON_PATH.read_text())["data"]
-    coll = next(p for p in doc if p["name"].startswith("SOC Use Cases"))
-    compiled_names = sorted(w.get("name") for w in coll.get("workflows", []))
+    coll = next(p for p in doc if p["name"].startswith("Sample - Fortinet FortiGuard SOCaaS"))
+    compiled_names = sorted(w.get("name") for w in coll.get("workflows", []) if w.get("name", "").startswith("SOCaaS - "))
     yaml_names = sorted(pb["name"] for pb in _use_case_playbooks())
     assert compiled_names == yaml_names, "playbooks.json is stale; run make playbooks"
     steps_by_name = {}

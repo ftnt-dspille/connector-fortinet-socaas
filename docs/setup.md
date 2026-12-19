@@ -6,6 +6,82 @@ playbooks. The FortiSOAR screenshots are from a live appliance with the
 connector installed and configured; the FortiCloud screenshots are from the IAM
 area of the FortiCloud portal.
 
+## From nothing to working
+
+This is the one-page path. Each step names the item the **SOCaaS Control
+Panel** dashboard shows for it (its Readiness tab), so you can tick things off
+there as you go. Steps 1 to 3 set up the connector, steps 4 and 5 give access and bring
+alerts in, steps 6 and 7 act on them, and step 8 is optional.
+
+1. **Install the connector and create the FortiCloud API user.** Follow the
+   sections below. Install from Content Hub, then create the permission profile
+   and the API user in the FortiCloud IAM area.
+2. **Create the connector configuration.** Configure the connection in the
+   section below and run the health check. On the Control Panel, the connector
+   checks are *fortinet-socaas: has a configuration*, *one configuration is the
+   default* and *healthcheck passes*. All three must pass before anything else
+   works. A failed health check is almost always the API user or its profile.
+3. **Confirm the portal side.** On the portal, check that the API user has the
+   SOCaaS profile from step 1. Then tick the Readiness check
+   **The portal API user has the SOCaaS API profile**.
+4. **Give the analysts their permissions.** On the Readiness tab, the Analyst
+   role checks are **Analyst can read, update and execute alerts** and
+   **Analyst can create tasks**. Under **Users > Roles > Analyst**, tick the
+   permissions each check names. Take Triage, Update Alert Status and Respond
+   run as the analyst who starts them, so these must be ticked before they work.
+5. **Turn on the ingestion schedule.** The ingestion schedule is created off.
+   Open the Data Ingestion screen, switch the SOCaaS schedule on, then tick
+   **The SOCaaS ingestion schedule is on**. It runs on its own cadence after
+   that.
+6. **Watch the first pull.** The check **SOCaaS alerts have reached FortiSOC**
+   turns green once the first pull has created an alert. The **Ingest and sync SOCaaS alerts** card on the Overview tab shows the alert count and the open
+   count. The Runs tab lists each pull, and the newest run's time is the last
+   pull. A failed step names itself there.
+7. **Use the alerts.** On an ingested alert, choose **SOCaaS - Take Triage** from
+   its Execute menu. It opens a triage task and acknowledges the escalation on the
+   portal. To send a verdict back, use **SOCaaS - Update Alert Status** on the
+   Actions tab, with the portal UUID, the new status and a closing note. Each
+   run's result is on the Runs tab.
+8. **Respond on FortiGate, only when you want it.** It is off by default, because
+   it changes a real gate. To turn it on:
+   - Switch on the **Respond on FortiGate (block URLs and public IPs)** card.
+     It turns on the ingestion it needs.
+   - On the Settings tab, set the three values in the table below.
+   - Name each FortiGate's fortigatev2 configuration after the hostname SOCaaS
+     shows for it, and make sure an agent reaches that gate. Then tick the check
+     **Each gate has a fortigatev2 configuration named after its hostname**.
+   - Run **SOCaaS - Onboard FortiGate** once per gate from the Actions tab (or
+     **Fix** on its check). It adds the objects Respond needs, and running it
+     again changes nothing. Then tick the check **Each gate is onboarded (its block objects exist)**.
+   - Tick **Respond is tested on documentation addresses only** and test with the
+     documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) first.
+   - Respond then runs from an alert's Execute menu. Each run leaves a note on
+     the alert saying what it blocked on which gate, and what it skipped.
+
+### The three settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Web filter profile on the gate | `default` | The profile Block URL attaches its URL table to. Use the profile your gate's firewall policies apply to web traffic. |
+| LAN-side interface on the gate | `port1` | The interface the deny policy matches traffic from, the side your users are on. |
+| Most addresses one Respond run blocks | `50` | The cap per run for URL hosts and for public IPs. Anything above the cap is reported on the alert, not blocked. |
+
+Addresses inside private ranges are never blocked, and that is not a setting.
+Respond is always started by an analyst: there is no automatic response in this
+version.
+
+### How you know it works
+
+* **Readiness** (the dashboard's first tab) lists every check with its reason.
+  A red check says what to do. Ticks you make are saved with who and when.
+* **Overview** shows each use case's counts and its steps, with the tab to open.
+* **Runs** lists every run, filters by status and playbook, and shows the failed
+  step and its error. Use it for the last pull, Take Triage, Update Alert Status
+  and every block.
+* **Records** lists the alerts each run created or changed.
+* **Settings** saves and reads back each value. **History** shows who changed
+  what.
+
 ## Before you start
 
 * A SOCaaS subscription, with at least one Fortinet Security Fabric device
@@ -187,15 +263,19 @@ snapshot, never a stale copy.
 
 ## Use-case playbooks
 
-The connector also installs a playbook collection, **SOC Use Cases - Fortinet
-FortiGuard SOCaaS**, with three playbooks - the decisions and actions an
-analyst takes on a SOCaaS escalation, including containment on the customer's
-FortiGate:
+The connector installs one playbook collection, **Sample - Fortinet
+FortiGuard SOCaaS - Ingestion and Use Cases**. Its first four playbooks are the
+ingestion chain; the last three, named **SOCaaS - ...**, are the decisions and
+actions an analyst takes on a SOCaaS escalation, including containment on the
+customer's FortiGate:
 
-![The SOC Use Cases collection](images/use-case-playbooks.png)
+![The SOCaaS collection](images/use-case-playbooks.png)
 
-All three ship **inactive**; slide the toggle to Active on the playbook list
-when you are ready to use them. (The collection shipped six playbooks before
+Take Triage and Update Alert Status ship **active**. Respond on FortiGate and
+SOCaaS - Onboard FortiGate ship **inactive**: the Respond on FortiGate card on
+the Control Panel switches both on (step 8 above), so nothing can block on a
+gate before you choose to. Update Alert Status needs analyst input, so it runs
+from its Actions entry. (The collection shipped six playbooks before
 1.0.1: indicator extraction, evidence download and the portal comment feed
 moved into the ingestion collection's Sync playbook, which runs them on a
 schedule instead of on demand.)
@@ -271,10 +351,15 @@ One playbook covers every gate; onboarding a gate is wiring, not coding:
    the device's SOCaaS hostname, bound to an execution agent that can reach
    that gate, with the gate's API address and key, and the web filter block
    profile in the configuration's URL block policy field.
-2. **On the gate**: a web filter profile and URL filter table named `default`,
-   the address group `FSR_Blocked_IPs`, and a deny policy named
-   `FSR_Deny_Blocked_IPs` enforcing the group, placed above the accept
-   policies.
+2. **On the gate**: run **SOCaaS - Onboard FortiGate** from the playbook's own
+   **Execute** with the configuration name from step 1 (it takes `gate`, and
+   optionally `profile`, default `default`, and `srcintf`, default `port1`). It
+   creates the address group `FSR_Blocked_IPs` (with a documentation-range
+   placeholder so the group is never empty), the deny policy
+   `FSR_Deny_Blocked_IPs` enforcing the group above the other policies, and the
+   URL filter table the web filter profile uses. Each object is read first and
+   created only when missing, so running it again changes nothing. The key
+   needs write access to firewall address, policy and web filter objects.
 
 From then on the same action responds on that gate.
 
@@ -283,7 +368,7 @@ From then on the same action responds on that gate.
 This playbook needs analyst input, so it runs from the playbook's own
 **Execute** (it does not appear in a record's Execute menu, because FortiSOAR
 hides playbooks that prompt for input from that menu). In **Playbooks**, open
-the SOC Use Cases collection, select **SOCaaS - Update Alert Status** and click
+the SOCaaS collection, select **SOCaaS - Update Alert Status** and click
 **Execute** with:
 
 * **source_id**: the alert's SOCaaS UUID (the alert's `sourceId` field).
@@ -329,8 +414,8 @@ whatever moved:
 
 **FortiSOAR to portal**: analyst comments written on the alert are pushed to
 the portal, each led by a *From FortiSOAR* attribution line. (The portal
-does not store comment tags — a non-empty `tag` is rejected with
-InvalidRequest — so the attribution rides in the text.)
+does not store comment tags  -  a non-empty `tag` is rejected with
+InvalidRequest  -  so the attribution rides in the text.)
 
 Loop prevention is three-sided, so the feed never ping-pongs: pulled
 comments skip anything carrying the *From FortiSOAR* attribution (those are

@@ -1,5 +1,62 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
+## version 1.1.20
+
+- New operation **Get Sync Data** (`get_sync_data`): reads the detail and the comment thread of many alerts in one call, paced under the portal GET limit and stopped at a time budget. The Sync playbook now makes this one call for the open alerts instead of one detail call and one thread call per alert, so a run no longer queues hundreds of agent round trips (runs sat in awaiting on a busy tenant). An alert whose thread was not read is skipped, never pushed against an empty thread. New Sync knob `max_alerts_per_run` (100).
+
+## version 1.1.17
+
+- **Sync no longer re-pushes comments.** The looped portal reads came back in no guaranteed order, so Sync could compare an alert's comments with another alert's thread and push the whole local thread again. Sync now matches threads and details to their alert by id. `get_comment_list` stamps `alert_uuid` on every comment it returns; Sync skips an alert whose thread carries no such id (an older connector) instead of guessing.
+- New playbook **SOCaaS - Push Comment** (off by default): sends an analyst's comment to the portal as soon as it is saved. It skips comments written by playbooks, comments carrying either sync marker, alerts that did not come from SOCaaS and text already on the portal, stops at four comments a minute per alert, and reads the portal back to confirm.
+
+## version 1.1.16
+
+- New optional configuration field **Auth Base URL (override)**: sends the token request to a mock or proxy instead of the FortiCloud token service. Empty keeps the production address.
+
+## version 1.1.14
+
+- New playbook **SOCaaS - Onboard FortiGate**: puts the address group `FSR_Blocked_IPs`, the deny policy `FSR_Deny_Blocked_IPs` and the URL filter table on a gate through its fortigatev2 configuration, creating only what is missing. It replaces the manual gate steps.
+- tools/setup_gate.py creates the gate's fortigatev2 configuration from environment variables without printing the key; tools/onboard_gate.py is the same onboarding as a command-line tool.
+
+## version 1.1.13
+
+- One playbook collection for the whole pack, "Sample - Fortinet FortiGuard SOCaaS - Ingestion and Use Cases": the four ingestion playbooks first, then the three "SOCaaS - " use cases. It replaces the two collections "Sample - ... Ingestion - 1.1.0" and "SOC Use Cases - ...". The Data Ingestion wizard still finds its templates there.
+
+## version 1.1.12
+
+- The use-case and ingestion playbooks carry their operation titles, so the designer no longer shows "undefined" on connector steps. The build now stops when a connector step compiles without a title.
+
+## version 1.1.11
+
+- tools/setup_config.py also rebinds the Data Ingestion Fetch and Sync steps whose configuration is empty or no longer exists.
+
+## version 1.1.10
+
+- A configuration with no cached token (every save clears it) now gets a token on the first action instead of failing with "Unauthorized".
+- Take Triage is active, so it shows in the alert Execute menu.
+- tools/setup_config.py binds the use-case playbooks to an agent-bound configuration.
+
+## version 1.1.7
+
+* New operation Get Alert Records (get_alert_records): the Data Ingestion Fetch reads it. It
+  lists the window and returns every alert with its FortiSOAR fields already prepared. Up to
+  enrich_limit alerts (default 150) also get their detail and comment thread read, paced under the
+  SOCaaS 100 GET/minute limit; the rest are written from their list values. A rate-limit answer
+  stops the enrichment for the run and is reported, never fails the window.
+* Alert description is an HTML card in the FortiNDR Cloud style: summary and recommendation first,
+  sized to FortiSOC's ~400-character clip, then the device, the correlations, the indicators and the
+  portal comment thread.
+* Field mapping (SOCaaS -> FortiSOC): id -> ticketID; type -> type (AlertType picklist, unknown types
+  Other / Unknown) and category (raw SOCaaS text); status -> status (Closed or Open) and closureReason
+  (Resolved, False Positive, Duplicate); closure_notes -> closureNotes; modified_date -> resolveddate on
+  closed alerts; sla -> respSlaStatus; escalation_path -> escalationReason; client_name -> subSource;
+  fc_account_id -> instanceID; created_date -> alertDetectionDate; detected_date -> firstSeen;
+  affected_endpoint, device block -> hostName, hostIP, reportingDeviceName, reportingDeviceIP,
+  deviceSerialNo, monitoredDeviceType; attachments -> attachmentNames.
+* Status and the closure fields are create-only, as before for triage, so a re-read never resets an
+  analyst's status. Fixes the status bug: closed SOCaaS alerts were written Open.
+* The separate Enrich playbook is gone (its per-alert reads moved into the op). Sync is unchanged.
+
 ## version 1.1.5
 
 * Declare pydantic in requirements.txt. On a FortiSOC tenant the health check

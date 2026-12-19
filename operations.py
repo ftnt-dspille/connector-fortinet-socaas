@@ -6,13 +6,17 @@ Copyright end
 """
 
 import json
+import time
 
 import requests
 from connectors.core.connector import get_logger, ConnectorError
 
 from .constants import (ENDPOINTS, RESOURCE_BASE, ERROR_NAMES,
                         COMMENT_MODULES, FILE_MODULES, SERVICE_REQUEST_TYPES,
-                        ALERT_UPDATE_STATUSES, RATE_LIMIT_POSTS_PER_MINUTE)
+                        ALERT_UPDATE_STATUSES, RATE_LIMIT_POSTS_PER_MINUTE,
+                        ALERT_RECORD_ENRICH_LIMIT, ALERT_RECORD_GETS_PER_MINUTE,
+                        SYNC_DATA_TIME_BUDGET)
+from .socaas_alerts import GetPacer, prepare_alert
 from .socaas_api_auth import SOCAAS
 
 logger = get_logger('fortinet-socaas')
@@ -176,6 +180,126 @@ def get_alert_details(config, params, connector_info):
         raise ConnectorError(str(err))
 
 
+def _rate_limited(err):
+    text = str(err).lower()
+    return 'rate limit' in text or 'query limit' in text
+
+
+def get_alert_records(config, params, connector_info):
+    """The alerts the Data Ingestion window writes, FortiSOAR-ready.
+
+    One list call for the window (created_date_from/created_date_to, the optional client scope),
+    then for each alert up to enrich_limit: the alert detail and its comment thread, paced under
+    the GET limit. Every record comes back with the FortiSOAR field values prepared (description
+    card, status, type, closure, device and host fields); the ingestion's Create Record maps them
+    one to one. An alert past the cap, or one whose detail call fails, is still returned from its
+    list values (enriched=false), so the window never fails on a portal hiccup. A rate-limit
+    answer stops the enrichment for the rest of the run and is reported in rate_limited.
+    """
+    try:
+        window = {
+            'created_date_from': params.get('created_date_from'),
+            'created_date_to': params.get('created_date_to'),
+            'client_uuid': params.get('client_uuid'),
+        }
+        alerts = get_alert_list(config, window, connector_info)
+        if not isinstance(alerts, list):
+            alerts = []
+        limit = params.get('enrich_limit')
+        limit = ALERT_RECORD_ENRICH_LIMIT if limit in (None, '') else int(limit)
+        pacer = GetPacer(ALERT_RECORD_GETS_PER_MINUTE)
+        records, enriched, degraded, stopped = [], 0, 0, False
+        for index, raw in enumerate(alerts):
+            detail = comments = None
+            alert_uuid = raw.get('uuid') if isinstance(raw, dict) else None
+            if alert_uuid and not stopped and index < limit:
+                try:
+                    pacer.wait()
+                    detail = get_alert_details(config, {'alert_uuid': alert_uuid}, connector_info)
+                    pacer.wait()
+                    comments = get_comment_list(config, {'module': 'alerts', 'uuid': alert_uuid}, connector_info)
+                    enriched += 1
+                except ConnectorError as err:
+                    degraded += 1
+                    detail = comments = None
+                    if _rate_limited(err):
+                        stopped = True
+                    logger.warning('get_alert_records: alert detail not read ({0})'.format(
+                        'rate limited' if stopped else 'call failed'))
+            records.append(prepare_alert(raw, detail, comments))
+        return {'alerts': records, 'count': len(records), 'enriched': enriched,
+                'degraded': degraded, 'rate_limited': stopped}
+    except ConnectorError:
+        raise
+    except Exception as err:
+        logger.exception(err)
+        raise ConnectorError(str(err))
+
+
+def get_sync_data(config, params, connector_info):
+    """Read the detail and the comment thread of many alerts in ONE call.
+
+    The Sync playbook used to loop get_alert_details and get_comment_list once per alert, which on a
+    busy tenant meant hundreds of agent round trips per run. This reads them all inside one agent
+    call, paced under the SOCaaS GET limit and stopped at time_budget seconds. Per-alert failures do
+    not fail the call: the alert is listed in failed_threads / failed_details (a missing portal alert
+    is the usual cause) and alerts not reached before the budget ended are listed in not_read. thread_read lists the alerts
+    whose thread was read in full: the caller must act only on those and skip every other alert,
+    never pushing its local comments against a thread that was not read.
+    """
+    try:
+        uuids = params.get('alert_uuids')
+        if isinstance(uuids, str):
+            uuids = [u.strip() for u in uuids.replace('\n', ',').split(',')]
+        uuids = [u for u in (uuids or []) if u]
+        if not uuids:
+            raise ConnectorError('alert_uuids is required')
+        per_minute = params.get('gets_per_minute')
+        per_minute = ALERT_RECORD_GETS_PER_MINUTE if per_minute in (None, '') else max(1, int(per_minute))
+        budget = params.get('time_budget')
+        budget = SYNC_DATA_TIME_BUDGET if budget in (None, '') else int(budget)
+        pacer = GetPacer(per_minute)
+        started = time.monotonic()
+        threads, details, thread_read, failed_threads, failed_details, not_read = [], [], [], [], [], []
+        stopped = False
+        for index, alert_uuid in enumerate(uuids):
+            if stopped or time.monotonic() - started > budget:
+                not_read.append(alert_uuid)
+                continue
+            pacer.wait()
+            try:
+                thread = get_comment_list(config, {'module': 'alerts', 'uuid': alert_uuid}, connector_info)
+                threads.extend(item for item in (thread or []) if isinstance(item, dict))
+                thread_read.append(alert_uuid)
+            except ConnectorError as err:
+                if _rate_limited(err):
+                    stopped = True
+                    not_read.append(alert_uuid)
+                    continue
+                failed_threads.append(alert_uuid)
+            pacer.wait()
+            try:
+                detail = get_alert_details(config, {'alert_uuid': alert_uuid}, connector_info)
+                if isinstance(detail, dict):
+                    details.append(detail)
+                else:
+                    failed_details.append(alert_uuid)
+            except ConnectorError as err:
+                failed_details.append(alert_uuid)
+                if _rate_limited(err):
+                    stopped = True
+        return {'threads': threads, 'details': details,
+                'thread_read': thread_read,
+                'failed_threads': failed_threads, 'failed_details': failed_details,
+                'not_read': not_read, 'requested': len(uuids),
+                'rate_limited': stopped, 'seconds': round(time.monotonic() - started, 1)}
+    except ConnectorError:
+        raise
+    except Exception as err:
+        logger.exception(err)
+        raise ConnectorError(str(err))
+
+
 def update_alert_status(config, params, connector_info):
     """Update an alert's status (and optionally its closure notes). The API
     only accepts the SOCaaS closure workflow statuses; alerts the SOCaaS team
@@ -214,7 +338,15 @@ def get_comment_list(config, params, connector_info):
         response = make_api_call(
             ENDPOINTS['comment_list'], 'GET', connector_info, config,
             params={'module': module, 'uuid': uuid})
-        return unwrap_result(response, 'get comment list')
+        thread = unwrap_result(response, 'get comment list')
+        # Stamp the alert on every comment: the playbooks that loop this call
+        # over many alerts get the results back in no guaranteed order and
+        # match them to their alert by this id.
+        if isinstance(thread, list):
+            for item in thread:
+                if isinstance(item, dict):
+                    item.setdefault('alert_uuid', uuid)
+        return thread
     except ConnectorError:
         raise
     except Exception as err:
@@ -469,6 +601,8 @@ def create_onboarding_request(config, params, connector_info):
 operations = {
     'get_alert_list': get_alert_list,
     'get_alert_details': get_alert_details,
+    'get_alert_records': get_alert_records,
+    'get_sync_data': get_sync_data,
     'update_alert_status': update_alert_status,
     'get_comment_list': get_comment_list,
     'create_comment': create_comment,

@@ -43,6 +43,10 @@ class SOCAAS:
         if self.host.endswith("/"):
             self.host = self.host.rstrip("/")
         self.refresh_token = config.get("refreshToken")
+        # Optional override of the FortiCloud token service (a lab mock or proxy).
+        # Empty keeps the production token endpoint exactly as before.
+        auth_base = (config.get("auth_base_url") or "").strip().rstrip("/")
+        self.token_url = (auth_base + "/api/v1/oauth/token/") if auth_base else FC_AUTH_TOKEN_URL
 
     def get_new_token(self):
         """Request a fresh token with the password grant."""
@@ -104,7 +108,7 @@ class SOCAAS:
         ))
         try:
             response = requests.post(
-                FC_AUTH_TOKEN_URL, data=json.dumps(data), headers=headers,
+                self.token_url, data=json.dumps(data), headers=headers,
                 verify=self.verify_ssl, timeout=60,
             )
             logger.debug("Token response status: {0}".format(response.status_code))
@@ -147,19 +151,24 @@ class SOCAAS:
         connector configuration."""
         try:
             ts_now = time()
-            if not connector_config.get('accessToken'):
-                logger.error('No access token in the connector configuration')
-                raise ConnectorError('Error occurred while connecting server: Unauthorized')
-            expires = connector_config['expiresOn']
-            if ts_now > float(expires):
-                logger.info("Token expired at {0}".format(expires))
-                if not self.refresh_token and connector_config.get('refreshToken'):
-                    self.refresh_token = connector_config['refreshToken']
-                try:
-                    token_resp = self.refresh_existing_token()
-                except Exception as err:
-                    logger.warning("Token refresh failed: {0}. Getting a new token.".format(str(err)))
+            # A saved configuration carries no token until the first grant (saving
+            # clears it), so grant one here instead of failing the first action.
+            no_token = not connector_config.get('accessToken')
+            if no_token:
+                logger.info('No access token in the connector configuration. Getting a new token.')
+            expires = connector_config.get('expiresOn') or 0
+            if no_token or ts_now > float(expires):
+                if no_token:
                     token_resp = self.get_new_token()
+                else:
+                    logger.info("Token expired at {0}".format(expires))
+                    if not self.refresh_token and connector_config.get('refreshToken'):
+                        self.refresh_token = connector_config['refreshToken']
+                    try:
+                        token_resp = self.refresh_existing_token()
+                    except Exception as err:
+                        logger.warning("Token refresh failed: {0}. Getting a new token.".format(str(err)))
+                        token_resp = self.get_new_token()
                 connector_config['accessToken'] = token_resp['accessToken']
                 connector_config['expiresOn'] = token_resp['expiresOn']
                 if token_resp.get('refreshToken'):

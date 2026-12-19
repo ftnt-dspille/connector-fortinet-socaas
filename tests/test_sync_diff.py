@@ -58,18 +58,24 @@ def _sync_vars(env, template, ctx):
     return json.loads(env.from_string(_final_expression_to_json(template)).render(**ctx))
 
 
-def _steps_ctx(alerts, threads, details, extra=None):
-    """vars context up to Build Sync Jobs, shaped the way the engine stores
-    step results (connector results as {data: ...} envelopes, find_record as
-    the bare record list)."""
+def _steps_ctx(alerts, threads, details, extra=None, unread=()):
+    """vars context up to Build Sync Jobs. The portal reads arrive as ONE get_sync_data
+    result: threads and details are given here in the old per-alert envelope shape
+    ({data: ...}) and flattened the way the operation returns them. Alerts in `unread`
+    were not read (failed, over the cap or past the time budget)."""
+    flat_threads = [c for t in threads for c in (t.get("data") or [])]
+    flat_details = [d["data"] for d in details if isinstance(d.get("data"), dict)]
+    read = [a.get("sourceId") for a in alerts if a.get("sourceId") and a.get("sourceId") not in unread]
     ctx = {
         "vars": {
             "max_files_per_run": 10,
             "max_indicators_per_note": 25,
             "steps": {
                 "Get_SOCaaS_Alerts": alerts,
-                "Get_Portal_Threads": threads,
-                "Get_Portal_Details": details,
+                "Get_Portal_Data": {"data": {
+                    "threads": flat_threads, "details": flat_details, "thread_read": read,
+                    "failed_threads": list(unread), "failed_details": [], "not_read": [],
+                }},
             },
         },
     }
@@ -139,7 +145,8 @@ THREAD = {
     "data": [
         {"content": "portal question from the SOC", "tag": "",
          "create_user": "soc-analyst@fortinet.example",
-         "created_date": "2026-12-09T00:30:00Z"},
+         "created_date": "2026-12-09T00:30:00Z",
+         "alert_uuid": "3a90b295-c110-4333-a361-469789cb5b16"},
     ]
 }
 
@@ -406,3 +413,58 @@ def test_connector_outage_fails_everything_but_never_ledgers(steps, env):
                                     "steps": {"Create_Missing_Assets": []}}})
     snap = json.loads(resolved["updates"][0]["sourcedata"])
     assert "socaas_files_failed" not in snap
+
+
+def _second_alert():
+    other = json.loads(json.dumps(ALERT))
+    other["@id"] = "/api/3/alerts/0d0d0d0d-0000-4000-8000-000000000002"
+    other["uuid"] = "0d0d0d0d-0000-4000-8000-000000000002"
+    other["sourceId"] = "9f9f9f9f-0000-4000-8000-000000000009"
+    other["comments"] = [{"content": "<p>local note on the second alert</p>"}]
+    snap = json.loads(other["sourcedata"]); snap["uuid"] = other["sourceId"]
+    other["sourcedata"] = json.dumps(snap)
+    return other
+
+
+def _detail_for(uuid):
+    d = json.loads(json.dumps(DETAIL)); d["data"]["uuid"] = uuid
+    return d
+
+
+def _thread_for(uuid, *texts):
+    return {"data": [{"content": t, "tag": "", "create_user": "u", "created_date": "2026-12-09T00:30:00Z",
+                      "alert_uuid": uuid} for t in texts]}
+
+
+def test_threads_and_details_match_their_alert_by_id_not_by_position(steps, env):
+    """The platform returns a for_each's results in no guaranteed order: the
+    second alert's thread comes back FIRST. Position stitching would compare
+    each alert with the other's thread and re-push comments already on the
+    portal; matching by id pushes nothing."""
+    a1, a2 = ALERT, _second_alert()
+    t1 = _thread_for(a1["sourceId"], "From FortiSOAR · local analyst note")
+    t2 = _thread_for(a2["sourceId"], "From FortiSOAR · local note on the second alert")
+    d1, d2 = _detail_for(a1["sourceId"]), _detail_for(a2["sourceId"])
+    jobs = _sync_vars(env, steps["Build Sync Jobs"]["vars"]["sync_jobs"],
+                      _steps_ctx([a1, a2], [t2, t1], [d2, d1]))
+    assert jobs["pushes"] == [], "a comment already on the portal was pushed again"
+    assert jobs["skipped"] == []
+
+
+def test_a_thread_without_alert_ids_skips_the_diff_instead_of_guessing(steps, env):
+    """An older connector returns comments with no alert_uuid. Guessing would
+    duplicate; the diff skips and says so."""
+    untagged = {"data": [{"content": "From FortiSOAR · local analyst note", "tag": "",
+                          "create_user": "u", "created_date": "2026-12-09T00:30:00Z"}]}
+    jobs = _sync_vars(env, steps["Build Sync Jobs"]["vars"]["sync_jobs"],
+                      _steps_ctx([ALERT], [untagged], [DETAIL]))
+    assert jobs["pushes"] == [] and jobs["skipped"] == [ALERT["sourceId"]]
+
+
+def test_unread_alert_is_skipped_not_pushed(steps, env):
+    """An open alert the one-call read did not reach (failed, over the cap, past the budget)
+    must be skipped: its local comments are never pushed against a thread that was not read."""
+    jobs = _sync_vars(env, steps["Build Sync Jobs"]["vars"]["sync_jobs"],
+                      _steps_ctx([ALERT], [], [], unread=[ALERT["sourceId"]]))
+    assert jobs["pushes"] == [] and jobs["pulls"] == []
+    assert jobs["skipped"] == [ALERT["sourceId"]]

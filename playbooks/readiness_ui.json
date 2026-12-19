@@ -1,0 +1,147 @@
+{
+  "_about": "The Playbook Control Panel's readiness checks and use cases for the SOCaaS pack. fsrpb compiles only the connector list and five check kinds, and rejects the useCase, group and fix-by-url keys, so build.py merges this document into the _readiness carrier of every Configuration step (the connectors list still comes from playbooks.yaml). Field reference: the Playbook Control Panel README, sections Readiness and Use cases. Keep every help text a plain-language why plus the fix.",
+  "useCases": [
+    {
+      "id": "ingest",
+      "label": "Ingest and sync SOCaaS alerts",
+      "summary": "Pulls the SOC's escalations into FortiSOC alerts and keeps open ones current: portal comments, status, indicators and evidence. Everything else needs this.",
+      "default": "on",
+      "requires": [],
+      "playbooks": [],
+      "schedules": [],
+      "overview": {
+        "metrics": [
+          {"label": "SOCaaS alerts in FortiSOC", "module": "alerts", "filters": [{"field": "source", "value": "Fortinet FortiGuard SOCaaS"}]},
+          {"label": "Open SOCaaS alerts", "module": "alerts", "filters": [{"field": "source", "value": "Fortinet FortiGuard SOCaaS"}, {"field": "status.itemValue", "value": "Open"}], "tone": "warn"}
+        ],
+        "steps": [
+          {"title": "Check the pull runs", "text": "Each run of the > Fortinet FortiGuard SOCaaS playbooks (Fetch, Ingest, Sync) is listed here. A failed step names itself. The newest run's time is the last pull.", "tab": "runs"},
+          {"title": "See what came in", "text": "The Records tab lists the alerts each run created or updated.", "tab": "records"}
+        ]
+      }
+    },
+    {
+      "id": "triage",
+      "label": "Take Triage",
+      "summary": "On an ingested alert: pulls the current SOCaaS detail, opens a triage task carrying the SOC's recommendation, and acknowledges the escalation on the portal.",
+      "default": "on",
+      "requires": ["ingest"],
+      "playbooks": ["SOCaaS - Take Triage"],
+      "schedules": [],
+      "overview": {
+        "steps": [
+          {"title": "Run it on an alert", "text": "Open an SOCaaS alert and choose SOCaaS - Take Triage from its Execute menu. The alert then has a triage task linked to it.", "tab": "records"},
+          {"title": "Check it ran", "text": "A run that failed names the step and the error. The portal acknowledgement is the last step.", "tab": "runs"}
+        ]
+      }
+    },
+    {
+      "id": "status",
+      "label": "Update Alert Status",
+      "summary": "Pushes the analyst's verdict to the SOCaaS portal (status and a closing note) so the SOC team sees it next to the alert.",
+      "default": "on",
+      "requires": ["ingest"],
+      "playbooks": ["SOCaaS - Update Alert Status"],
+      "schedules": [],
+      "overview": {
+        "actions": [{"playbook": "SOCaaS - Update Alert Status", "label": "Update a portal alert"}],
+        "steps": [
+          {"title": "Send a verdict", "text": "Choose the portal alert's UUID, the new status and a closing note. The note is posted to the portal with the status change.", "tab": "actions"},
+          {"title": "Read the result", "text": "The run shows the status written and the comment posted, or the portal's error.", "tab": "runs"}
+        ]
+      }
+    },
+    {
+      "id": "respond",
+      "label": "Respond on FortiGate (block URLs and public IPs)",
+      "summary": "Blocks the SOC's indicators on the FortiGate that saw the event: URL hosts and public IPs. Internal addresses are never blocked. Off until a gate is onboarded.",
+      "default": "off",
+      "requires": ["ingest"],
+      "playbooks": ["SOCaaS - Respond on FortiGate", "SOCaaS - Onboard FortiGate"],
+      "schedules": [],
+      "overview": {
+        "actions": [{"playbook": "SOCaaS - Onboard FortiGate", "label": "Onboard a FortiGate"}],
+        "steps": [
+          {"title": "Onboard each gate once", "text": "Actions tab: SOCaaS - Onboard FortiGate, with the gate's configuration name. It only adds what is missing, so running it twice is safe.", "tab": "actions"},
+          {"title": "Follow a block", "text": "Each Respond run leaves a note on the alert: what was blocked on which gate, and what was skipped (internal addresses, anything over the cap).", "tab": "runs"}
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "socaas_alerts_ingested",
+      "kind": "record_exists",
+      "label": "SOCaaS alerts have reached FortiSOC",
+      "module": "alerts",
+      "where": {"source": "Fortinet FortiGuard SOCaaS"},
+      "help": "Ingestion turns each SOCaaS escalation into one FortiSOC alert. Until the first pull has created one, Take Triage and Respond have nothing to act on. If this stays red, tick the ingestion schedule check below and look at the Runs tab for a failed pull.",
+      "fix": {"url": "#/modules/alerts"},
+      "useCase": "ingest",
+      "group": "Ingestion"
+    },
+    {
+      "id": "socaas_ingest_schedule_on",
+      "kind": "manual",
+      "label": "The SOCaaS ingestion schedule is on",
+      "help": "The schedule is created off, so nothing pulls until you turn it on: open the Data Ingestion screen, find the SOCaaS schedule and switch it on. The Runs tab then shows a run each cycle. The schedule's name carries the agent it runs on, so this widget cannot find it by name. Tick this once it runs.",
+      "useCase": "ingest",
+      "group": "Ingestion"
+    },
+    {
+      "id": "analyst_alert_grants",
+      "kind": "role_permission",
+      "label": "Analyst can read, update and execute alerts",
+      "role": "Analyst",
+      "module": "alerts",
+      "grants": ["read", "update", "execute"],
+      "help": "Take Triage, Update Alert Status and Respond on FortiGate run as the analyst who starts them. Under Users > Roles > Analyst, tick Read, Update and Execute on Alerts. Without Execute the alert's Execute menu shows no SOCaaS entries.",
+      "useCase": ["triage", "status", "respond"],
+      "group": "Permissions"
+    },
+    {
+      "id": "analyst_task_grants",
+      "kind": "role_permission",
+      "label": "Analyst can create tasks",
+      "role": "Analyst",
+      "module": "tasks",
+      "grants": ["create"],
+      "help": "Take Triage opens its triage task on the alert, as the analyst who runs it. Under Users > Roles > Analyst, tick Create on Tasks. Without it the run stops at the task step, so the alert gets no triage task and the portal acknowledgement is never sent.",
+      "useCase": "triage",
+      "group": "Permissions"
+    },
+    {
+      "id": "portal_api_user_profile",
+      "kind": "manual",
+      "label": "The portal API user has the SOCaaS API profile",
+      "help": "The connector signs in to the SOCaaS portal as the API user in the fortinet-socaas configuration. Without the profile on the portal every call is refused, and every check above goes red together. Confirm it on the portal, then tick this.",
+      "useCase": ["ingest", "triage", "status", "respond"],
+      "group": "To confirm"
+    },
+    {
+      "id": "gate_config_named_after_device",
+      "kind": "manual",
+      "label": "Each gate has a fortigatev2 configuration named after its hostname",
+      "help": "Respond finds the gate by the device hostname SOCaaS shows for the alert's asset, so the fortigatev2 configuration must carry that exact name and be bound to an agent that reaches the gate. An alert from a gate with no such configuration ends at No Gate Wired and blocks nothing. Tick this once each gate is named and reachable.",
+      "useCase": "respond",
+      "group": "Gate"
+    },
+    {
+      "id": "gate_onboarded",
+      "kind": "manual",
+      "label": "Each gate is onboarded (its block objects exist)",
+      "help": "Run SOCaaS - Onboard FortiGate once per gate (Fix runs it with the gate's configuration name, or use the Actions tab). It adds the FSR_Blocked_IPs group, the FSR_Deny_Blocked_IPs deny policy and the FSR_Blocked_URLs table only when they are missing, so running it again changes nothing. Then tick this.",
+      "fix": {"run": "SOCaaS - Onboard FortiGate"},
+      "useCase": "respond",
+      "group": "Gate"
+    },
+    {
+      "id": "doc_addresses_only",
+      "kind": "manual",
+      "label": "Respond is tested on documentation addresses only",
+      "help": "Respond blocks on the real gate. Until a block on a real address is wanted, test only with documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Never test with a customer's address. Tick this once you agree to it.",
+      "useCase": "respond",
+      "group": "To confirm"
+    }
+  ]
+}
