@@ -365,6 +365,7 @@ class AlertDetail(_Out):
     modified_date: Optional[str] = None
     detected_date: Optional[str] = None
     escalation_date: Optional[str] = None
+    fc_account_id: Optional[int] = None
     events: List[Any] = []
     indicators: List[Any] = []
     assets: List[Any] = []
@@ -423,8 +424,36 @@ class AttachmentRecord(_Out):
     alerts: List[Any] = []
 
 
+class SRTimeline(_Out):
+    """Onboarding timeline of a service request (the portal's own milestone dates)."""
+    status: Optional[str] = None
+    onboarding_requested_on: Optional[str] = None
+    device_onboarding_on: Optional[str] = None
+    log_collection_on: Optional[str] = None
+    log_analysis_on: Optional[str] = None
+    onboarding_completed_on: Optional[str] = None
+
+
+class SRAttachment(_Out):
+    portal_uuid: Optional[str] = None
+    fsr_uuid: Optional[str] = None
+    name: Optional[str] = None
+    description: Optional[str] = None
+    created_date: Optional[str] = None
+    file: Optional[FileRef] = None
+
+
 class ServiceRequest(_Out):
+    """A service request. The detail response carries created_user, attachments and timeline and no uuid;
+    the list carries the four FortiCloud account fields."""
     uuid: Optional[str] = None
+    created_user: Optional[str] = None
+    attachments: List[SRAttachment] = []
+    timeline: Optional[SRTimeline] = None
+    fc_account_id: Optional[int] = None
+    fc_client_name: Optional[str] = None
+    mssp_account_id: Optional[int] = None
+    self_fc_account_id: Optional[int] = None
     id: Optional[int] = None
     portal_uuid: Optional[str] = None
     fsr_uuid: Optional[str] = None
