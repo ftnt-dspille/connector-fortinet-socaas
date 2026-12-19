@@ -1,6 +1,6 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
-## version 1.1.19
+## version 1.1.20
 
 - New operation **Get Sync Data** (`get_sync_data`): reads the detail and the comment thread of many alerts in one call, paced under the portal GET limit and stopped at a time budget. The Sync playbook now makes this one call for the open alerts instead of one detail call and one thread call per alert, so a run no longer queues hundreds of agent round trips (runs sat in awaiting on a busy tenant). An alert whose thread was not read is skipped, never pushed against an empty thread. New Sync knob `max_alerts_per_run` (100).
 

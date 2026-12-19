@@ -414,8 +414,8 @@ whatever moved:
 
 **FortiSOAR to portal**: analyst comments written on the alert are pushed to
 the portal, each led by a *From FortiSOAR* attribution line. (The portal
-does not store comment tags — a non-empty `tag` is rejected with
-InvalidRequest — so the attribution rides in the text.)
+does not store comment tags  -  a non-empty `tag` is rejected with
+InvalidRequest  -  so the attribution rides in the text.)
 
 Loop prevention is three-sided, so the feed never ping-pongs: pulled
 comments skip anything carrying the *From FortiSOAR* attribution (those are

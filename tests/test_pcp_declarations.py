@@ -177,7 +177,7 @@ def test_setup_doc_is_public_clean_and_walks_through_each_declared_item():
     for ip in re.findall(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", text):
         assert ip.startswith(DOC_RANGES), "non-documentation address in setup.md: " + ip
     assert not re.search(r"\b20\d\d-\d\d-\d\d\b", text), "setup.md carries a date"
-    assert not re.search(r"txph58|svc0|dspille|Dunder|\.lab\b", text, re.I), "lab name in setup.md"
+    assert not re.search(r"\.lab\b|\.local\b|\.internal\b", text, re.I), "lab name in setup.md"
     ui = _ui()
     for item in [c["label"] for c in ui["checks"]] + [u["label"] for u in ui["useCases"]]:
         assert item in text, "setup.md does not walk through: " + item

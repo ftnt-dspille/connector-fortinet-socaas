@@ -6,9 +6,9 @@
   </defs>
   <rect id="darkbg" x="0" y="0" width="100%" height="100%" rx="14" fill="#16171b"/>
 
-  <!-- FortiSOAR container -->
+  <!-- FortiSOC container -->
   <rect x="336" y="56" width="240" height="270" rx="12" fill="#24262d" stroke="#4b4e5a" stroke-width="1.5"/>
-  <text x="456" y="80" font-size="15" font-weight="600" text-anchor="middle" fill="#f2f2f5">FortiSOAR</text>
+  <text x="456" y="80" font-size="15" font-weight="600" text-anchor="middle" fill="#f2f2f5">FortiSOC</text>
 
   <!-- boxes -->
   <g stroke-width="1.5">
@@ -51,21 +51,21 @@
     <text x="752" y="225" font-size="11" fill="#ff9a8a">blocks where traffic flows</text>
   </g>
 
-  <!-- SOCaaS -> FortiSOAR: escalated alerts -->
+  <!-- SOCaaS -> FortiSOC: escalated alerts -->
   <text x="276" y="142" font-size="11" fill="#d6d6dc" text-anchor="middle">escalated alerts</text>
   <line x1="220" y1="156" x2="332" y2="156" stroke="#9a9aa6" stroke-width="1.6" marker-end="url(#arr)"/>
 
-  <!-- FortiSOAR <-> SOCaaS: hourly sync (double-headed) -->
+  <!-- FortiSOC <-> SOCaaS: hourly sync (double-headed) -->
   <line x1="332" y1="236" x2="224" y2="236" stroke="#9a9aa6" stroke-width="1.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
   <text x="276" y="222" font-size="11" fill="#d6d6dc" text-anchor="middle">hourly sync</text>
   <text x="276" y="254" font-size="11" fill="#d6d6dc" text-anchor="middle">(both ways)</text>
 
-  <!-- FortiSOAR -> SOCaaS: verdicts and comments -->
+  <!-- FortiSOC -> SOCaaS: verdicts and comments -->
   <line x1="332" y1="296" x2="224" y2="296" stroke="#9a9aa6" stroke-width="1.6" marker-end="url(#arr)"/>
   <text x="276" y="280" font-size="11" fill="#d6d6dc" text-anchor="middle">verdicts ·</text>
   <text x="276" y="314" font-size="11" fill="#d6d6dc" text-anchor="middle">comments</text>
 
-  <!-- FortiSOAR -> gate: containment -->
+  <!-- FortiSOC -> gate: containment -->
   <line x1="576" y1="240" x2="650" y2="240" stroke="#9a9aa6" stroke-width="1.6" marker-end="url(#arr)"/>
   <text x="613" y="228" font-size="11" fill="#d6d6dc" text-anchor="middle">blocks the</text>
   <text x="613" y="258" font-size="11" fill="#d6d6dc" text-anchor="middle">indicators</text>
@@ -74,7 +74,7 @@
   <g font-size="12" fill="#d6d6dc">
     <rect x="24" y="334" width="912" height="64" rx="8" fill="#24262d" stroke="#4b4e5a"/>
     <text x="40" y="352">One integration, two halves: the ingestion collection keeps the records true to the portal; the use-case playbooks act on them.</text>
-    <text x="40" y="369">Closures and drift flow portal → FortiSOAR through Sync; verdicts and comments flow back through the playbooks.</text>
-    <text x="40" y="386">Sync also mirrors the SOC's portal replies onto the alert, so the FortiSOAR thread stays the whole conversation.</text>
+    <text x="40" y="369">Closures and drift flow portal → FortiSOC through Sync; verdicts and comments flow back through the playbooks.</text>
+    <text x="40" y="386">Sync also mirrors the SOC's portal replies onto the alert, so the FortiSOC thread stays the whole conversation.</text>
   </g>
 </svg>

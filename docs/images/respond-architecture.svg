@@ -70,6 +70,6 @@
     <rect x="24" y="336" width="912" height="44" rx="8" fill="#24262d" stroke="#4b4e5a"/>
     <text x="40" y="354" font-weight="600">One playbook, many gates.</text>
     <text x="228" y="354">The alert's SOCaaS asset names the device; the fortigatev2 configuration named after that device carries the block.</text>
-    <text x="40" y="371">Internal (RFC1918) addresses are never blocked — they are reported in the receipt instead. No configuration for the device: the run ends with a note, not a half-applied block.</text>
+    <text x="40" y="371">Internal (RFC1918) addresses are never blocked  -  they are reported in the receipt instead. No configuration for the device: the run ends with a note, not a half-applied block.</text>
   </g>
 </svg>
