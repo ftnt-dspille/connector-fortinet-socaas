@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, List, Literal, Optional
+from typing import Any, List, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, TypeAdapter
 
@@ -85,6 +85,13 @@ class AlertListIn(ClientScopeIn):
 class AlertRecordsIn(AlertListIn):
     """The ingestion window: the list scope plus the per-run enrichment cap (0 = list values only)."""
     enrich_limit: Optional[int] = Field(default=None, ge=0, le=1000)
+
+
+class SyncDataIn(_In):
+    """get_sync_data: the alerts to read (a list, or comma separated text) and the pacing."""
+    alert_uuids: Union[List[str], str]
+    gets_per_minute: Optional[int] = Field(default=None, ge=1, le=100)
+    time_budget: Optional[int] = None
 
 
 class AlertUuidIn(_In):
@@ -309,6 +316,19 @@ class AlertRecordsOut(_Out):
     rate_limited: Optional[bool] = None
 
 
+class SyncDataOut(_Out):
+    """get_sync_data: flat comment threads and alert details, and which alerts were (not) read."""
+    threads: List[Comment] = []
+    details: List[AlertDetail] = []
+    thread_read: List[str] = []
+    failed_threads: List[str] = []
+    failed_details: List[str] = []
+    not_read: List[str] = []
+    requested: Optional[int] = None
+    rate_limited: Optional[bool] = None
+    seconds: Optional[float] = None
+
+
 class FileRef(_Out):
     """A file reference as SOCaaS embeds it in attachments and reports."""
     portal_uuid: Optional[str] = None
@@ -457,6 +477,7 @@ OPERATION_MODELS: dict = {
     "get_alert_list": (AlertListIn, AlertResponse),
     "get_alert_details": (AlertUuidIn, AlertDetail),
     "get_alert_records": (AlertRecordsIn, AlertRecordsOut),
+    "get_sync_data": (SyncDataIn, SyncDataOut),
     "update_alert_status": (AlertStatusUpdateIn, Ack),
     "get_comment_list": (CommentModuleIn, Comment),
     "create_comment": (CommentCreateIn, Comment),

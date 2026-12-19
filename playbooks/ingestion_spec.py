@@ -251,6 +251,7 @@ FETCH_PARAMS = {
 SYNC_MAX_FILES_PER_RUN = 10
 SYNC_MAX_INDICATORS_PER_NOTE = 25
 SYNC_MAX_FILE_ATTEMPTS = 3
+SYNC_MAX_ALERTS_PER_RUN = 100
 
 _SYNC_STATUS_DISPLAY = (
     "((a.status.itemValue if a.status is mapping else a.status) | default('', true) | string)"
@@ -266,8 +267,10 @@ _SYNC_STATUS_DISPLAY = (
 # snapshot (the enriched draft Ingest wrote) is the dedup for all of it.
 BUILD_SYNC_JOBS = (
     "{%- set alerts = vars.steps.Get_SOCaaS_Alerts | default([], true) -%}"
-    "{%- set threads = vars.steps.Get_Portal_Threads | default([], true) -%}"
-    "{%- set details = vars.steps.Get_Portal_Details | default([], true) -%}"
+    "{%- set portal = (vars.steps.Get_Portal_Data | default({}, true)).data | default({}, true) -%}"
+    "{%- set threads = portal.threads | default([], true) -%}"
+    "{%- set details = portal.details | default([], true) -%}"
+    "{%- set thread_read = portal.thread_read | default([], true) -%}"
     "{%- set pulls = [] -%}"
     "{%- set pushes = [] -%}"
     "{%- set updates = [] -%}"
@@ -279,22 +282,22 @@ BUILD_SYNC_JOBS = (
     "{%- set skipped = [] -%}"
     "{%- set opens = [] -%}"
     "{%- set untagged = [] -%}"
-    "{%- for t in threads %}{% for c in (t.data | default([], true)) %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == '' %}{% set _ = untagged.append(1) %}{% endif %}{% endfor %}{% endfor -%}"
+    "{%- for c in threads %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == '' %}{% set _ = untagged.append(1) %}{% endif %}{% endfor -%}"
     "{%- for a in alerts -%}"
     "{%- set disp = " + _SYNC_STATUS_DISPLAY + " -%}"
     "{%- set disp = ('' if disp.startswith('/') else disp) -%}"
     "{%- if (not disp) or ((disp | lower) == 'open') -%}"
     "{%- set _ = opens.append(1) -%}"
     "{%- set thread = [] -%}"
-    "{%- for t in threads %}{% for c in (t.data | default([], true)) %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = thread.append(c) %}{% endif %}{% endfor %}{% endfor -%}"
+    "{%- for c in threads %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = thread.append(c) %}{% endif %}{% endfor -%}"
     "{%- set det = {} -%}"
-    "{%- for d in details %}{% if d.data is mapping and (d.data.uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = det.update(d.data) %}{% endif %}{% endfor -%}"
+    "{%- for d in details %}{% if d is mapping and (d.uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = det.update(d) %}{% endif %}{% endfor -%}"
     "{%- set local = a.comments | default([], true) -%}"
     "{%- set bad = [] -%}"
     "{%- for l in local %}{% if l is not mapping or l.content is not defined %}{% set _ = bad.append(l) %}{% endif %}{% endfor -%}"
     "{%- set texts = [] -%}"
     "{%- for c in thread %}{% set _ = texts.append(c.content | default('', true) | striptags | trim) %}{% endfor -%}"
-    "{%- if bad or untagged -%}"
+    "{%- if bad or untagged or ((a.sourceId | default('', true) | string) not in thread_read) -%}"
     "{%- set _ = skipped.append(a.sourceId | default('', true) | string) -%}"
     "{%- else -%}"
     "{%- for c in thread -%}"
@@ -620,54 +623,41 @@ SYNC_STEPS = [
                    "until someone clears it from the snapshot).",
         "vars": {"max_files_per_run": SYNC_MAX_FILES_PER_RUN,
                  "max_indicators_per_note": SYNC_MAX_INDICATORS_PER_NOTE,
-                 "max_file_attempts": SYNC_MAX_FILE_ATTEMPTS},
-        "next": "Get Portal Threads",
+                 "max_file_attempts": SYNC_MAX_FILE_ATTEMPTS,
+                 "max_alerts_per_run": SYNC_MAX_ALERTS_PER_RUN},
+        "next": "Get Portal Data",
     },
     {
-        "name": "Get Portal Threads",
+        "name": "Get Portal Data",
         "type": "connector",
         "connector": "fortinet-socaas",
-        "operation": "get_comment_list",
+        "operation": "get_sync_data",
         "config": "",
-        "comment": "One GET per alert, in the same order as Get SOCaaS Alerts, so the later "
-                   "steps stitch the two lists back together by position. No ignore_errors ON "
-                   "PURPOSE: the local-vs-portal comparison IS the loop prevention - running "
-                   "with an empty thread for one alert would re-push that alert's whole local "
-                   "thread as duplicates. A failed run is the safe failure; the next schedule "
-                   "run picks the window back up.",
-        "params": {"module": "alerts", "uuid": "{{ vars.item }}"},
-        "for_each": {
-            "item": "{{ vars.steps.Get_SOCaaS_Alerts | map(attribute='sourceId') | list }}",
-            "condition": "",
-        },
-        "mock_result": [{
-            "content": "comment from the SOCaaS portal",
-            "tag": "",
-            "create_user": "soc-analyst@fortinet.example",
-            "created_date": "2026-03-06T19:39:55.411706Z",
-            "alert_uuid": "3a90b295-c110-4333-a361-469789cb5b16",
-        }],
-        "next": "Get Portal Details",
-    },
-    {
-        "name": "Get Portal Details",
-        "type": "connector",
-        "connector": "fortinet-socaas",
-        "operation": "get_alert_details",
-        "config": "",
-        "comment": "One GET per alert: the detail the whole non-comment diff reads (status, "
-                   "severity, name, indicators, attachments, assets). ignore_errors ON "
-                   "PURPOSE, and the asymmetry with Get Portal Threads is deliberate: a "
-                   "missed thread would corrupt the push dedup (duplicates), while a missed "
-                   "detail only means no drift check for that alert this round.",
-        "params": {"alert_uuid": "{{ vars.item }}"},
-        "for_each": {
-            "item": "{{ vars.steps.Get_SOCaaS_Alerts | map(attribute='sourceId') | list }}",
-            "condition": "",
-        },
-        "ignore_errors": True,
+        "comment": "ONE agent call reads the detail and the comment thread of every OPEN alert "
+                   "(at most max_alerts_per_run, paced under the portal GET limit). It replaces "
+                   "two loops of one call per alert, which on a busy tenant meant hundreds of "
+                   "queued agent round trips and runs that sat in awaiting. Closed alerts are "
+                   "not read at all. An alert whose thread could not be read, or that the time "
+                   "budget did not reach, is listed in failed_threads / not_read and Build Sync "
+                   "Jobs SKIPS it: the local-vs-portal comparison is the loop prevention, so an "
+                   "alert is never pushed against an empty thread (only alerts in thread_read are diffed). A missing portal alert only "
+                   "costs its drift check (failed_details).",
+        "params": {"alert_uuids": "{%- set out = [] -%}"
+                                  "{%- for a in vars.steps.Get_SOCaaS_Alerts -%}"
+                                  "{%- set d = " + _SYNC_STATUS_DISPLAY + " -%}"
+                                  "{%- set d = ('' if d.startswith('/') else d) -%}"
+                                  "{%- if (not d) or ((d | lower) == 'open') -%}{%- set _ = out.append(a.sourceId) -%}{%- endif -%}"
+                                  "{%- endfor -%}"
+                                  "{{ out[:vars.max_alerts_per_run] | join(',') }}"},
         "mock_result": {
-            "data": {
+            "threads": [{
+                "content": "comment from the SOCaaS portal",
+                "tag": "",
+                "create_user": "soc-analyst@fortinet.example",
+                "created_date": "2026-03-06T19:39:55.411706Z",
+                "alert_uuid": "3a90b295-c110-4333-a361-469789cb5b16",
+            }],
+            "details": [{
                 "uuid": "3a90b295-c110-4333-a361-469789cb5b16",
                 "id": 43871,
                 "name": "Sample SOCaaS alert",
@@ -688,7 +678,10 @@ SYNC_STEPS = [
                 "forensic_analysis": [],
                 "attachments": [{"portal_uuid": "att-0001", "filename": "evidence.zip"}],
                 "alerts": [],
-            }
+            }],
+            "thread_read": ["3a90b295-c110-4333-a361-469789cb5b16"],
+            "failed_threads": [], "failed_details": [], "not_read": [],
+            "requested": 1, "rate_limited": False, "seconds": 0.4,
         },
         "next": "Build Sync Jobs",
     },

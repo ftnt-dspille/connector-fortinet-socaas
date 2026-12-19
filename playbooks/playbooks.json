@@ -33,7 +33,7 @@
             "overrideIfNoMatch"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797637610,
+          "lastModifyDate": 1797681852,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/f4827d82-3717-55a3-a909-b7277506b2d5",
@@ -254,7 +254,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797637610,
+          "lastModifyDate": 1797681852,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/dc183e98-f40e-5667-85a4-954002513ff4",
@@ -375,7 +375,7 @@
                   "enrich_limit": "150"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"alerts\": [\n      {\n        \"uuid\": \"00000000-0000-4000-8000-000000000001\",\n        \"id\": 40001,\n        \"name\": \"Device(s) stopped sending logs to SOCaaS (preview)\",\n        \"severity\": \"High\",\n        \"type\": \"Logging\",\n        \"status\": \"Closed (Resolved)\",\n        \"sla\": \"Met\",\n        \"description\": \"<div style=\\\"font-family:inherit;font-size:14px;line-height:1.4;border-left:4px solid #f0762a;padding:4px 0 4px 14px\\\"><div style=\\\"font-size:16px;font-weight:700\\\">Device(s) stopped sending logs to SOCaaS (preview)</div><div style=\\\"margin-top:6px\\\"><span style=\\\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:#f0762a;color:#fff;border:1px solid #f0762a\\\">High</span><span style=\\\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:rgba(128,140,160,.16);border:1px solid rgba(128,140,160,.35)\\\">Closed</span><span style=\\\"display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:999px;font-size:12px;font-weight:600;background:rgba(128,140,160,.16);border:1px solid rgba(128,140,160,.35)\\\">Logging</span></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">Summary</div><div style=\\\"font-size:13px\\\">Fortinet SOC has detected Device Logging Issue for the sample device.</div></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">Recommendation</div><div style=\\\"font-size:13px\\\">Please, identify the affected device(s). Resolve the issue to resume monitoring.</div></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">Details</div><table style=\\\"border:0;border-collapse:collapse;font-size:13px\\\"><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Device</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">FGT_Sample | 198.51.100.10 | FortiGate-VM64 | serial FGVMSAMPLE000001</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Client</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">sample-client@sample.invalid</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Escalation path</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">CSE_Sample_Escalation Path</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">SLA</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">Met</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Created (UTC)</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">2026-01-01 00:00:00</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Detected (UTC)</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">2026-01-01 00:00:00</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Escalated (UTC)</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">2026-01-01 00:05:00</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Correlated</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">1 event(s), 1 indicator(s), 1 asset(s), 1 endpoint(s), 0 attachment(s)</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">Closure notes</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">resolved</td></tr><tr><td style=\\\"border:0;padding:4px 14px 4px 0;white-space:nowrap;vertical-align:top;opacity:.7\\\">SOCaaS alert</td><td style=\\\"border:0;padding:4px 0;vertical-align:top;word-break:break-word\\\">#40001</td></tr></table></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">Indicators (1)</div><div style=\\\"font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:12px\\\">198.51.100.10 (ip)</div></div><div style=\\\"margin-top:10px\\\"><div style=\\\"margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7\\\">SOCaaS comments (1)</div><div style=\\\"font-size:13px\\\"><div style=\\\"margin:0 0 6px 0\\\"><b>soc-analyst@fortinet.example @ 2026-01-01 00:10:00</b><br>comment from the SOCaaS portal</div></div></div></div>\",\n        \"closure_notes\": \"resolved\",\n        \"analysis_recommendation\": \"The logging status for the device mentioned below is down: \\r\\n\\r\\n Device Name FGT_Sample IP Address 198.51.100.10 Device Platform FortiGate-VM64 Serial Number FGVMSAMPLE000001 Please, identify the affected device(s). Resolve the issue to resume monitoring..\",\n        \"escalation_path\": \"CSE_Sample_Escalation Path\",\n        \"affected_endpoint\": \"FGVMSAMPLE000001\",\n        \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n        \"client_name\": \"sample-client@sample.invalid\",\n        \"fc_account_id\": 100001,\n        \"fc_client_name\": \"\",\n        \"created_date\": \"2026-01-01T00:00:00Z\",\n        \"modified_date\": \"2026-01-02T00:00:00Z\",\n        \"self_fc_account_id\": 100001,\n        \"mssp_fc_account_id\": 100001,\n        \"socaas_description\": \"Fortinet SOC has detected Device Logging Issue for the sample device.\",\n        \"alert_status\": \"Closed\",\n        \"alert_type\": \"Logging\",\n        \"alert_closure_reason\": \"Resolved\",\n        \"alert_sla\": \"Met\",\n        \"sourceTool\": \"FortiGuard SOCaaS\",\n        \"ticketID\": \"40001\",\n        \"category\": \"Logging\",\n        \"subSource\": \"sample-client@sample.invalid\",\n        \"instanceID\": \"100001\",\n        \"escalationReason\": \"CSE_Sample_Escalation Path\",\n        \"alertDetectionDate\": 1767225600,\n        \"firstSeen\": 1767225600,\n        \"resolveddate\": 1767312000,\n        \"closureNotes\": \"resolved\",\n        \"attachmentNames\": \"\",\n        \"socaas_enriched\": true,\n        \"socaas_events\": [\n          {\n            \"uuid\": \"evt-1\",\n            \"type\": \"Logging\"\n          }\n        ],\n        \"socaas_indicators\": [\n          {\n            \"value\": \"198.51.100.10\",\n            \"type\": \"ip\"\n          }\n        ],\n        \"socaas_assets\": [\n          {\n            \"name\": \"sample-asset\"\n          }\n        ],\n        \"socaas_endpoints\": [\n          {\n            \"name\": \"sample-endpoint\"\n          }\n        ],\n        \"socaas_forensics\": [],\n        \"socaas_attachments\": [],\n        \"socaas_detected_date\": \"2026-01-01T00:00:00Z\",\n        \"socaas_escalation_date\": \"2026-01-01T00:05:00Z\",\n        \"socaas_comments\": [\n          {\n            \"content\": \"comment from the SOCaaS portal\",\n            \"tag\": \"\",\n            \"create_user\": \"soc-analyst@fortinet.example\",\n            \"created_date\": \"2026-01-01T00:10:00.000000Z\"\n          }\n        ],\n        \"socaas_last_comment_date\": \"2026-01-01T00:10:00.000000Z\",\n        \"hostName\": \"FGT_Sample\",\n        \"hostIP\": \"198.51.100.10\",\n        \"deviceSerialNo\": \"FGVMSAMPLE000001\",\n        \"reportingDeviceName\": \"FGT_Sample\",\n        \"reportingDeviceIP\": \"198.51.100.10\",\n        \"monitoredDeviceType\": \"FortiGate-VM64\"\n      }\n    ]\n  }\n}\n",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Records",
                 "step_variables": [],
@@ -669,7 +669,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797637610,
+          "lastModifyDate": 1797681852,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/f2b6200d-9fd7-5949-8d7f-fc99d48bb889",
@@ -1027,7 +1027,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797637610,
+          "lastModifyDate": 1797681852,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/1433bee1-7466-5b4b-ba28-3614d46681e9",
@@ -1094,7 +1094,8 @@
               "arguments": {
                 "max_files_per_run": 10,
                 "max_indicators_per_note": 25,
-                "max_file_attempts": 3
+                "max_file_attempts": 3,
+                "max_alerts_per_run": 100
               },
               "status": null,
               "top": "380",
@@ -1105,75 +1106,38 @@
             },
             {
               "@type": "WorkflowStep",
-              "name": "Get Portal Threads",
+              "name": "Get Portal Data",
               "description": null,
               "arguments": {
                 "connector": "fortinet-socaas",
-                "operation": "get_comment_list",
+                "operation": "get_sync_data",
                 "config": "",
                 "params": {
-                  "module": "alerts",
-                  "uuid": "{{ vars.item }}"
+                  "alert_uuids": "{%- set out = [] -%}{%- for a in vars.steps.Get_SOCaaS_Alerts -%}{%- set d = ((a.status.itemValue if a.status is mapping else a.status) | default('', true) | string) -%}{%- set d = ('' if d.startswith('/') else d) -%}{%- if (not d) or ((d | lower) == 'open') -%}{%- set _ = out.append(a.sourceId) -%}{%- endif -%}{%- endfor -%}{{ out[:vars.max_alerts_per_run] | join(',') }}"
                 },
-                "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\",\n    \"alert_uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\"\n  }\n]",
-                "version": "1.1.17",
+                "mock_result": "{\n  \"threads\": [\n    {\n      \"content\": \"comment from the SOCaaS portal\",\n      \"tag\": \"\",\n      \"create_user\": \"soc-analyst@fortinet.example\",\n      \"created_date\": \"2026-03-06T19:39:55.411706Z\",\n      \"alert_uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\"\n    }\n  ],\n  \"details\": [\n    {\n      \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n      \"id\": 43871,\n      \"name\": \"Sample SOCaaS alert\",\n      \"status\": \"Confirmed\",\n      \"severity\": \"High\",\n      \"sla\": \"Met\",\n      \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n      \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n      \"client_name\": \"sample-client@sample.invalid\",\n      \"detected_date\": \"2026-01-01T00:00:00Z\",\n      \"escalation_date\": \"2026-01-01T00:05:00Z\",\n      \"modified_date\": \"2026-01-01T00:05:00Z\",\n      \"events\": [\n        {\n          \"uuid\": \"evt-1\",\n          \"type\": \"IPS\"\n        }\n      ],\n      \"indicators\": [\n        {\n          \"value\": \"203.0.113.9\",\n          \"type\": \"ip\"\n        }\n      ],\n      \"assets\": [\n        {\n          \"name\": \"sample-asset\"\n        }\n      ],\n      \"endpoints\": [\n        {\n          \"name\": \"sample-endpoint\"\n        }\n      ],\n      \"event_users\": [],\n      \"forensic_analysis\": [],\n      \"attachments\": [\n        {\n          \"portal_uuid\": \"att-0001\",\n          \"filename\": \"evidence.zip\"\n        }\n      ],\n      \"alerts\": []\n    }\n  ],\n  \"thread_read\": [\n    \"3a90b295-c110-4333-a361-469789cb5b16\"\n  ],\n  \"failed_threads\": [],\n  \"failed_details\": [],\n  \"not_read\": [],\n  \"requested\": 1,\n  \"rate_limited\": false,\n  \"seconds\": 0.4\n}",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
-                "operationTitle": "Get Comment List",
+                "operationTitle": "Get Sync Data",
                 "step_variables": [],
-                "pickFromTenant": false,
-                "for_each": {
-                  "item": "{{ vars.steps.Get_SOCaaS_Alerts | map(attribute='sourceId') | list }}",
-                  "parallel": false,
-                  "condition": ""
-                }
+                "pickFromTenant": false
               },
               "status": null,
               "top": "510",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "1d1424bc-8817-5eb3-a093-9891d0c2d3d2"
-            },
-            {
-              "@type": "WorkflowStep",
-              "name": "Get Portal Details",
-              "description": null,
-              "arguments": {
-                "connector": "fortinet-socaas",
-                "operation": "get_alert_details",
-                "config": "",
-                "params": {
-                  "alert_uuid": "{{ vars.item }}"
-                },
-                "ignore_errors": true,
-                "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"id\": 43871,\n    \"name\": \"Sample SOCaaS alert\",\n    \"status\": \"Confirmed\",\n    \"severity\": \"High\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n    \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"modified_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"IPS\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"name\": \"sample-asset\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [\n      {\n        \"portal_uuid\": \"att-0001\",\n        \"filename\": \"evidence.zip\"\n      }\n    ],\n    \"alerts\": []\n  }\n}",
-                "version": "1.1.17",
-                "name": "Fortinet FortiGuard SOCaaS",
-                "operationTitle": "Get Alert Details",
-                "step_variables": [],
-                "pickFromTenant": false,
-                "for_each": {
-                  "item": "{{ vars.steps.Get_SOCaaS_Alerts | map(attribute='sourceId') | list }}",
-                  "parallel": false,
-                  "condition": ""
-                }
-              },
-              "status": null,
-              "top": "640",
-              "left": "200",
-              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
-              "group": null,
-              "uuid": "e08a0ad8-ea4c-5cf2-9bba-f6e5485dafdf"
+              "uuid": "1f8adb8d-c06f-5ed1-9b39-03cfdd441e23"
             },
             {
               "@type": "WorkflowStep",
               "name": "Build Sync Jobs",
               "description": null,
               "arguments": {
-                "sync_jobs": "{%- set alerts = vars.steps.Get_SOCaaS_Alerts | default([], true) -%}{%- set threads = vars.steps.Get_Portal_Threads | default([], true) -%}{%- set details = vars.steps.Get_Portal_Details | default([], true) -%}{%- set pulls = [] -%}{%- set pushes = [] -%}{%- set updates = [] -%}{%- set file_jobs = [] -%}{%- set pending_files = [] -%}{%- set dead_files = [] -%}{%- set asset_pairs = [] -%}{%- set asset_names = [] -%}{%- set skipped = [] -%}{%- set opens = [] -%}{%- set untagged = [] -%}{%- for t in threads %}{% for c in (t.data | default([], true)) %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == '' %}{% set _ = untagged.append(1) %}{% endif %}{% endfor %}{% endfor -%}{%- for a in alerts -%}{%- set disp = ((a.status.itemValue if a.status is mapping else a.status) | default('', true) | string) -%}{%- set disp = ('' if disp.startswith('/') else disp) -%}{%- if (not disp) or ((disp | lower) == 'open') -%}{%- set _ = opens.append(1) -%}{%- set thread = [] -%}{%- for t in threads %}{% for c in (t.data | default([], true)) %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = thread.append(c) %}{% endif %}{% endfor %}{% endfor -%}{%- set det = {} -%}{%- for d in details %}{% if d.data is mapping and (d.data.uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = det.update(d.data) %}{% endif %}{% endfor -%}{%- set local = a.comments | default([], true) -%}{%- set bad = [] -%}{%- for l in local %}{% if l is not mapping or l.content is not defined %}{% set _ = bad.append(l) %}{% endif %}{% endfor -%}{%- set texts = [] -%}{%- for c in thread %}{% set _ = texts.append(c.content | default('', true) | striptags | trim) %}{% endfor -%}{%- if bad or untagged -%}{%- set _ = skipped.append(a.sourceId | default('', true) | string) -%}{%- else -%}{%- for c in thread -%}{%- set ctext = c.content | default('', true) | striptags | trim -%}{%- if 'From FortiSOAR \u00b7' not in ctext and ctext | length > 0 -%}{%- set marker = 'Synced from SOCaaS \u00b7 ' ~ (c.create_user | default('unknown', true) | string) ~ ' \u00b7 ' ~ (c.created_date | default('', true) | string) -%}{%- set seen = [] -%}{%- for l in local %}{% if marker in (l.content | default('', true) | string) %}{% set _ = seen.append(l) %}{% endif %}{% endfor -%}{%- if not seen -%}{%- set _ = pulls.append({'alert_iri': a['@id'], 'content': '<p><em>' ~ (marker | e) ~ '</em></p><p>' ~ (ctext | e) ~ '</p>'}) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- for l in local -%}{%- set lraw = l.content | default('', true) | string -%}{%- set ltext = lraw | striptags | trim -%}{%- set pushed = [] -%}{%- for t in texts %}{% if ltext | length > 0 and (('From FortiSOAR \u00b7 ' ~ ltext) in t) %}{% set _ = pushed.append(t) %}{% endif %}{% endfor -%}{%- if 'Synced from SOCaaS \u00b7 ' not in lraw and ltext | length > 0 and not pushed -%}{%- set _ = pushes.append({'portal_uuid': a.sourceId | default('', true) | string, 'content': 'From FortiSOAR \u00b7 ' ~ ltext}) -%}{%- endif -%}{%- endfor -%}{%- if det -%}{%- set snap = {} -%}{%- set raw = a.sourcedata | default('', true) | string -%}{%- if raw.startswith('{') %}{% set snap = raw | from_json | default({}, true) %}{% endif -%}{%- set merged = {} -%}{%- set _ = merged.update(snap) -%}{%- set _ = merged.update(det) -%}{%- set _ = merged.update({'socaas_events': det.events | default([], true), 'socaas_indicators': det.indicators | default([], true), 'socaas_assets': det.assets | default([], true), 'socaas_endpoints': det.endpoints | default([], true), 'socaas_forensics': det.forensic_analysis | default([], true), 'socaas_attachments': det.attachments | default([], true), 'socaas_detected_date': det.detected_date | default('', true), 'socaas_escalation_date': det.escalation_date | default('', true), 'socaas_comments': thread, 'socaas_last_comment_date': ((thread | map(attribute='created_date') | list | max) if thread else '')}) -%}{%- set flags = [] -%}{%- set oldstat = snap.status | default('', true) | string -%}{%- set newstat = det.status | default('', true) | string -%}{%- if oldstat and newstat and ((oldstat | lower) != (newstat | lower)) -%}{%- set _ = pulls.append({'alert_iri': a['@id'], 'content': '<p><em>Synced from SOCaaS \u00b7 status sync \u00b7 ' ~ (det.modified_date | default('', true) | string | e) ~ '</em></p><p>SOCaaS status changed from ' ~ (oldstat | e) ~ ' to ' ~ (newstat | e) ~ '.</p>'}) -%}{%- set _ = flags.append('status') -%}{%- endif -%}{%- set dstat = newstat | lower -%}{%- set isclose = (dstat.startswith('closed') or dstat == 'false positive') -%}{%- if isclose %}{% set _ = flags.append('close') %}{% endif -%}{%- set sevold = ((a.severity.itemValue if a.severity is mapping else a.severity) | default('', true) | string) -%}{%- set sevold = ('' if sevold.startswith('/') else sevold) -%}{%- set sevnew = det.severity | default('', true) | string -%}{%- set sevchanged = (sevnew | length > 0) and (sevold | length > 0) and ((sevold | lower) != (sevnew | lower)) -%}{%- if sevchanged %}{% set _ = flags.append('severity') %}{% endif -%}{%- set sevcur = (sevold if (sevold | length > 0) else sevnew) -%}{%- set newname = det.name | default('', true) | string -%}{%- set namechanged = (newname | length > 0) and (newname != (a.name | default('', true) | string)) -%}{%- if namechanged %}{% set _ = flags.append('name') %}{% endif -%}{%- set seenkeys = [] -%}{%- for i in snap.socaas_indicators | default([], true) %}{% if i is mapping %}{% set _ = seenkeys.append(((i.value | default('', true) | string) ~ '|' ~ (i.type | default('', true) | string))) %}{% endif %}{% endfor -%}{%- set newinds = [] -%}{%- for i in det.indicators | default([], true) -%}{%- if i is mapping -%}{%- set v = i.value | default('', true) | string -%}{%- set k = v ~ '|' ~ (i.type | default('', true) | string) -%}{%- if v and (k not in seenkeys) -%}{%- set _ = newinds.append(v) -%}{%- set _ = seenkeys.append(k) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- set newdesc = '' -%}{%- if newinds -%}{%- set cap = vars.max_indicators_per_note | default(25, true) | int -%}{%- set vals = newinds[:cap] -%}{%- set more = (newinds | length) - (vals | length) -%}{%- set newdesc = '<br>SOCaaS indicators (portal sync): ' ~ (vals | join(', ')) ~ ((', and ' ~ more ~ ' more') if more > 0 else '') -%}{%- set _ = flags.append('indicators') -%}{%- endif -%}{%- set fetched = snap.socaas_files_fetched | default([], true) -%}{%- set failedmap = snap.socaas_files_failed | default({}, true) -%}{%- for f in det.attachments | default([], true) -%}{%- if f is mapping -%}{%- set fl = (f.file if f.file is mapping else f) -%}{%- set fu = fl.portal_uuid | default('', true) | string -%}{%- if fu and (fu not in fetched) and (fu not in pending_files) -%}{%- set fentry = failedmap.get(fu, {}) if (failedmap is mapping) else {} -%}{%- set attempts = (fentry.attempts if fentry is mapping else 0) | default(0, true) | int -%}{%- if attempts >= (vars.max_file_attempts | default(3, true) | int) -%}{%- set _ = dead_files.append(fu) -%}{%- else -%}{%- set _ = file_jobs.append({'alert_iri': a['@id'], 'alert_uuid': a.sourceId | default('', true) | string, 'file': fl}) -%}{%- set _ = pending_files.append(fu) -%}{%- set _ = flags.append('file:' ~ fu) -%}{%- endif -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- set written = snap.socaas_assets_written | default([], true) -%}{%- set anames = [] -%}{%- for x in det.assets | default([], true) %}{% if x is mapping %}{% set _ = anames.append(x.name | default('', true) | string) %}{% endif %}{% endfor -%}{%- for x in det.endpoints | default([], true) %}{% if x is mapping %}{% set _ = anames.append(x.name | default('', true) | string) %}{% endif %}{% endfor -%}{%- for n in anames -%}{%- if n and (n not in written) and (n not in asset_names) -%}{%- set _ = asset_names.append(n) -%}{%- endif -%}{%- if n and (n not in written) -%}{%- set _ = asset_pairs.append({'alert_iri': a['@id'], 'name': n}) -%}{%- set _ = flags.append('asset:' ~ n) -%}{%- endif -%}{%- endfor -%}{%- if flags -%}{%- set upd = {'alert_iri': a['@id'], 'snapshot': merged, 'close': isclose, 'name': (newname if namechanged else (a.name | default('', true) | string)), 'severity': (sevnew if sevchanged else sevcur), 'description': ((a.description | default('', true) | string) ~ newdesc if newdesc else (a.description | default('', true) | string)), 'has_assets_field': ('assets' in a), 'existing_assets': (a.assets | default([], true))} -%}{%- set _ = updates.append(upd) -%}{%- endif -%}{%- endif -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- set capped = file_jobs[:vars.max_files_per_run | default(10, true) | int] -%}{%- set deferred = (file_jobs | length) - (capped | length) -%}{%- set file_uuids = [] -%}{%- for j in capped %}{% set _ = file_uuids.append(j.file.portal_uuid | default('', true) | string) %}{% endfor -%}{{ {'alerts': alerts | length, 'opens': opens | length, 'pulls': pulls, 'pushes': pushes, 'updates': updates, 'file_jobs': capped, 'file_uuids': file_uuids, 'deferred_files': deferred, 'asset_pairs': asset_pairs, 'asset_names': asset_names, 'skipped': skipped, 'dead_files': dead_files} }}"
+                "sync_jobs": "{%- set alerts = vars.steps.Get_SOCaaS_Alerts | default([], true) -%}{%- set portal = (vars.steps.Get_Portal_Data | default({}, true)).data | default({}, true) -%}{%- set threads = portal.threads | default([], true) -%}{%- set details = portal.details | default([], true) -%}{%- set thread_read = portal.thread_read | default([], true) -%}{%- set pulls = [] -%}{%- set pushes = [] -%}{%- set updates = [] -%}{%- set file_jobs = [] -%}{%- set pending_files = [] -%}{%- set dead_files = [] -%}{%- set asset_pairs = [] -%}{%- set asset_names = [] -%}{%- set skipped = [] -%}{%- set opens = [] -%}{%- set untagged = [] -%}{%- for c in threads %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == '' %}{% set _ = untagged.append(1) %}{% endif %}{% endfor -%}{%- for a in alerts -%}{%- set disp = ((a.status.itemValue if a.status is mapping else a.status) | default('', true) | string) -%}{%- set disp = ('' if disp.startswith('/') else disp) -%}{%- if (not disp) or ((disp | lower) == 'open') -%}{%- set _ = opens.append(1) -%}{%- set thread = [] -%}{%- for c in threads %}{% if c is mapping and (c.alert_uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = thread.append(c) %}{% endif %}{% endfor -%}{%- set det = {} -%}{%- for d in details %}{% if d is mapping and (d.uuid | default('', true) | string) == (a.sourceId | default('', true) | string) %}{% set _ = det.update(d) %}{% endif %}{% endfor -%}{%- set local = a.comments | default([], true) -%}{%- set bad = [] -%}{%- for l in local %}{% if l is not mapping or l.content is not defined %}{% set _ = bad.append(l) %}{% endif %}{% endfor -%}{%- set texts = [] -%}{%- for c in thread %}{% set _ = texts.append(c.content | default('', true) | striptags | trim) %}{% endfor -%}{%- if bad or untagged or ((a.sourceId | default('', true) | string) not in thread_read) -%}{%- set _ = skipped.append(a.sourceId | default('', true) | string) -%}{%- else -%}{%- for c in thread -%}{%- set ctext = c.content | default('', true) | striptags | trim -%}{%- if 'From FortiSOAR \u00b7' not in ctext and ctext | length > 0 -%}{%- set marker = 'Synced from SOCaaS \u00b7 ' ~ (c.create_user | default('unknown', true) | string) ~ ' \u00b7 ' ~ (c.created_date | default('', true) | string) -%}{%- set seen = [] -%}{%- for l in local %}{% if marker in (l.content | default('', true) | string) %}{% set _ = seen.append(l) %}{% endif %}{% endfor -%}{%- if not seen -%}{%- set _ = pulls.append({'alert_iri': a['@id'], 'content': '<p><em>' ~ (marker | e) ~ '</em></p><p>' ~ (ctext | e) ~ '</p>'}) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- for l in local -%}{%- set lraw = l.content | default('', true) | string -%}{%- set ltext = lraw | striptags | trim -%}{%- set pushed = [] -%}{%- for t in texts %}{% if ltext | length > 0 and (('From FortiSOAR \u00b7 ' ~ ltext) in t) %}{% set _ = pushed.append(t) %}{% endif %}{% endfor -%}{%- if 'Synced from SOCaaS \u00b7 ' not in lraw and ltext | length > 0 and not pushed -%}{%- set _ = pushes.append({'portal_uuid': a.sourceId | default('', true) | string, 'content': 'From FortiSOAR \u00b7 ' ~ ltext}) -%}{%- endif -%}{%- endfor -%}{%- if det -%}{%- set snap = {} -%}{%- set raw = a.sourcedata | default('', true) | string -%}{%- if raw.startswith('{') %}{% set snap = raw | from_json | default({}, true) %}{% endif -%}{%- set merged = {} -%}{%- set _ = merged.update(snap) -%}{%- set _ = merged.update(det) -%}{%- set _ = merged.update({'socaas_events': det.events | default([], true), 'socaas_indicators': det.indicators | default([], true), 'socaas_assets': det.assets | default([], true), 'socaas_endpoints': det.endpoints | default([], true), 'socaas_forensics': det.forensic_analysis | default([], true), 'socaas_attachments': det.attachments | default([], true), 'socaas_detected_date': det.detected_date | default('', true), 'socaas_escalation_date': det.escalation_date | default('', true), 'socaas_comments': thread, 'socaas_last_comment_date': ((thread | map(attribute='created_date') | list | max) if thread else '')}) -%}{%- set flags = [] -%}{%- set oldstat = snap.status | default('', true) | string -%}{%- set newstat = det.status | default('', true) | string -%}{%- if oldstat and newstat and ((oldstat | lower) != (newstat | lower)) -%}{%- set _ = pulls.append({'alert_iri': a['@id'], 'content': '<p><em>Synced from SOCaaS \u00b7 status sync \u00b7 ' ~ (det.modified_date | default('', true) | string | e) ~ '</em></p><p>SOCaaS status changed from ' ~ (oldstat | e) ~ ' to ' ~ (newstat | e) ~ '.</p>'}) -%}{%- set _ = flags.append('status') -%}{%- endif -%}{%- set dstat = newstat | lower -%}{%- set isclose = (dstat.startswith('closed') or dstat == 'false positive') -%}{%- if isclose %}{% set _ = flags.append('close') %}{% endif -%}{%- set sevold = ((a.severity.itemValue if a.severity is mapping else a.severity) | default('', true) | string) -%}{%- set sevold = ('' if sevold.startswith('/') else sevold) -%}{%- set sevnew = det.severity | default('', true) | string -%}{%- set sevchanged = (sevnew | length > 0) and (sevold | length > 0) and ((sevold | lower) != (sevnew | lower)) -%}{%- if sevchanged %}{% set _ = flags.append('severity') %}{% endif -%}{%- set sevcur = (sevold if (sevold | length > 0) else sevnew) -%}{%- set newname = det.name | default('', true) | string -%}{%- set namechanged = (newname | length > 0) and (newname != (a.name | default('', true) | string)) -%}{%- if namechanged %}{% set _ = flags.append('name') %}{% endif -%}{%- set seenkeys = [] -%}{%- for i in snap.socaas_indicators | default([], true) %}{% if i is mapping %}{% set _ = seenkeys.append(((i.value | default('', true) | string) ~ '|' ~ (i.type | default('', true) | string))) %}{% endif %}{% endfor -%}{%- set newinds = [] -%}{%- for i in det.indicators | default([], true) -%}{%- if i is mapping -%}{%- set v = i.value | default('', true) | string -%}{%- set k = v ~ '|' ~ (i.type | default('', true) | string) -%}{%- if v and (k not in seenkeys) -%}{%- set _ = newinds.append(v) -%}{%- set _ = seenkeys.append(k) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- set newdesc = '' -%}{%- if newinds -%}{%- set cap = vars.max_indicators_per_note | default(25, true) | int -%}{%- set vals = newinds[:cap] -%}{%- set more = (newinds | length) - (vals | length) -%}{%- set newdesc = '<br>SOCaaS indicators (portal sync): ' ~ (vals | join(', ')) ~ ((', and ' ~ more ~ ' more') if more > 0 else '') -%}{%- set _ = flags.append('indicators') -%}{%- endif -%}{%- set fetched = snap.socaas_files_fetched | default([], true) -%}{%- set failedmap = snap.socaas_files_failed | default({}, true) -%}{%- for f in det.attachments | default([], true) -%}{%- if f is mapping -%}{%- set fl = (f.file if f.file is mapping else f) -%}{%- set fu = fl.portal_uuid | default('', true) | string -%}{%- if fu and (fu not in fetched) and (fu not in pending_files) -%}{%- set fentry = failedmap.get(fu, {}) if (failedmap is mapping) else {} -%}{%- set attempts = (fentry.attempts if fentry is mapping else 0) | default(0, true) | int -%}{%- if attempts >= (vars.max_file_attempts | default(3, true) | int) -%}{%- set _ = dead_files.append(fu) -%}{%- else -%}{%- set _ = file_jobs.append({'alert_iri': a['@id'], 'alert_uuid': a.sourceId | default('', true) | string, 'file': fl}) -%}{%- set _ = pending_files.append(fu) -%}{%- set _ = flags.append('file:' ~ fu) -%}{%- endif -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- set written = snap.socaas_assets_written | default([], true) -%}{%- set anames = [] -%}{%- for x in det.assets | default([], true) %}{% if x is mapping %}{% set _ = anames.append(x.name | default('', true) | string) %}{% endif %}{% endfor -%}{%- for x in det.endpoints | default([], true) %}{% if x is mapping %}{% set _ = anames.append(x.name | default('', true) | string) %}{% endif %}{% endfor -%}{%- for n in anames -%}{%- if n and (n not in written) and (n not in asset_names) -%}{%- set _ = asset_names.append(n) -%}{%- endif -%}{%- if n and (n not in written) -%}{%- set _ = asset_pairs.append({'alert_iri': a['@id'], 'name': n}) -%}{%- set _ = flags.append('asset:' ~ n) -%}{%- endif -%}{%- endfor -%}{%- if flags -%}{%- set upd = {'alert_iri': a['@id'], 'snapshot': merged, 'close': isclose, 'name': (newname if namechanged else (a.name | default('', true) | string)), 'severity': (sevnew if sevchanged else sevcur), 'description': ((a.description | default('', true) | string) ~ newdesc if newdesc else (a.description | default('', true) | string)), 'has_assets_field': ('assets' in a), 'existing_assets': (a.assets | default([], true))} -%}{%- set _ = updates.append(upd) -%}{%- endif -%}{%- endif -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- set capped = file_jobs[:vars.max_files_per_run | default(10, true) | int] -%}{%- set deferred = (file_jobs | length) - (capped | length) -%}{%- set file_uuids = [] -%}{%- for j in capped %}{% set _ = file_uuids.append(j.file.portal_uuid | default('', true) | string) %}{% endfor -%}{{ {'alerts': alerts | length, 'opens': opens | length, 'pulls': pulls, 'pushes': pushes, 'updates': updates, 'file_jobs': capped, 'file_uuids': file_uuids, 'deferred_files': deferred, 'asset_pairs': asset_pairs, 'asset_names': asset_names, 'skipped': skipped, 'dead_files': dead_files} }}"
               },
               "status": null,
-              "top": "770",
+              "top": "640",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
@@ -1200,7 +1164,7 @@
                 }
               },
               "status": null,
-              "top": "900",
+              "top": "770",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
               "group": null,
@@ -1218,14 +1182,14 @@
                   "files": "{{ vars.sync_jobs.file_uuids | default([], true) | toJSON }}"
                 },
                 "mock_result": "[\n  {\n    \"portal_uuid\": \"att-0001\",\n    \"ok\": true,\n    \"filename\": \"sample-evidence.png\",\n    \"content_type\": \"image/png\",\n    \"file_content\": \"c2FtcGxlIGV2aWRlbmNlIGJ5dGVz\"\n  },\n  {\n    \"portal_uuid\": \"att-0002\",\n    \"ok\": false,\n    \"error\": \"SOCaaS error on download file: RecordNotFound (no record for the given UUID)\"\n  }\n]",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Download Files",
                 "step_variables": [],
                 "pickFromTenant": false
               },
               "status": null,
-              "top": "1030",
+              "top": "900",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
@@ -1239,7 +1203,7 @@
                 "store_jobs": "{%- set step = vars.steps.Download_Evidence | default({}, true) -%}{%- set outage = not (step is mapping and step.data is defined) -%}{%- set items = (step.data | default([], true)) if (not outage) else [] -%}{%- set byuuid = {} -%}{%- for j in vars.sync_jobs.file_jobs | default([], true) -%}{%- set _ = byuuid.update({(j.file.portal_uuid | default('', true) | string): j}) -%}{%- endfor -%}{%- set jobs = [] -%}{%- set fetched = [] -%}{%- set failures = [] -%}{%- if outage -%}{%- for j in vars.sync_jobs.file_jobs | default([], true) -%}{%- set _ = failures.append({'uuid': (j.file.portal_uuid | default('', true) | string), 'error': 'download step failed (connector error) - the batch download never answered', 'ledger': False}) -%}{%- endfor -%}{%- else -%}{%- for it in items -%}{%- if it is mapping -%}{%- set fu = it.portal_uuid | default('', true) | string -%}{%- set j = byuuid.get(fu, {}) if byuuid is mapping else {} -%}{%- if it.ok -%}{%- set _ = jobs.append({'alert_iri': j.alert_iri | default('', true), 'alert_uuid': j.alert_uuid | default('', true), 'file_uuid': fu, 'b64': it.file_content | default('', true) | string, 'filename': it.filename | default('socaas-evidence.bin', true) | string, 'mime': it.content_type | default('application/octet-stream', true) | string}) -%}{%- if fu %}{% set _ = fetched.append(fu) %}{% endif -%}{%- else -%}{%- set _ = failures.append({'uuid': fu, 'error': (it.error | default('', true) | string) | trim | truncate(160, true, '...'), 'ledger': True}) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- endif -%}{{ {'jobs': jobs, 'fetched': fetched, 'failed': (failures | map(attribute='uuid') | list), 'failures': failures, 'outage': outage} }}"
               },
               "status": null,
-              "top": "1160",
+              "top": "1030",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
@@ -1272,7 +1236,7 @@
                 }
               },
               "status": null,
-              "top": "1290",
+              "top": "1160",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
@@ -1305,7 +1269,7 @@
                 }
               },
               "status": null,
-              "top": "1420",
+              "top": "1290",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
@@ -1319,7 +1283,7 @@
                 "link_jobs": "{%- set wraps = vars.steps.Wrap_Attachments | default([], true) -%}{%- set jobs = vars.store_jobs.jobs | default([], true) -%}{%- set links = [] -%}{%- for j in jobs -%}{%- set w = wraps[loop.index0] if loop.index0 < (wraps | length) else {} -%}{%- set rec = (w.data if (w is mapping and w.data is defined and w.data is mapping) else w) -%}{%- set iri = (rec['@id'] | default('', true) | string) if rec is mapping else '' -%}{%- if iri -%}{%- set _ = links.append({'attachment_iri': iri, 'alert_iri': j.alert_iri}) -%}{%- endif -%}{%- endfor -%}{{ {'links': links} }}"
               },
               "status": null,
-              "top": "1550",
+              "top": "1420",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
@@ -1346,7 +1310,7 @@
                 }
               },
               "status": null,
-              "top": "1680",
+              "top": "1550",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
               "group": null,
@@ -1380,7 +1344,7 @@
                 }
               },
               "status": null,
-              "top": "1810",
+              "top": "1680",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928770",
               "group": null,
@@ -1394,7 +1358,7 @@
                 "asset_plan": "{%- set finds = vars.steps.Find_Assets | default([], true) -%}{%- set byname = {} -%}{%- set missing = [] -%}{%- for n in vars.sync_jobs.asset_names | default([], true) -%}{%- set r = finds[loop.index0] if loop.index0 < (finds | length) else {} -%}{%- set rd = (r.data if (r is mapping and r.data is defined) else r) -%}{%- set rows = (rd if (rd is sequence and rd is not string and rd is not mapping) else []) -%}{%- set iri = ((rows[0]['@id'] | default('', true) | string)) if rows else '' -%}{%- if iri -%}{%- set _ = byname.update({n: iri}) -%}{%- else -%}{%- set _ = missing.append(n) -%}{%- endif -%}{%- endfor -%}{{ {'byname': byname, 'missing': missing} }}"
               },
               "status": null,
-              "top": "1940",
+              "top": "1810",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
@@ -1418,7 +1382,7 @@
                 }
               },
               "status": null,
-              "top": "2070",
+              "top": "1940",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
               "group": null,
@@ -1432,7 +1396,7 @@
                 "sync_updates": "{%- set ups = vars.sync_jobs.updates | default([], true) -%}{%- set created = vars.steps.Create_Missing_Assets | default([], true) -%}{%- set byname = vars.asset_plan.byname | default({}, true) -%}{%- set missing = vars.asset_plan.missing | default([], true) -%}{%- for i in range(missing | length) -%}{%- set c = created[i] if i < (created | length) else {} -%}{%- set cd = (c.data if (c is mapping and c.data is defined) else c) -%}{%- set iri = (cd['@id'] | default('', true) | string) if cd is mapping else '' -%}{%- if (not iri) and cd is mapping -%}{%- set cu = cd.uuid | default('', true) | string -%}{%- if cu %}{% set iri = '/api/3/assets/' ~ cu %}{% endif -%}{%- endif -%}{%- if iri %}{% set _ = byname.update({missing[i]: iri}) %}{% endif -%}{%- endfor -%}{%- set out = [] -%}{%- set links = [] -%}{%- for u in ups -%}{%- set snap = u.snapshot | default({}, true) -%}{%- set myfetched = [] -%}{%- for j in vars.store_jobs.jobs | default([], true) -%}{%- if (j.alert_iri == u.alert_iri) and (j.file_uuid | default('', true) | string) -%}{%- set _ = myfetched.append(j.file_uuid) -%}{%- endif -%}{%- endfor -%}{%- if myfetched -%}{%- set _ = snap.update({'socaas_files_fetched': (snap.socaas_files_fetched | default([], true)) + myfetched}) -%}{%- endif -%}{%- set myfailed = {} -%}{%- for fl in vars.store_jobs.failures | default([], true) -%}{%- if fl is mapping and (fl.ledger | default(False, true)) -%}{%- set fu = fl.uuid | default('', true) | string -%}{%- if fu -%}{%- for j in vars.sync_jobs.file_jobs | default([], true) -%}{%- if (j.file.portal_uuid | default('', true) | string) == fu and (j.alert_iri == u.alert_iri) -%}{%- set oldmap = snap.socaas_files_failed | default({}, true) -%}{%- set prev = oldmap.get(fu, {}) if oldmap is mapping else {} -%}{%- set pa = (prev.attempts if prev is mapping else 0) | default(0, true) | int -%}{%- set _ = myfailed.update({fu: {'attempts': pa + 1, 'error': fl.error | default('', true) | string}}) -%}{%- endif -%}{%- endfor -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- if myfailed -%}{%- set oldfailed = snap.socaas_files_failed | default({}, true) -%}{%- set mergedfailed = (oldfailed if oldfailed is mapping else {}) -%}{%- set _ = mergedfailed.update(myfailed) -%}{%- set _ = snap.update({'socaas_files_failed': mergedfailed}) -%}{%- endif -%}{%- set mynames = [] -%}{%- set myiris = [] -%}{%- for p in vars.sync_jobs.asset_pairs | default([], true) -%}{%- if p.alert_iri == u.alert_iri -%}{%- set iri = byname[p.name] | default('', true) | string -%}{%- if iri -%}{%- set _ = mynames.append(p.name) -%}{%- set _ = myiris.append(iri) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- if mynames -%}{%- set _ = snap.update({'socaas_assets_written': (snap.socaas_assets_written | default([], true)) + mynames}) -%}{%- endif -%}{%- set _ = out.append({'alert_iri': u.alert_iri, 'sourcedata': snap | toJSON, 'name': u.name, 'severity': u.severity, 'description': u.description, 'status': ('Closed' if u.close else 'Open')}) -%}{%- if u.has_assets_field and myiris -%}{%- set _ = links.append({'alert_iri': u.alert_iri, 'iris': (u.existing_assets | default([], true)) + myiris}) -%}{%- endif -%}{%- endfor -%}{{ {'updates': out, 'asset_links': links} }}"
               },
               "status": null,
-              "top": "2200",
+              "top": "2070",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
@@ -1461,7 +1425,7 @@
                 }
               },
               "status": null,
-              "top": "2330",
+              "top": "2200",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
               "group": null,
@@ -1486,7 +1450,7 @@
                 }
               },
               "status": null,
-              "top": "2460",
+              "top": "2330",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
               "group": null,
@@ -1507,7 +1471,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 comment from the SOCaaS portal\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -1519,7 +1483,7 @@
                 }
               },
               "status": null,
-              "top": "2590",
+              "top": "2460",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
@@ -1533,7 +1497,7 @@
                 "sync_summary": "{{ vars.sync_jobs.alerts | default(0, true) }} SOCaaS alert(s) fetched, {{ vars.sync_jobs.opens | default(0, true) }} in the open scope; {{ vars.sync_jobs.pulls | default([], true) | length }} comment(s)/note(s) mirrored into FortiSOAR; {{ vars.sync_jobs.pushes | default([], true) | length }} comment(s) pushed to the portal; {{ vars.sync_updates.updates | default([], true) | length }} alert(s) updated; {{ vars.sync_jobs.updates | default([], true) | selectattr('close') | list | length }} alert(s) closed from the portal; {{ vars.store_jobs.jobs | default([], true) | length }} evidence file(s) filed ({{ vars.sync_jobs.deferred_files | default(0, true) }} deferred to the next run, {{ vars.store_jobs.failed | default([], true) | length }} download(s) failed this run: {{ vars.store_jobs.failed | default([], true) | join(', ') }}; {{ vars.sync_jobs.dead_files | default([], true) | length }} file(s) no longer retried after {{ vars.max_file_attempts | default(3, true) }} failed attempt(s): {{ vars.sync_jobs.dead_files | default([], true) | join(', ') }}); {{ vars.sync_jobs.asset_names | default([], true) | length }} asset record(s) found-or-created, {{ vars.sync_updates.asset_links | default([], true) | length }} alert(s) linked to assets; {{ vars.sync_jobs.skipped | default([], true) | length }} alert(s) skipped (unreadable local comment shape)."
               },
               "status": null,
-              "top": "2720",
+              "top": "2590",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
@@ -1563,33 +1527,23 @@
             },
             {
               "@type": "WorkflowRoute",
-              "name": "Configuration -> Get Portal Threads",
-              "targetStep": "/api/3/workflow_steps/1d1424bc-8817-5eb3-a093-9891d0c2d3d2",
+              "name": "Configuration -> Get Portal Data",
+              "targetStep": "/api/3/workflow_steps/1f8adb8d-c06f-5ed1-9b39-03cfdd441e23",
               "sourceStep": "/api/3/workflow_steps/29165289-93a3-5fc6-99d3-054c08972062",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "3e248466-ad23-5a0b-9dab-277e6356e5e3"
+              "uuid": "03d77acf-8eba-5646-963a-86ac9f52477c"
             },
             {
               "@type": "WorkflowRoute",
-              "name": "Get Portal Threads -> Get Portal Details",
-              "targetStep": "/api/3/workflow_steps/e08a0ad8-ea4c-5cf2-9bba-f6e5485dafdf",
-              "sourceStep": "/api/3/workflow_steps/1d1424bc-8817-5eb3-a093-9891d0c2d3d2",
-              "label": null,
-              "isExecuted": false,
-              "group": null,
-              "uuid": "66e87a35-6fde-52cb-9cc4-946d59e9e26a"
-            },
-            {
-              "@type": "WorkflowRoute",
-              "name": "Get Portal Details -> Build Sync Jobs",
+              "name": "Get Portal Data -> Build Sync Jobs",
               "targetStep": "/api/3/workflow_steps/58673315-1ce8-5c39-a26a-bca55d0a481d",
-              "sourceStep": "/api/3/workflow_steps/e08a0ad8-ea4c-5cf2-9bba-f6e5485dafdf",
+              "sourceStep": "/api/3/workflow_steps/1f8adb8d-c06f-5ed1-9b39-03cfdd441e23",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "d8041eac-0e37-5422-9a32-8f911ff319dd"
+              "uuid": "a4590272-7523-5a3d-bb7f-8b8718b551c8"
             },
             {
               "@type": "WorkflowRoute",
@@ -1796,8 +1750,8 @@
             },
             {
               "@type": "WorkflowGroup",
-              "name": "Note: Get Portal Threads",
-              "description": "One GET per alert, in the same order as Get SOCaaS Alerts, so the later steps stitch the two lists back together by position. No ignore_errors ON PURPOSE: the local-vs-portal comparison IS the loop prevention - running with an empty thread for one alert would re-push that alert's whole local thread as duplicates. A failed run is the safe failure; the next schedule run picks the window back up.",
+              "name": "Note: Get Portal Data",
+              "description": "ONE agent call reads the detail and the comment thread of every OPEN alert (at most max_alerts_per_run, paced under the portal GET limit). It replaces two loops of one call per alert, which on a busy tenant meant hundreds of queued agent round trips and runs that sat in awaiting. Closed alerts are not read at all. An alert whose thread could not be read, or that the time budget did not reach, is listed in failed_threads / not_read and Build Sync Jobs SKIPS it: the local-vs-portal comparison is the loop prevention, so an alert is never pushed against an empty thread (only alerts in thread_read are diffed). A missing portal alert only costs its drift check (failed_details).",
               "type": "note",
               "isCollapsed": false,
               "hasTriggerStep": false,
@@ -1806,26 +1760,9 @@
               "reusable": false,
               "top": "858",
               "left": "540",
-              "height": "204",
+              "height": "314",
               "width": "440",
-              "uuid": "233a3985-26d7-52ad-a10d-4cd7041f8103",
-              "recordTags": []
-            },
-            {
-              "@type": "WorkflowGroup",
-              "name": "Note: Get Portal Details",
-              "description": "One GET per alert: the detail the whole non-comment diff reads (status, severity, name, indicators, attachments, assets). ignore_errors ON PURPOSE, and the asymmetry with Get Portal Threads is deliberate: a missed thread would corrupt the push dedup (duplicates), while a missed detail only means no drift check for that alert this round.",
-              "type": "note",
-              "isCollapsed": false,
-              "hasTriggerStep": false,
-              "hideInLogs": true,
-              "metadata": [],
-              "reusable": false,
-              "top": "1082",
-              "left": "540",
-              "height": "182",
-              "width": "440",
-              "uuid": "a4d0a37a-28b0-5231-8e5f-2dbfce3d9e35",
+              "uuid": "2388fb57-519a-5a2f-9f6e-34a7fb4eb48c",
               "recordTags": []
             },
             {
@@ -1838,7 +1775,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "1284",
+              "top": "1192",
               "left": "540",
               "height": "248",
               "width": "440",
@@ -1855,7 +1792,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "1552",
+              "top": "1460",
               "left": "540",
               "height": "182",
               "width": "440",
@@ -1872,7 +1809,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "1754",
+              "top": "1662",
               "left": "540",
               "height": "360",
               "width": "440",
@@ -1889,7 +1826,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "2134",
+              "top": "2042",
               "left": "540",
               "height": "160",
               "width": "440",
@@ -1906,7 +1843,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "2314",
+              "top": "2222",
               "left": "540",
               "height": "160",
               "width": "440",
@@ -1923,7 +1860,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "2494",
+              "top": "2402",
               "left": "540",
               "height": "182",
               "width": "440",
@@ -1940,7 +1877,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "2696",
+              "top": "2604",
               "left": "540",
               "height": "116",
               "width": "440",
@@ -1957,7 +1894,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "2832",
+              "top": "2740",
               "left": "540",
               "height": "160",
               "width": "440",
@@ -1974,7 +1911,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "3012",
+              "top": "2920",
               "left": "540",
               "height": "138",
               "width": "440",
@@ -1991,7 +1928,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "3170",
+              "top": "3078",
               "left": "540",
               "height": "94",
               "width": "440",
@@ -2008,7 +1945,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "3284",
+              "top": "3192",
               "left": "540",
               "height": "138",
               "width": "440",
@@ -2025,7 +1962,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "3442",
+              "top": "3350",
               "left": "540",
               "height": "204",
               "width": "440",
@@ -2042,7 +1979,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "3666",
+              "top": "3574",
               "left": "540",
               "height": "270",
               "width": "440",
@@ -2059,7 +1996,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "3956",
+              "top": "3864",
               "left": "540",
               "height": "160",
               "width": "440",
@@ -2076,7 +2013,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "4136",
+              "top": "4044",
               "left": "540",
               "height": "270",
               "width": "440",
@@ -2093,7 +2030,7 @@
               "hideInLogs": true,
               "metadata": [],
               "reusable": false,
-              "top": "4426",
+              "top": "4334",
               "left": "540",
               "height": "116",
               "width": "440",
@@ -2121,7 +2058,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797637609,
+          "lastModifyDate": 1797681851,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/700d4012-75d9-565a-a3cc-6113a095b4f2",
@@ -2174,7 +2111,7 @@
               "name": "Configuration",
               "description": null,
               "arguments": {
-                "_readiness": "{\"v\":1,\"connectors\":[{\"name\":\"fortinet-socaas\",\"version\":\"1.1.17\",\"configs\":[]},{\"name\":\"fortigatev2\",\"version\":\"1.1.0\",\"configs\":[]}],\"checks\":[{\"id\":\"socaas_alerts_ingested\",\"kind\":\"record_exists\",\"label\":\"SOCaaS alerts have reached FortiSOC\",\"module\":\"alerts\",\"where\":{\"source\":\"Fortinet FortiGuard SOCaaS\"},\"help\":\"Ingestion turns each SOCaaS escalation into one FortiSOC alert. Until the first pull has created one, Take Triage and Respond have nothing to act on. If this stays red, tick the ingestion schedule check below and look at the Runs tab for a failed pull.\",\"fix\":{\"url\":\"#/modules/alerts\"},\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"socaas_ingest_schedule_on\",\"kind\":\"manual\",\"label\":\"The SOCaaS ingestion schedule is on\",\"help\":\"The schedule is created off, so nothing pulls until you turn it on: open the Data Ingestion screen, find the SOCaaS schedule and switch it on. The Runs tab then shows a run each cycle. The schedule's name carries the agent it runs on, so this widget cannot find it by name. Tick this once it runs.\",\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"analyst_alert_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can read, update and execute alerts\",\"role\":\"Analyst\",\"module\":\"alerts\",\"grants\":[\"read\",\"update\",\"execute\"],\"help\":\"Take Triage, Update Alert Status and Respond on FortiGate run as the analyst who starts them. Under Users > Roles > Analyst, tick Read, Update and Execute on Alerts. Without Execute the alert's Execute menu shows no SOCaaS entries.\",\"useCase\":[\"triage\",\"status\",\"respond\"],\"group\":\"Permissions\"},{\"id\":\"analyst_task_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can create tasks\",\"role\":\"Analyst\",\"module\":\"tasks\",\"grants\":[\"create\"],\"help\":\"Take Triage opens its triage task on the alert, as the analyst who runs it. Under Users > Roles > Analyst, tick Create on Tasks. Without it the run stops at the task step, so the alert gets no triage task and the portal acknowledgement is never sent.\",\"useCase\":\"triage\",\"group\":\"Permissions\"},{\"id\":\"portal_api_user_profile\",\"kind\":\"manual\",\"label\":\"The portal API user has the SOCaaS API profile\",\"help\":\"The connector signs in to the SOCaaS portal as the API user in the fortinet-socaas configuration. Without the profile on the portal every call is refused, and every check above goes red together. Confirm it on the portal, then tick this.\",\"useCase\":[\"ingest\",\"triage\",\"status\",\"respond\"],\"group\":\"To confirm\"},{\"id\":\"gate_config_named_after_device\",\"kind\":\"manual\",\"label\":\"Each gate has a fortigatev2 configuration named after its hostname\",\"help\":\"Respond finds the gate by the device hostname SOCaaS shows for the alert's asset, so the fortigatev2 configuration must carry that exact name and be bound to an agent that reaches the gate. An alert from a gate with no such configuration ends at No Gate Wired and blocks nothing. Tick this once each gate is named and reachable.\",\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"gate_onboarded\",\"kind\":\"manual\",\"label\":\"Each gate is onboarded (its block objects exist)\",\"help\":\"Run SOCaaS - Onboard FortiGate once per gate (Fix runs it with the gate's configuration name, or use the Actions tab). It adds the FSR_Blocked_IPs group, the FSR_Deny_Blocked_IPs deny policy and the FSR_Blocked_URLs table only when they are missing, so running it again changes nothing. Then tick this.\",\"fix\":{\"run\":\"SOCaaS - Onboard FortiGate\"},\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"doc_addresses_only\",\"kind\":\"manual\",\"label\":\"Respond is tested on documentation addresses only\",\"help\":\"Respond blocks on the real gate. Until a block on a real address is wanted, test only with documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Never test with a customer's address. Tick this once you agree to it.\",\"useCase\":\"respond\",\"group\":\"To confirm\"}],\"useCases\":[{\"id\":\"ingest\",\"label\":\"Ingest and sync SOCaaS alerts\",\"summary\":\"Pulls the SOC's escalations into FortiSOC alerts and keeps open ones current: portal comments, status, indicators and evidence. Everything else needs this.\",\"default\":\"on\",\"requires\":[],\"playbooks\":[],\"schedules\":[],\"overview\":{\"metrics\":[{\"label\":\"SOCaaS alerts in FortiSOC\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"}]},{\"label\":\"Open SOCaaS alerts\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"},{\"field\":\"status.itemValue\",\"value\":\"Open\"}],\"tone\":\"warn\"}],\"steps\":[{\"title\":\"Check the pull runs\",\"text\":\"Each run of the > Fortinet FortiGuard SOCaaS playbooks (Fetch, Ingest, Sync) is listed here. A failed step names itself. The newest run's time is the last pull.\",\"tab\":\"runs\"},{\"title\":\"See what came in\",\"text\":\"The Records tab lists the alerts each run created or updated.\",\"tab\":\"records\"}]}},{\"id\":\"triage\",\"label\":\"Take Triage\",\"summary\":\"On an ingested alert: pulls the current SOCaaS detail, opens a triage task carrying the SOC's recommendation, and acknowledges the escalation on the portal.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Take Triage\"],\"schedules\":[],\"overview\":{\"steps\":[{\"title\":\"Run it on an alert\",\"text\":\"Open an SOCaaS alert and choose SOCaaS - Take Triage from its Execute menu. The alert then has a triage task linked to it.\",\"tab\":\"records\"},{\"title\":\"Check it ran\",\"text\":\"A run that failed names the step and the error. The portal acknowledgement is the last step.\",\"tab\":\"runs\"}]}},{\"id\":\"status\",\"label\":\"Update Alert Status\",\"summary\":\"Pushes the analyst's verdict to the SOCaaS portal (status and a closing note) so the SOC team sees it next to the alert.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Update Alert Status\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Update Alert Status\",\"label\":\"Update a portal alert\"}],\"steps\":[{\"title\":\"Send a verdict\",\"text\":\"Choose the portal alert's UUID, the new status and a closing note. The note is posted to the portal with the status change.\",\"tab\":\"actions\"},{\"title\":\"Read the result\",\"text\":\"The run shows the status written and the comment posted, or the portal's error.\",\"tab\":\"runs\"}]}},{\"id\":\"respond\",\"label\":\"Respond on FortiGate (block URLs and public IPs)\",\"summary\":\"Blocks the SOC's indicators on the FortiGate that saw the event: URL hosts and public IPs. Internal addresses are never blocked. Off until a gate is onboarded.\",\"default\":\"off\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Respond on FortiGate\",\"SOCaaS - Onboard FortiGate\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Onboard FortiGate\",\"label\":\"Onboard a FortiGate\"}],\"steps\":[{\"title\":\"Onboard each gate once\",\"text\":\"Actions tab: SOCaaS - Onboard FortiGate, with the gate's configuration name. It only adds what is missing, so running it twice is safe.\",\"tab\":\"actions\"},{\"title\":\"Follow a block\",\"text\":\"Each Respond run leaves a note on the alert: what was blocked on which gate, and what was skipped (internal addresses, anything over the cap).\",\"tab\":\"runs\"}]}}]}"
+                "_readiness": "{\"v\":1,\"connectors\":[{\"name\":\"fortinet-socaas\",\"version\":\"1.1.18\",\"configs\":[]},{\"name\":\"fortigatev2\",\"version\":\"1.1.0\",\"configs\":[]}],\"checks\":[{\"id\":\"socaas_alerts_ingested\",\"kind\":\"record_exists\",\"label\":\"SOCaaS alerts have reached FortiSOC\",\"module\":\"alerts\",\"where\":{\"source\":\"Fortinet FortiGuard SOCaaS\"},\"help\":\"Ingestion turns each SOCaaS escalation into one FortiSOC alert. Until the first pull has created one, Take Triage and Respond have nothing to act on. If this stays red, tick the ingestion schedule check below and look at the Runs tab for a failed pull.\",\"fix\":{\"url\":\"#/modules/alerts\"},\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"socaas_ingest_schedule_on\",\"kind\":\"manual\",\"label\":\"The SOCaaS ingestion schedule is on\",\"help\":\"The schedule is created off, so nothing pulls until you turn it on: open the Data Ingestion screen, find the SOCaaS schedule and switch it on. The Runs tab then shows a run each cycle. The schedule's name carries the agent it runs on, so this widget cannot find it by name. Tick this once it runs.\",\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"analyst_alert_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can read, update and execute alerts\",\"role\":\"Analyst\",\"module\":\"alerts\",\"grants\":[\"read\",\"update\",\"execute\"],\"help\":\"Take Triage, Update Alert Status and Respond on FortiGate run as the analyst who starts them. Under Users > Roles > Analyst, tick Read, Update and Execute on Alerts. Without Execute the alert's Execute menu shows no SOCaaS entries.\",\"useCase\":[\"triage\",\"status\",\"respond\"],\"group\":\"Permissions\"},{\"id\":\"analyst_task_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can create tasks\",\"role\":\"Analyst\",\"module\":\"tasks\",\"grants\":[\"create\"],\"help\":\"Take Triage opens its triage task on the alert, as the analyst who runs it. Under Users > Roles > Analyst, tick Create on Tasks. Without it the run stops at the task step, so the alert gets no triage task and the portal acknowledgement is never sent.\",\"useCase\":\"triage\",\"group\":\"Permissions\"},{\"id\":\"portal_api_user_profile\",\"kind\":\"manual\",\"label\":\"The portal API user has the SOCaaS API profile\",\"help\":\"The connector signs in to the SOCaaS portal as the API user in the fortinet-socaas configuration. Without the profile on the portal every call is refused, and every check above goes red together. Confirm it on the portal, then tick this.\",\"useCase\":[\"ingest\",\"triage\",\"status\",\"respond\"],\"group\":\"To confirm\"},{\"id\":\"gate_config_named_after_device\",\"kind\":\"manual\",\"label\":\"Each gate has a fortigatev2 configuration named after its hostname\",\"help\":\"Respond finds the gate by the device hostname SOCaaS shows for the alert's asset, so the fortigatev2 configuration must carry that exact name and be bound to an agent that reaches the gate. An alert from a gate with no such configuration ends at No Gate Wired and blocks nothing. Tick this once each gate is named and reachable.\",\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"gate_onboarded\",\"kind\":\"manual\",\"label\":\"Each gate is onboarded (its block objects exist)\",\"help\":\"Run SOCaaS - Onboard FortiGate once per gate (Fix runs it with the gate's configuration name, or use the Actions tab). It adds the FSR_Blocked_IPs group, the FSR_Deny_Blocked_IPs deny policy and the FSR_Blocked_URLs table only when they are missing, so running it again changes nothing. Then tick this.\",\"fix\":{\"run\":\"SOCaaS - Onboard FortiGate\"},\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"doc_addresses_only\",\"kind\":\"manual\",\"label\":\"Respond is tested on documentation addresses only\",\"help\":\"Respond blocks on the real gate. Until a block on a real address is wanted, test only with documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Never test with a customer's address. Tick this once you agree to it.\",\"useCase\":\"respond\",\"group\":\"To confirm\"}],\"useCases\":[{\"id\":\"ingest\",\"label\":\"Ingest and sync SOCaaS alerts\",\"summary\":\"Pulls the SOC's escalations into FortiSOC alerts and keeps open ones current: portal comments, status, indicators and evidence. Everything else needs this.\",\"default\":\"on\",\"requires\":[],\"playbooks\":[],\"schedules\":[],\"overview\":{\"metrics\":[{\"label\":\"SOCaaS alerts in FortiSOC\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"}]},{\"label\":\"Open SOCaaS alerts\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"},{\"field\":\"status.itemValue\",\"value\":\"Open\"}],\"tone\":\"warn\"}],\"steps\":[{\"title\":\"Check the pull runs\",\"text\":\"Each run of the > Fortinet FortiGuard SOCaaS playbooks (Fetch, Ingest, Sync) is listed here. A failed step names itself. The newest run's time is the last pull.\",\"tab\":\"runs\"},{\"title\":\"See what came in\",\"text\":\"The Records tab lists the alerts each run created or updated.\",\"tab\":\"records\"}]}},{\"id\":\"triage\",\"label\":\"Take Triage\",\"summary\":\"On an ingested alert: pulls the current SOCaaS detail, opens a triage task carrying the SOC's recommendation, and acknowledges the escalation on the portal.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Take Triage\"],\"schedules\":[],\"overview\":{\"steps\":[{\"title\":\"Run it on an alert\",\"text\":\"Open an SOCaaS alert and choose SOCaaS - Take Triage from its Execute menu. The alert then has a triage task linked to it.\",\"tab\":\"records\"},{\"title\":\"Check it ran\",\"text\":\"A run that failed names the step and the error. The portal acknowledgement is the last step.\",\"tab\":\"runs\"}]}},{\"id\":\"status\",\"label\":\"Update Alert Status\",\"summary\":\"Pushes the analyst's verdict to the SOCaaS portal (status and a closing note) so the SOC team sees it next to the alert.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Update Alert Status\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Update Alert Status\",\"label\":\"Update a portal alert\"}],\"steps\":[{\"title\":\"Send a verdict\",\"text\":\"Choose the portal alert's UUID, the new status and a closing note. The note is posted to the portal with the status change.\",\"tab\":\"actions\"},{\"title\":\"Read the result\",\"text\":\"The run shows the status written and the comment posted, or the portal's error.\",\"tab\":\"runs\"}]}},{\"id\":\"respond\",\"label\":\"Respond on FortiGate (block URLs and public IPs)\",\"summary\":\"Blocks the SOC's indicators on the FortiGate that saw the event: URL hosts and public IPs. Internal addresses are never blocked. Off until a gate is onboarded.\",\"default\":\"off\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Respond on FortiGate\",\"SOCaaS - Onboard FortiGate\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Onboard FortiGate\",\"label\":\"Onboard a FortiGate\"}],\"steps\":[{\"title\":\"Onboard each gate once\",\"text\":\"Actions tab: SOCaaS - Onboard FortiGate, with the gate's configuration name. It only adds what is missing, so running it twice is safe.\",\"tab\":\"actions\"},{\"title\":\"Follow a block\",\"text\":\"Each Respond run leaves a note on the alert: what was blocked on which gate, and what was skipped (internal addresses, anything over the cap).\",\"tab\":\"runs\"}]}}]}"
               },
               "status": null,
               "top": "250",
@@ -2222,7 +2159,7 @@
                   "alert_uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"id\": 43871,\n    \"name\": \"Sample SOCaaS alert\",\n    \"status\": \"Confirmed\",\n    \"severity\": \"High\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Representative SOCaaS alert detail.</p>\",\n    \"client_uuid\": \"00000000-0000-4000-8000-0000000000aa\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"IPS\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"name\": \"sample-asset\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [\n      {\n        \"portal_uuid\": \"cfae1dc1-1201-47e9-8100-e1e97ed9e4d2\",\n        \"created_date\": \"2026-01-01T00:00:00Z\",\n        \"file\": {\n          \"portal_uuid\": \"2b3f59cf-5043-467c-b2db-641ad11adcd0\",\n          \"fsr_uuid\": \"00000000-0000-0000-0000-000000000000\",\n          \"content_type\": \"image/png\",\n          \"filename\": \"sample-evidence.png\",\n          \"size\": 100748\n        }\n      }\n    ],\n    \"alerts\": []\n  }\n}",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Details",
                 "step_variables": [],
@@ -2248,7 +2185,7 @@
                   "uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\"\n  }\n]",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Comment List",
                 "step_variables": [],
@@ -2299,7 +2236,7 @@
                   "content": "From FortiSOAR \u00b7 Triage task opened for alert \"{{ vars.input.records[0].name | default('unnamed alert', true) | e }}\"."
                 },
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Triage task opened for alert \\\"Sample SOCaaS alert\\\".\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -2585,7 +2522,7 @@
             "closure_notes"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797637609,
+          "lastModifyDate": 1797681851,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/8a698007-6b2f-5325-801c-b3ad81a71bcc",
@@ -2664,7 +2601,7 @@
               "name": "Configuration",
               "description": null,
               "arguments": {
-                "_readiness": "{\"v\":1,\"connectors\":[{\"name\":\"fortinet-socaas\",\"version\":\"1.1.17\",\"configs\":[]},{\"name\":\"fortigatev2\",\"version\":\"1.1.0\",\"configs\":[]}],\"checks\":[{\"id\":\"socaas_alerts_ingested\",\"kind\":\"record_exists\",\"label\":\"SOCaaS alerts have reached FortiSOC\",\"module\":\"alerts\",\"where\":{\"source\":\"Fortinet FortiGuard SOCaaS\"},\"help\":\"Ingestion turns each SOCaaS escalation into one FortiSOC alert. Until the first pull has created one, Take Triage and Respond have nothing to act on. If this stays red, tick the ingestion schedule check below and look at the Runs tab for a failed pull.\",\"fix\":{\"url\":\"#/modules/alerts\"},\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"socaas_ingest_schedule_on\",\"kind\":\"manual\",\"label\":\"The SOCaaS ingestion schedule is on\",\"help\":\"The schedule is created off, so nothing pulls until you turn it on: open the Data Ingestion screen, find the SOCaaS schedule and switch it on. The Runs tab then shows a run each cycle. The schedule's name carries the agent it runs on, so this widget cannot find it by name. Tick this once it runs.\",\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"analyst_alert_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can read, update and execute alerts\",\"role\":\"Analyst\",\"module\":\"alerts\",\"grants\":[\"read\",\"update\",\"execute\"],\"help\":\"Take Triage, Update Alert Status and Respond on FortiGate run as the analyst who starts them. Under Users > Roles > Analyst, tick Read, Update and Execute on Alerts. Without Execute the alert's Execute menu shows no SOCaaS entries.\",\"useCase\":[\"triage\",\"status\",\"respond\"],\"group\":\"Permissions\"},{\"id\":\"analyst_task_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can create tasks\",\"role\":\"Analyst\",\"module\":\"tasks\",\"grants\":[\"create\"],\"help\":\"Take Triage opens its triage task on the alert, as the analyst who runs it. Under Users > Roles > Analyst, tick Create on Tasks. Without it the run stops at the task step, so the alert gets no triage task and the portal acknowledgement is never sent.\",\"useCase\":\"triage\",\"group\":\"Permissions\"},{\"id\":\"portal_api_user_profile\",\"kind\":\"manual\",\"label\":\"The portal API user has the SOCaaS API profile\",\"help\":\"The connector signs in to the SOCaaS portal as the API user in the fortinet-socaas configuration. Without the profile on the portal every call is refused, and every check above goes red together. Confirm it on the portal, then tick this.\",\"useCase\":[\"ingest\",\"triage\",\"status\",\"respond\"],\"group\":\"To confirm\"},{\"id\":\"gate_config_named_after_device\",\"kind\":\"manual\",\"label\":\"Each gate has a fortigatev2 configuration named after its hostname\",\"help\":\"Respond finds the gate by the device hostname SOCaaS shows for the alert's asset, so the fortigatev2 configuration must carry that exact name and be bound to an agent that reaches the gate. An alert from a gate with no such configuration ends at No Gate Wired and blocks nothing. Tick this once each gate is named and reachable.\",\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"gate_onboarded\",\"kind\":\"manual\",\"label\":\"Each gate is onboarded (its block objects exist)\",\"help\":\"Run SOCaaS - Onboard FortiGate once per gate (Fix runs it with the gate's configuration name, or use the Actions tab). It adds the FSR_Blocked_IPs group, the FSR_Deny_Blocked_IPs deny policy and the FSR_Blocked_URLs table only when they are missing, so running it again changes nothing. Then tick this.\",\"fix\":{\"run\":\"SOCaaS - Onboard FortiGate\"},\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"doc_addresses_only\",\"kind\":\"manual\",\"label\":\"Respond is tested on documentation addresses only\",\"help\":\"Respond blocks on the real gate. Until a block on a real address is wanted, test only with documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Never test with a customer's address. Tick this once you agree to it.\",\"useCase\":\"respond\",\"group\":\"To confirm\"}],\"useCases\":[{\"id\":\"ingest\",\"label\":\"Ingest and sync SOCaaS alerts\",\"summary\":\"Pulls the SOC's escalations into FortiSOC alerts and keeps open ones current: portal comments, status, indicators and evidence. Everything else needs this.\",\"default\":\"on\",\"requires\":[],\"playbooks\":[],\"schedules\":[],\"overview\":{\"metrics\":[{\"label\":\"SOCaaS alerts in FortiSOC\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"}]},{\"label\":\"Open SOCaaS alerts\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"},{\"field\":\"status.itemValue\",\"value\":\"Open\"}],\"tone\":\"warn\"}],\"steps\":[{\"title\":\"Check the pull runs\",\"text\":\"Each run of the > Fortinet FortiGuard SOCaaS playbooks (Fetch, Ingest, Sync) is listed here. A failed step names itself. The newest run's time is the last pull.\",\"tab\":\"runs\"},{\"title\":\"See what came in\",\"text\":\"The Records tab lists the alerts each run created or updated.\",\"tab\":\"records\"}]}},{\"id\":\"triage\",\"label\":\"Take Triage\",\"summary\":\"On an ingested alert: pulls the current SOCaaS detail, opens a triage task carrying the SOC's recommendation, and acknowledges the escalation on the portal.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Take Triage\"],\"schedules\":[],\"overview\":{\"steps\":[{\"title\":\"Run it on an alert\",\"text\":\"Open an SOCaaS alert and choose SOCaaS - Take Triage from its Execute menu. The alert then has a triage task linked to it.\",\"tab\":\"records\"},{\"title\":\"Check it ran\",\"text\":\"A run that failed names the step and the error. The portal acknowledgement is the last step.\",\"tab\":\"runs\"}]}},{\"id\":\"status\",\"label\":\"Update Alert Status\",\"summary\":\"Pushes the analyst's verdict to the SOCaaS portal (status and a closing note) so the SOC team sees it next to the alert.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Update Alert Status\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Update Alert Status\",\"label\":\"Update a portal alert\"}],\"steps\":[{\"title\":\"Send a verdict\",\"text\":\"Choose the portal alert's UUID, the new status and a closing note. The note is posted to the portal with the status change.\",\"tab\":\"actions\"},{\"title\":\"Read the result\",\"text\":\"The run shows the status written and the comment posted, or the portal's error.\",\"tab\":\"runs\"}]}},{\"id\":\"respond\",\"label\":\"Respond on FortiGate (block URLs and public IPs)\",\"summary\":\"Blocks the SOC's indicators on the FortiGate that saw the event: URL hosts and public IPs. Internal addresses are never blocked. Off until a gate is onboarded.\",\"default\":\"off\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Respond on FortiGate\",\"SOCaaS - Onboard FortiGate\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Onboard FortiGate\",\"label\":\"Onboard a FortiGate\"}],\"steps\":[{\"title\":\"Onboard each gate once\",\"text\":\"Actions tab: SOCaaS - Onboard FortiGate, with the gate's configuration name. It only adds what is missing, so running it twice is safe.\",\"tab\":\"actions\"},{\"title\":\"Follow a block\",\"text\":\"Each Respond run leaves a note on the alert: what was blocked on which gate, and what was skipped (internal addresses, anything over the cap).\",\"tab\":\"runs\"}]}}]}"
+                "_readiness": "{\"v\":1,\"connectors\":[{\"name\":\"fortinet-socaas\",\"version\":\"1.1.18\",\"configs\":[]},{\"name\":\"fortigatev2\",\"version\":\"1.1.0\",\"configs\":[]}],\"checks\":[{\"id\":\"socaas_alerts_ingested\",\"kind\":\"record_exists\",\"label\":\"SOCaaS alerts have reached FortiSOC\",\"module\":\"alerts\",\"where\":{\"source\":\"Fortinet FortiGuard SOCaaS\"},\"help\":\"Ingestion turns each SOCaaS escalation into one FortiSOC alert. Until the first pull has created one, Take Triage and Respond have nothing to act on. If this stays red, tick the ingestion schedule check below and look at the Runs tab for a failed pull.\",\"fix\":{\"url\":\"#/modules/alerts\"},\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"socaas_ingest_schedule_on\",\"kind\":\"manual\",\"label\":\"The SOCaaS ingestion schedule is on\",\"help\":\"The schedule is created off, so nothing pulls until you turn it on: open the Data Ingestion screen, find the SOCaaS schedule and switch it on. The Runs tab then shows a run each cycle. The schedule's name carries the agent it runs on, so this widget cannot find it by name. Tick this once it runs.\",\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"analyst_alert_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can read, update and execute alerts\",\"role\":\"Analyst\",\"module\":\"alerts\",\"grants\":[\"read\",\"update\",\"execute\"],\"help\":\"Take Triage, Update Alert Status and Respond on FortiGate run as the analyst who starts them. Under Users > Roles > Analyst, tick Read, Update and Execute on Alerts. Without Execute the alert's Execute menu shows no SOCaaS entries.\",\"useCase\":[\"triage\",\"status\",\"respond\"],\"group\":\"Permissions\"},{\"id\":\"analyst_task_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can create tasks\",\"role\":\"Analyst\",\"module\":\"tasks\",\"grants\":[\"create\"],\"help\":\"Take Triage opens its triage task on the alert, as the analyst who runs it. Under Users > Roles > Analyst, tick Create on Tasks. Without it the run stops at the task step, so the alert gets no triage task and the portal acknowledgement is never sent.\",\"useCase\":\"triage\",\"group\":\"Permissions\"},{\"id\":\"portal_api_user_profile\",\"kind\":\"manual\",\"label\":\"The portal API user has the SOCaaS API profile\",\"help\":\"The connector signs in to the SOCaaS portal as the API user in the fortinet-socaas configuration. Without the profile on the portal every call is refused, and every check above goes red together. Confirm it on the portal, then tick this.\",\"useCase\":[\"ingest\",\"triage\",\"status\",\"respond\"],\"group\":\"To confirm\"},{\"id\":\"gate_config_named_after_device\",\"kind\":\"manual\",\"label\":\"Each gate has a fortigatev2 configuration named after its hostname\",\"help\":\"Respond finds the gate by the device hostname SOCaaS shows for the alert's asset, so the fortigatev2 configuration must carry that exact name and be bound to an agent that reaches the gate. An alert from a gate with no such configuration ends at No Gate Wired and blocks nothing. Tick this once each gate is named and reachable.\",\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"gate_onboarded\",\"kind\":\"manual\",\"label\":\"Each gate is onboarded (its block objects exist)\",\"help\":\"Run SOCaaS - Onboard FortiGate once per gate (Fix runs it with the gate's configuration name, or use the Actions tab). It adds the FSR_Blocked_IPs group, the FSR_Deny_Blocked_IPs deny policy and the FSR_Blocked_URLs table only when they are missing, so running it again changes nothing. Then tick this.\",\"fix\":{\"run\":\"SOCaaS - Onboard FortiGate\"},\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"doc_addresses_only\",\"kind\":\"manual\",\"label\":\"Respond is tested on documentation addresses only\",\"help\":\"Respond blocks on the real gate. Until a block on a real address is wanted, test only with documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Never test with a customer's address. Tick this once you agree to it.\",\"useCase\":\"respond\",\"group\":\"To confirm\"}],\"useCases\":[{\"id\":\"ingest\",\"label\":\"Ingest and sync SOCaaS alerts\",\"summary\":\"Pulls the SOC's escalations into FortiSOC alerts and keeps open ones current: portal comments, status, indicators and evidence. Everything else needs this.\",\"default\":\"on\",\"requires\":[],\"playbooks\":[],\"schedules\":[],\"overview\":{\"metrics\":[{\"label\":\"SOCaaS alerts in FortiSOC\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"}]},{\"label\":\"Open SOCaaS alerts\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"},{\"field\":\"status.itemValue\",\"value\":\"Open\"}],\"tone\":\"warn\"}],\"steps\":[{\"title\":\"Check the pull runs\",\"text\":\"Each run of the > Fortinet FortiGuard SOCaaS playbooks (Fetch, Ingest, Sync) is listed here. A failed step names itself. The newest run's time is the last pull.\",\"tab\":\"runs\"},{\"title\":\"See what came in\",\"text\":\"The Records tab lists the alerts each run created or updated.\",\"tab\":\"records\"}]}},{\"id\":\"triage\",\"label\":\"Take Triage\",\"summary\":\"On an ingested alert: pulls the current SOCaaS detail, opens a triage task carrying the SOC's recommendation, and acknowledges the escalation on the portal.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Take Triage\"],\"schedules\":[],\"overview\":{\"steps\":[{\"title\":\"Run it on an alert\",\"text\":\"Open an SOCaaS alert and choose SOCaaS - Take Triage from its Execute menu. The alert then has a triage task linked to it.\",\"tab\":\"records\"},{\"title\":\"Check it ran\",\"text\":\"A run that failed names the step and the error. The portal acknowledgement is the last step.\",\"tab\":\"runs\"}]}},{\"id\":\"status\",\"label\":\"Update Alert Status\",\"summary\":\"Pushes the analyst's verdict to the SOCaaS portal (status and a closing note) so the SOC team sees it next to the alert.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Update Alert Status\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Update Alert Status\",\"label\":\"Update a portal alert\"}],\"steps\":[{\"title\":\"Send a verdict\",\"text\":\"Choose the portal alert's UUID, the new status and a closing note. The note is posted to the portal with the status change.\",\"tab\":\"actions\"},{\"title\":\"Read the result\",\"text\":\"The run shows the status written and the comment posted, or the portal's error.\",\"tab\":\"runs\"}]}},{\"id\":\"respond\",\"label\":\"Respond on FortiGate (block URLs and public IPs)\",\"summary\":\"Blocks the SOC's indicators on the FortiGate that saw the event: URL hosts and public IPs. Internal addresses are never blocked. Off until a gate is onboarded.\",\"default\":\"off\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Respond on FortiGate\",\"SOCaaS - Onboard FortiGate\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Onboard FortiGate\",\"label\":\"Onboard a FortiGate\"}],\"steps\":[{\"title\":\"Onboard each gate once\",\"text\":\"Actions tab: SOCaaS - Onboard FortiGate, with the gate's configuration name. It only adds what is missing, so running it twice is safe.\",\"tab\":\"actions\"},{\"title\":\"Follow a block\",\"text\":\"Each Respond run leaves a note on the alert: what was blocked on which gate, and what was skipped (internal addresses, anything over the cap).\",\"tab\":\"runs\"}]}}]}"
               },
               "status": null,
               "top": "250",
@@ -2687,7 +2624,7 @@
                   "closure_notes": "{{ vars.input.params.closure_notes }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"3a90b295-c110-4333-a361-469789cb5b16\",\n    \"status\": \"closed(falsepositive)\"\n  }\n}",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Update Alert Status",
                 "step_variables": [],
@@ -2714,7 +2651,7 @@
                   "content": "From FortiSOAR \u00b7 Status set to {{ vars.input.params.status | default('unknown', true) | e }}. {{ vars.input.params.closure_notes | default('', true) | e }}"
                 },
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Status set to closed(falsepositive). Sample note.\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -2857,7 +2794,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797637609,
+          "lastModifyDate": 1797681851,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/9c4ae9c9-2967-5af6-9215-76c9e0dc2fd4",
@@ -2912,7 +2849,7 @@
               "arguments": {
                 "max_blocks_per_run": 50,
                 "_settings_schema": "{\"v\":1,\"settings\":[{\"name\":\"max_blocks_per_run\",\"kind\":\"integer\",\"label\":\"Most addresses one Respond run blocks\",\"tooltip\":\"The most URL hosts and the most public IP addresses one Respond on FortiGate run blocks. Anything above the cap is reported on the alert and not blocked, so one noisy alert cannot fill the gate's block lists.\",\"min\":1,\"max\":500,\"read_only\":false,\"order\":3}]}",
-                "_readiness": "{\"v\":1,\"connectors\":[{\"name\":\"fortinet-socaas\",\"version\":\"1.1.17\",\"configs\":[]},{\"name\":\"fortigatev2\",\"version\":\"1.1.0\",\"configs\":[]}],\"checks\":[{\"id\":\"socaas_alerts_ingested\",\"kind\":\"record_exists\",\"label\":\"SOCaaS alerts have reached FortiSOC\",\"module\":\"alerts\",\"where\":{\"source\":\"Fortinet FortiGuard SOCaaS\"},\"help\":\"Ingestion turns each SOCaaS escalation into one FortiSOC alert. Until the first pull has created one, Take Triage and Respond have nothing to act on. If this stays red, tick the ingestion schedule check below and look at the Runs tab for a failed pull.\",\"fix\":{\"url\":\"#/modules/alerts\"},\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"socaas_ingest_schedule_on\",\"kind\":\"manual\",\"label\":\"The SOCaaS ingestion schedule is on\",\"help\":\"The schedule is created off, so nothing pulls until you turn it on: open the Data Ingestion screen, find the SOCaaS schedule and switch it on. The Runs tab then shows a run each cycle. The schedule's name carries the agent it runs on, so this widget cannot find it by name. Tick this once it runs.\",\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"analyst_alert_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can read, update and execute alerts\",\"role\":\"Analyst\",\"module\":\"alerts\",\"grants\":[\"read\",\"update\",\"execute\"],\"help\":\"Take Triage, Update Alert Status and Respond on FortiGate run as the analyst who starts them. Under Users > Roles > Analyst, tick Read, Update and Execute on Alerts. Without Execute the alert's Execute menu shows no SOCaaS entries.\",\"useCase\":[\"triage\",\"status\",\"respond\"],\"group\":\"Permissions\"},{\"id\":\"analyst_task_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can create tasks\",\"role\":\"Analyst\",\"module\":\"tasks\",\"grants\":[\"create\"],\"help\":\"Take Triage opens its triage task on the alert, as the analyst who runs it. Under Users > Roles > Analyst, tick Create on Tasks. Without it the run stops at the task step, so the alert gets no triage task and the portal acknowledgement is never sent.\",\"useCase\":\"triage\",\"group\":\"Permissions\"},{\"id\":\"portal_api_user_profile\",\"kind\":\"manual\",\"label\":\"The portal API user has the SOCaaS API profile\",\"help\":\"The connector signs in to the SOCaaS portal as the API user in the fortinet-socaas configuration. Without the profile on the portal every call is refused, and every check above goes red together. Confirm it on the portal, then tick this.\",\"useCase\":[\"ingest\",\"triage\",\"status\",\"respond\"],\"group\":\"To confirm\"},{\"id\":\"gate_config_named_after_device\",\"kind\":\"manual\",\"label\":\"Each gate has a fortigatev2 configuration named after its hostname\",\"help\":\"Respond finds the gate by the device hostname SOCaaS shows for the alert's asset, so the fortigatev2 configuration must carry that exact name and be bound to an agent that reaches the gate. An alert from a gate with no such configuration ends at No Gate Wired and blocks nothing. Tick this once each gate is named and reachable.\",\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"gate_onboarded\",\"kind\":\"manual\",\"label\":\"Each gate is onboarded (its block objects exist)\",\"help\":\"Run SOCaaS - Onboard FortiGate once per gate (Fix runs it with the gate's configuration name, or use the Actions tab). It adds the FSR_Blocked_IPs group, the FSR_Deny_Blocked_IPs deny policy and the FSR_Blocked_URLs table only when they are missing, so running it again changes nothing. Then tick this.\",\"fix\":{\"run\":\"SOCaaS - Onboard FortiGate\"},\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"doc_addresses_only\",\"kind\":\"manual\",\"label\":\"Respond is tested on documentation addresses only\",\"help\":\"Respond blocks on the real gate. Until a block on a real address is wanted, test only with documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Never test with a customer's address. Tick this once you agree to it.\",\"useCase\":\"respond\",\"group\":\"To confirm\"}],\"useCases\":[{\"id\":\"ingest\",\"label\":\"Ingest and sync SOCaaS alerts\",\"summary\":\"Pulls the SOC's escalations into FortiSOC alerts and keeps open ones current: portal comments, status, indicators and evidence. Everything else needs this.\",\"default\":\"on\",\"requires\":[],\"playbooks\":[],\"schedules\":[],\"overview\":{\"metrics\":[{\"label\":\"SOCaaS alerts in FortiSOC\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"}]},{\"label\":\"Open SOCaaS alerts\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"},{\"field\":\"status.itemValue\",\"value\":\"Open\"}],\"tone\":\"warn\"}],\"steps\":[{\"title\":\"Check the pull runs\",\"text\":\"Each run of the > Fortinet FortiGuard SOCaaS playbooks (Fetch, Ingest, Sync) is listed here. A failed step names itself. The newest run's time is the last pull.\",\"tab\":\"runs\"},{\"title\":\"See what came in\",\"text\":\"The Records tab lists the alerts each run created or updated.\",\"tab\":\"records\"}]}},{\"id\":\"triage\",\"label\":\"Take Triage\",\"summary\":\"On an ingested alert: pulls the current SOCaaS detail, opens a triage task carrying the SOC's recommendation, and acknowledges the escalation on the portal.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Take Triage\"],\"schedules\":[],\"overview\":{\"steps\":[{\"title\":\"Run it on an alert\",\"text\":\"Open an SOCaaS alert and choose SOCaaS - Take Triage from its Execute menu. The alert then has a triage task linked to it.\",\"tab\":\"records\"},{\"title\":\"Check it ran\",\"text\":\"A run that failed names the step and the error. The portal acknowledgement is the last step.\",\"tab\":\"runs\"}]}},{\"id\":\"status\",\"label\":\"Update Alert Status\",\"summary\":\"Pushes the analyst's verdict to the SOCaaS portal (status and a closing note) so the SOC team sees it next to the alert.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Update Alert Status\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Update Alert Status\",\"label\":\"Update a portal alert\"}],\"steps\":[{\"title\":\"Send a verdict\",\"text\":\"Choose the portal alert's UUID, the new status and a closing note. The note is posted to the portal with the status change.\",\"tab\":\"actions\"},{\"title\":\"Read the result\",\"text\":\"The run shows the status written and the comment posted, or the portal's error.\",\"tab\":\"runs\"}]}},{\"id\":\"respond\",\"label\":\"Respond on FortiGate (block URLs and public IPs)\",\"summary\":\"Blocks the SOC's indicators on the FortiGate that saw the event: URL hosts and public IPs. Internal addresses are never blocked. Off until a gate is onboarded.\",\"default\":\"off\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Respond on FortiGate\",\"SOCaaS - Onboard FortiGate\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Onboard FortiGate\",\"label\":\"Onboard a FortiGate\"}],\"steps\":[{\"title\":\"Onboard each gate once\",\"text\":\"Actions tab: SOCaaS - Onboard FortiGate, with the gate's configuration name. It only adds what is missing, so running it twice is safe.\",\"tab\":\"actions\"},{\"title\":\"Follow a block\",\"text\":\"Each Respond run leaves a note on the alert: what was blocked on which gate, and what was skipped (internal addresses, anything over the cap).\",\"tab\":\"runs\"}]}}]}"
+                "_readiness": "{\"v\":1,\"connectors\":[{\"name\":\"fortinet-socaas\",\"version\":\"1.1.18\",\"configs\":[]},{\"name\":\"fortigatev2\",\"version\":\"1.1.0\",\"configs\":[]}],\"checks\":[{\"id\":\"socaas_alerts_ingested\",\"kind\":\"record_exists\",\"label\":\"SOCaaS alerts have reached FortiSOC\",\"module\":\"alerts\",\"where\":{\"source\":\"Fortinet FortiGuard SOCaaS\"},\"help\":\"Ingestion turns each SOCaaS escalation into one FortiSOC alert. Until the first pull has created one, Take Triage and Respond have nothing to act on. If this stays red, tick the ingestion schedule check below and look at the Runs tab for a failed pull.\",\"fix\":{\"url\":\"#/modules/alerts\"},\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"socaas_ingest_schedule_on\",\"kind\":\"manual\",\"label\":\"The SOCaaS ingestion schedule is on\",\"help\":\"The schedule is created off, so nothing pulls until you turn it on: open the Data Ingestion screen, find the SOCaaS schedule and switch it on. The Runs tab then shows a run each cycle. The schedule's name carries the agent it runs on, so this widget cannot find it by name. Tick this once it runs.\",\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"analyst_alert_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can read, update and execute alerts\",\"role\":\"Analyst\",\"module\":\"alerts\",\"grants\":[\"read\",\"update\",\"execute\"],\"help\":\"Take Triage, Update Alert Status and Respond on FortiGate run as the analyst who starts them. Under Users > Roles > Analyst, tick Read, Update and Execute on Alerts. Without Execute the alert's Execute menu shows no SOCaaS entries.\",\"useCase\":[\"triage\",\"status\",\"respond\"],\"group\":\"Permissions\"},{\"id\":\"analyst_task_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can create tasks\",\"role\":\"Analyst\",\"module\":\"tasks\",\"grants\":[\"create\"],\"help\":\"Take Triage opens its triage task on the alert, as the analyst who runs it. Under Users > Roles > Analyst, tick Create on Tasks. Without it the run stops at the task step, so the alert gets no triage task and the portal acknowledgement is never sent.\",\"useCase\":\"triage\",\"group\":\"Permissions\"},{\"id\":\"portal_api_user_profile\",\"kind\":\"manual\",\"label\":\"The portal API user has the SOCaaS API profile\",\"help\":\"The connector signs in to the SOCaaS portal as the API user in the fortinet-socaas configuration. Without the profile on the portal every call is refused, and every check above goes red together. Confirm it on the portal, then tick this.\",\"useCase\":[\"ingest\",\"triage\",\"status\",\"respond\"],\"group\":\"To confirm\"},{\"id\":\"gate_config_named_after_device\",\"kind\":\"manual\",\"label\":\"Each gate has a fortigatev2 configuration named after its hostname\",\"help\":\"Respond finds the gate by the device hostname SOCaaS shows for the alert's asset, so the fortigatev2 configuration must carry that exact name and be bound to an agent that reaches the gate. An alert from a gate with no such configuration ends at No Gate Wired and blocks nothing. Tick this once each gate is named and reachable.\",\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"gate_onboarded\",\"kind\":\"manual\",\"label\":\"Each gate is onboarded (its block objects exist)\",\"help\":\"Run SOCaaS - Onboard FortiGate once per gate (Fix runs it with the gate's configuration name, or use the Actions tab). It adds the FSR_Blocked_IPs group, the FSR_Deny_Blocked_IPs deny policy and the FSR_Blocked_URLs table only when they are missing, so running it again changes nothing. Then tick this.\",\"fix\":{\"run\":\"SOCaaS - Onboard FortiGate\"},\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"doc_addresses_only\",\"kind\":\"manual\",\"label\":\"Respond is tested on documentation addresses only\",\"help\":\"Respond blocks on the real gate. Until a block on a real address is wanted, test only with documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Never test with a customer's address. Tick this once you agree to it.\",\"useCase\":\"respond\",\"group\":\"To confirm\"}],\"useCases\":[{\"id\":\"ingest\",\"label\":\"Ingest and sync SOCaaS alerts\",\"summary\":\"Pulls the SOC's escalations into FortiSOC alerts and keeps open ones current: portal comments, status, indicators and evidence. Everything else needs this.\",\"default\":\"on\",\"requires\":[],\"playbooks\":[],\"schedules\":[],\"overview\":{\"metrics\":[{\"label\":\"SOCaaS alerts in FortiSOC\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"}]},{\"label\":\"Open SOCaaS alerts\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"},{\"field\":\"status.itemValue\",\"value\":\"Open\"}],\"tone\":\"warn\"}],\"steps\":[{\"title\":\"Check the pull runs\",\"text\":\"Each run of the > Fortinet FortiGuard SOCaaS playbooks (Fetch, Ingest, Sync) is listed here. A failed step names itself. The newest run's time is the last pull.\",\"tab\":\"runs\"},{\"title\":\"See what came in\",\"text\":\"The Records tab lists the alerts each run created or updated.\",\"tab\":\"records\"}]}},{\"id\":\"triage\",\"label\":\"Take Triage\",\"summary\":\"On an ingested alert: pulls the current SOCaaS detail, opens a triage task carrying the SOC's recommendation, and acknowledges the escalation on the portal.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Take Triage\"],\"schedules\":[],\"overview\":{\"steps\":[{\"title\":\"Run it on an alert\",\"text\":\"Open an SOCaaS alert and choose SOCaaS - Take Triage from its Execute menu. The alert then has a triage task linked to it.\",\"tab\":\"records\"},{\"title\":\"Check it ran\",\"text\":\"A run that failed names the step and the error. The portal acknowledgement is the last step.\",\"tab\":\"runs\"}]}},{\"id\":\"status\",\"label\":\"Update Alert Status\",\"summary\":\"Pushes the analyst's verdict to the SOCaaS portal (status and a closing note) so the SOC team sees it next to the alert.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Update Alert Status\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Update Alert Status\",\"label\":\"Update a portal alert\"}],\"steps\":[{\"title\":\"Send a verdict\",\"text\":\"Choose the portal alert's UUID, the new status and a closing note. The note is posted to the portal with the status change.\",\"tab\":\"actions\"},{\"title\":\"Read the result\",\"text\":\"The run shows the status written and the comment posted, or the portal's error.\",\"tab\":\"runs\"}]}},{\"id\":\"respond\",\"label\":\"Respond on FortiGate (block URLs and public IPs)\",\"summary\":\"Blocks the SOC's indicators on the FortiGate that saw the event: URL hosts and public IPs. Internal addresses are never blocked. Off until a gate is onboarded.\",\"default\":\"off\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Respond on FortiGate\",\"SOCaaS - Onboard FortiGate\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Onboard FortiGate\",\"label\":\"Onboard a FortiGate\"}],\"steps\":[{\"title\":\"Onboard each gate once\",\"text\":\"Actions tab: SOCaaS - Onboard FortiGate, with the gate's configuration name. It only adds what is missing, so running it twice is safe.\",\"tab\":\"actions\"},{\"title\":\"Follow a block\",\"text\":\"Each Respond run leaves a note on the alert: what was blocked on which gate, and what was skipped (internal addresses, anything over the cap).\",\"tab\":\"runs\"}]}}]}"
               },
               "status": null,
               "top": "250",
@@ -2960,7 +2897,7 @@
                   "alert_uuid": "{{ vars.input.records[0]['sourceId'] }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"uuid\": \"1194a2e7-67ac-4c88-8a6d-73ae12b856a0\",\n    \"id\": 806857,\n    \"name\": \"Malware EICAR_TEST_FILE detected by Fortigate AV\",\n    \"status\": \"Open\",\n    \"severity\": \"Medium\",\n    \"sla\": \"Met\",\n    \"description\": \"<p>Fortinet SOC detected Malware Download for Endpoints.</p>\",\n    \"client_uuid\": \"479bb006-ce5c-489c-93b4-e88891187545\",\n    \"client_name\": \"sample-client@sample.invalid\",\n    \"detected_date\": \"2026-01-01T00:00:00Z\",\n    \"escalation_date\": \"2026-01-01T00:05:00Z\",\n    \"events\": [\n      {\n        \"uuid\": \"evt-1\",\n        \"type\": \"Malware\",\n        \"url\": \"http://203.0.113.9/eicar.com.txt\",\n        \"source_ip\": \"10.0.1.50\",\n        \"destination_ip\": \"203.0.113.9\",\n        \"resolved_ip\": \"\",\n        \"source_device_name\": \"FGT_DunderMifflin\",\n        \"threat_name\": \"EICAR_TEST_FILE\"\n      }\n    ],\n    \"indicators\": [\n      {\n        \"value\": \"203.0.113.9\",\n        \"type\": \"ip\"\n      }\n    ],\n    \"assets\": [\n      {\n        \"hostname\": \"FGT_DunderMifflin\",\n        \"device_sn\": \"FGVM000000000000\",\n        \"device_type\": \"FortiGate\",\n        \"criticality\": \"Medium\"\n      }\n    ],\n    \"endpoints\": [\n      {\n        \"name\": \"sample-endpoint\"\n      }\n    ],\n    \"event_users\": [],\n    \"forensic_analysis\": [],\n    \"attachments\": [],\n    \"alerts\": []\n  }\n}",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Alert Details",
                 "step_variables": [],
@@ -3104,7 +3041,7 @@
                 },
                 "ignore_errors": true,
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 Containment applied on FortiGate FGT_DunderMifflin: 203.0.113.9; no IPs.\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -3512,7 +3449,7 @@
             "srcintf"
           ],
           "synchronous": false,
-          "lastModifyDate": 1797637609,
+          "lastModifyDate": 1797681851,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/9dc30167-abbd-53b0-9b0e-e861494bbf18",
@@ -3594,7 +3531,7 @@
                 "gate_webfilter_profile": "default",
                 "gate_ingress_interface": "port1",
                 "_settings_schema": "{\"v\":1,\"settings\":[{\"name\":\"gate_webfilter_profile\",\"kind\":\"text\",\"label\":\"Web filter profile on the gate\",\"tooltip\":\"The web filter profile on each FortiGate that Block URL attaches the FSR_Blocked_URLs table to. Use the profile the gate's firewall policies apply to web traffic. SOCaaS - Onboard FortiGate uses this value unless a run names another profile.\",\"read_only\":false,\"order\":1},{\"name\":\"gate_ingress_interface\",\"kind\":\"text\",\"label\":\"LAN-side interface on the gate\",\"tooltip\":\"The FortiGate interface the FSR_Deny_Blocked_IPs deny policy matches traffic from, the side your users sit on. Use the interface name exactly as the gate shows it (port1 is the common default). SOCaaS - Onboard FortiGate uses this value unless a run names another interface.\",\"read_only\":false,\"order\":2}]}",
-                "_readiness": "{\"v\":1,\"connectors\":[{\"name\":\"fortinet-socaas\",\"version\":\"1.1.17\",\"configs\":[]},{\"name\":\"fortigatev2\",\"version\":\"1.1.0\",\"configs\":[]}],\"checks\":[{\"id\":\"socaas_alerts_ingested\",\"kind\":\"record_exists\",\"label\":\"SOCaaS alerts have reached FortiSOC\",\"module\":\"alerts\",\"where\":{\"source\":\"Fortinet FortiGuard SOCaaS\"},\"help\":\"Ingestion turns each SOCaaS escalation into one FortiSOC alert. Until the first pull has created one, Take Triage and Respond have nothing to act on. If this stays red, tick the ingestion schedule check below and look at the Runs tab for a failed pull.\",\"fix\":{\"url\":\"#/modules/alerts\"},\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"socaas_ingest_schedule_on\",\"kind\":\"manual\",\"label\":\"The SOCaaS ingestion schedule is on\",\"help\":\"The schedule is created off, so nothing pulls until you turn it on: open the Data Ingestion screen, find the SOCaaS schedule and switch it on. The Runs tab then shows a run each cycle. The schedule's name carries the agent it runs on, so this widget cannot find it by name. Tick this once it runs.\",\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"analyst_alert_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can read, update and execute alerts\",\"role\":\"Analyst\",\"module\":\"alerts\",\"grants\":[\"read\",\"update\",\"execute\"],\"help\":\"Take Triage, Update Alert Status and Respond on FortiGate run as the analyst who starts them. Under Users > Roles > Analyst, tick Read, Update and Execute on Alerts. Without Execute the alert's Execute menu shows no SOCaaS entries.\",\"useCase\":[\"triage\",\"status\",\"respond\"],\"group\":\"Permissions\"},{\"id\":\"analyst_task_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can create tasks\",\"role\":\"Analyst\",\"module\":\"tasks\",\"grants\":[\"create\"],\"help\":\"Take Triage opens its triage task on the alert, as the analyst who runs it. Under Users > Roles > Analyst, tick Create on Tasks. Without it the run stops at the task step, so the alert gets no triage task and the portal acknowledgement is never sent.\",\"useCase\":\"triage\",\"group\":\"Permissions\"},{\"id\":\"portal_api_user_profile\",\"kind\":\"manual\",\"label\":\"The portal API user has the SOCaaS API profile\",\"help\":\"The connector signs in to the SOCaaS portal as the API user in the fortinet-socaas configuration. Without the profile on the portal every call is refused, and every check above goes red together. Confirm it on the portal, then tick this.\",\"useCase\":[\"ingest\",\"triage\",\"status\",\"respond\"],\"group\":\"To confirm\"},{\"id\":\"gate_config_named_after_device\",\"kind\":\"manual\",\"label\":\"Each gate has a fortigatev2 configuration named after its hostname\",\"help\":\"Respond finds the gate by the device hostname SOCaaS shows for the alert's asset, so the fortigatev2 configuration must carry that exact name and be bound to an agent that reaches the gate. An alert from a gate with no such configuration ends at No Gate Wired and blocks nothing. Tick this once each gate is named and reachable.\",\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"gate_onboarded\",\"kind\":\"manual\",\"label\":\"Each gate is onboarded (its block objects exist)\",\"help\":\"Run SOCaaS - Onboard FortiGate once per gate (Fix runs it with the gate's configuration name, or use the Actions tab). It adds the FSR_Blocked_IPs group, the FSR_Deny_Blocked_IPs deny policy and the FSR_Blocked_URLs table only when they are missing, so running it again changes nothing. Then tick this.\",\"fix\":{\"run\":\"SOCaaS - Onboard FortiGate\"},\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"doc_addresses_only\",\"kind\":\"manual\",\"label\":\"Respond is tested on documentation addresses only\",\"help\":\"Respond blocks on the real gate. Until a block on a real address is wanted, test only with documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Never test with a customer's address. Tick this once you agree to it.\",\"useCase\":\"respond\",\"group\":\"To confirm\"}],\"useCases\":[{\"id\":\"ingest\",\"label\":\"Ingest and sync SOCaaS alerts\",\"summary\":\"Pulls the SOC's escalations into FortiSOC alerts and keeps open ones current: portal comments, status, indicators and evidence. Everything else needs this.\",\"default\":\"on\",\"requires\":[],\"playbooks\":[],\"schedules\":[],\"overview\":{\"metrics\":[{\"label\":\"SOCaaS alerts in FortiSOC\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"}]},{\"label\":\"Open SOCaaS alerts\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"},{\"field\":\"status.itemValue\",\"value\":\"Open\"}],\"tone\":\"warn\"}],\"steps\":[{\"title\":\"Check the pull runs\",\"text\":\"Each run of the > Fortinet FortiGuard SOCaaS playbooks (Fetch, Ingest, Sync) is listed here. A failed step names itself. The newest run's time is the last pull.\",\"tab\":\"runs\"},{\"title\":\"See what came in\",\"text\":\"The Records tab lists the alerts each run created or updated.\",\"tab\":\"records\"}]}},{\"id\":\"triage\",\"label\":\"Take Triage\",\"summary\":\"On an ingested alert: pulls the current SOCaaS detail, opens a triage task carrying the SOC's recommendation, and acknowledges the escalation on the portal.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Take Triage\"],\"schedules\":[],\"overview\":{\"steps\":[{\"title\":\"Run it on an alert\",\"text\":\"Open an SOCaaS alert and choose SOCaaS - Take Triage from its Execute menu. The alert then has a triage task linked to it.\",\"tab\":\"records\"},{\"title\":\"Check it ran\",\"text\":\"A run that failed names the step and the error. The portal acknowledgement is the last step.\",\"tab\":\"runs\"}]}},{\"id\":\"status\",\"label\":\"Update Alert Status\",\"summary\":\"Pushes the analyst's verdict to the SOCaaS portal (status and a closing note) so the SOC team sees it next to the alert.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Update Alert Status\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Update Alert Status\",\"label\":\"Update a portal alert\"}],\"steps\":[{\"title\":\"Send a verdict\",\"text\":\"Choose the portal alert's UUID, the new status and a closing note. The note is posted to the portal with the status change.\",\"tab\":\"actions\"},{\"title\":\"Read the result\",\"text\":\"The run shows the status written and the comment posted, or the portal's error.\",\"tab\":\"runs\"}]}},{\"id\":\"respond\",\"label\":\"Respond on FortiGate (block URLs and public IPs)\",\"summary\":\"Blocks the SOC's indicators on the FortiGate that saw the event: URL hosts and public IPs. Internal addresses are never blocked. Off until a gate is onboarded.\",\"default\":\"off\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Respond on FortiGate\",\"SOCaaS - Onboard FortiGate\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Onboard FortiGate\",\"label\":\"Onboard a FortiGate\"}],\"steps\":[{\"title\":\"Onboard each gate once\",\"text\":\"Actions tab: SOCaaS - Onboard FortiGate, with the gate's configuration name. It only adds what is missing, so running it twice is safe.\",\"tab\":\"actions\"},{\"title\":\"Follow a block\",\"text\":\"Each Respond run leaves a note on the alert: what was blocked on which gate, and what was skipped (internal addresses, anything over the cap).\",\"tab\":\"runs\"}]}}]}"
+                "_readiness": "{\"v\":1,\"connectors\":[{\"name\":\"fortinet-socaas\",\"version\":\"1.1.18\",\"configs\":[]},{\"name\":\"fortigatev2\",\"version\":\"1.1.0\",\"configs\":[]}],\"checks\":[{\"id\":\"socaas_alerts_ingested\",\"kind\":\"record_exists\",\"label\":\"SOCaaS alerts have reached FortiSOC\",\"module\":\"alerts\",\"where\":{\"source\":\"Fortinet FortiGuard SOCaaS\"},\"help\":\"Ingestion turns each SOCaaS escalation into one FortiSOC alert. Until the first pull has created one, Take Triage and Respond have nothing to act on. If this stays red, tick the ingestion schedule check below and look at the Runs tab for a failed pull.\",\"fix\":{\"url\":\"#/modules/alerts\"},\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"socaas_ingest_schedule_on\",\"kind\":\"manual\",\"label\":\"The SOCaaS ingestion schedule is on\",\"help\":\"The schedule is created off, so nothing pulls until you turn it on: open the Data Ingestion screen, find the SOCaaS schedule and switch it on. The Runs tab then shows a run each cycle. The schedule's name carries the agent it runs on, so this widget cannot find it by name. Tick this once it runs.\",\"useCase\":\"ingest\",\"group\":\"Ingestion\"},{\"id\":\"analyst_alert_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can read, update and execute alerts\",\"role\":\"Analyst\",\"module\":\"alerts\",\"grants\":[\"read\",\"update\",\"execute\"],\"help\":\"Take Triage, Update Alert Status and Respond on FortiGate run as the analyst who starts them. Under Users > Roles > Analyst, tick Read, Update and Execute on Alerts. Without Execute the alert's Execute menu shows no SOCaaS entries.\",\"useCase\":[\"triage\",\"status\",\"respond\"],\"group\":\"Permissions\"},{\"id\":\"analyst_task_grants\",\"kind\":\"role_permission\",\"label\":\"Analyst can create tasks\",\"role\":\"Analyst\",\"module\":\"tasks\",\"grants\":[\"create\"],\"help\":\"Take Triage opens its triage task on the alert, as the analyst who runs it. Under Users > Roles > Analyst, tick Create on Tasks. Without it the run stops at the task step, so the alert gets no triage task and the portal acknowledgement is never sent.\",\"useCase\":\"triage\",\"group\":\"Permissions\"},{\"id\":\"portal_api_user_profile\",\"kind\":\"manual\",\"label\":\"The portal API user has the SOCaaS API profile\",\"help\":\"The connector signs in to the SOCaaS portal as the API user in the fortinet-socaas configuration. Without the profile on the portal every call is refused, and every check above goes red together. Confirm it on the portal, then tick this.\",\"useCase\":[\"ingest\",\"triage\",\"status\",\"respond\"],\"group\":\"To confirm\"},{\"id\":\"gate_config_named_after_device\",\"kind\":\"manual\",\"label\":\"Each gate has a fortigatev2 configuration named after its hostname\",\"help\":\"Respond finds the gate by the device hostname SOCaaS shows for the alert's asset, so the fortigatev2 configuration must carry that exact name and be bound to an agent that reaches the gate. An alert from a gate with no such configuration ends at No Gate Wired and blocks nothing. Tick this once each gate is named and reachable.\",\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"gate_onboarded\",\"kind\":\"manual\",\"label\":\"Each gate is onboarded (its block objects exist)\",\"help\":\"Run SOCaaS - Onboard FortiGate once per gate (Fix runs it with the gate's configuration name, or use the Actions tab). It adds the FSR_Blocked_IPs group, the FSR_Deny_Blocked_IPs deny policy and the FSR_Blocked_URLs table only when they are missing, so running it again changes nothing. Then tick this.\",\"fix\":{\"run\":\"SOCaaS - Onboard FortiGate\"},\"useCase\":\"respond\",\"group\":\"Gate\"},{\"id\":\"doc_addresses_only\",\"kind\":\"manual\",\"label\":\"Respond is tested on documentation addresses only\",\"help\":\"Respond blocks on the real gate. Until a block on a real address is wanted, test only with documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. Never test with a customer's address. Tick this once you agree to it.\",\"useCase\":\"respond\",\"group\":\"To confirm\"}],\"useCases\":[{\"id\":\"ingest\",\"label\":\"Ingest and sync SOCaaS alerts\",\"summary\":\"Pulls the SOC's escalations into FortiSOC alerts and keeps open ones current: portal comments, status, indicators and evidence. Everything else needs this.\",\"default\":\"on\",\"requires\":[],\"playbooks\":[],\"schedules\":[],\"overview\":{\"metrics\":[{\"label\":\"SOCaaS alerts in FortiSOC\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"}]},{\"label\":\"Open SOCaaS alerts\",\"module\":\"alerts\",\"filters\":[{\"field\":\"source\",\"value\":\"Fortinet FortiGuard SOCaaS\"},{\"field\":\"status.itemValue\",\"value\":\"Open\"}],\"tone\":\"warn\"}],\"steps\":[{\"title\":\"Check the pull runs\",\"text\":\"Each run of the > Fortinet FortiGuard SOCaaS playbooks (Fetch, Ingest, Sync) is listed here. A failed step names itself. The newest run's time is the last pull.\",\"tab\":\"runs\"},{\"title\":\"See what came in\",\"text\":\"The Records tab lists the alerts each run created or updated.\",\"tab\":\"records\"}]}},{\"id\":\"triage\",\"label\":\"Take Triage\",\"summary\":\"On an ingested alert: pulls the current SOCaaS detail, opens a triage task carrying the SOC's recommendation, and acknowledges the escalation on the portal.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Take Triage\"],\"schedules\":[],\"overview\":{\"steps\":[{\"title\":\"Run it on an alert\",\"text\":\"Open an SOCaaS alert and choose SOCaaS - Take Triage from its Execute menu. The alert then has a triage task linked to it.\",\"tab\":\"records\"},{\"title\":\"Check it ran\",\"text\":\"A run that failed names the step and the error. The portal acknowledgement is the last step.\",\"tab\":\"runs\"}]}},{\"id\":\"status\",\"label\":\"Update Alert Status\",\"summary\":\"Pushes the analyst's verdict to the SOCaaS portal (status and a closing note) so the SOC team sees it next to the alert.\",\"default\":\"on\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Update Alert Status\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Update Alert Status\",\"label\":\"Update a portal alert\"}],\"steps\":[{\"title\":\"Send a verdict\",\"text\":\"Choose the portal alert's UUID, the new status and a closing note. The note is posted to the portal with the status change.\",\"tab\":\"actions\"},{\"title\":\"Read the result\",\"text\":\"The run shows the status written and the comment posted, or the portal's error.\",\"tab\":\"runs\"}]}},{\"id\":\"respond\",\"label\":\"Respond on FortiGate (block URLs and public IPs)\",\"summary\":\"Blocks the SOC's indicators on the FortiGate that saw the event: URL hosts and public IPs. Internal addresses are never blocked. Off until a gate is onboarded.\",\"default\":\"off\",\"requires\":[\"ingest\"],\"playbooks\":[\"SOCaaS - Respond on FortiGate\",\"SOCaaS - Onboard FortiGate\"],\"schedules\":[],\"overview\":{\"actions\":[{\"playbook\":\"SOCaaS - Onboard FortiGate\",\"label\":\"Onboard a FortiGate\"}],\"steps\":[{\"title\":\"Onboard each gate once\",\"text\":\"Actions tab: SOCaaS - Onboard FortiGate, with the gate's configuration name. It only adds what is missing, so running it twice is safe.\",\"tab\":\"actions\"},{\"title\":\"Follow a block\",\"text\":\"Each Respond run leaves a note on the alert: what was blocked on which gate, and what was skipped (internal addresses, anything over the cap).\",\"tab\":\"runs\"}]}}]}"
               },
               "status": null,
               "top": "250",
@@ -4554,7 +4491,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1797637609,
+          "lastModifyDate": 1797681851,
           "collection": "/api/3/workflow_collections/8600e655-1150-5b23-b6c9-cd222f767e51",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/720e1bc4-9e48-55d8-afa5-ccea707e4ad1",
@@ -4795,7 +4732,7 @@
                   "uuid": "{{ (vars.steps.Load_Alert | first).sourceId }}"
                 },
                 "mock_result": "[\n  {\n    \"content\": \"comment from the SOCaaS portal\",\n    \"tag\": \"\",\n    \"create_user\": \"soc-analyst@fortinet.example\",\n    \"created_date\": \"2026-03-06T19:39:55.411706Z\"\n  }\n]",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Comment List",
                 "step_variables": [],
@@ -4864,7 +4801,7 @@
                   "content": "From FortiSOAR \u00b7 {{ vars.push_text }}"
                 },
                 "mock_result": "{\n  \"content\": \"From FortiSOAR \\u00b7 sample comment\",\n  \"tag\": \"\",\n  \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"modify_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n  \"created_date\": \"2026-03-06T19:44:39.731200048Z\",\n  \"modified_date\": \"2026-03-06T19:44:39.731200145Z\"\n}",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Create Comment",
                 "step_variables": [],
@@ -4890,7 +4827,7 @@
                   "uuid": "{{ (vars.steps.Load_Alert | first).sourceId }}"
                 },
                 "mock_result": "[\n  {\n    \"content\": \"From FortiSOAR \\u00b7 sample comment\",\n    \"tag\": \"\",\n    \"create_user\": \"APIuser(93f11d7d-fef2-48ad-98d5-2917833a9133)\",\n    \"created_date\": \"2026-03-06T19:44:39.731200048Z\"\n  }\n]",
-                "version": "1.1.17",
+                "version": "1.1.18",
                 "name": "Fortinet FortiGuard SOCaaS",
                 "operationTitle": "Get Comment List",
                 "step_variables": [],

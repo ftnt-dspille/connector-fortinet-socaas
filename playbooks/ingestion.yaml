@@ -563,48 +563,34 @@ playbooks:
       max_files_per_run: 10
       max_indicators_per_note: 25
       max_file_attempts: 3
-    next: Get Portal Threads
-  - name: Get Portal Threads
+      max_alerts_per_run: 100
+    next: Get Portal Data
+  - name: Get Portal Data
     type: connector
     connector: fortinet-socaas
-    operation: get_comment_list
+    operation: get_sync_data
     config: ''
-    comment: 'One GET per alert, in the same order as Get SOCaaS Alerts, so the later steps stitch the
-      two lists back together by position. No ignore_errors ON PURPOSE: the local-vs-portal comparison
-      IS the loop prevention - running with an empty thread for one alert would re-push that alert''s
-      whole local thread as duplicates. A failed run is the safe failure; the next schedule run picks
-      the window back up.'
+    comment: 'ONE agent call reads the detail and the comment thread of every OPEN alert (at most max_alerts_per_run,
+      paced under the portal GET limit). It replaces two loops of one call per alert, which on a busy
+      tenant meant hundreds of queued agent round trips and runs that sat in awaiting. Closed alerts are
+      not read at all. An alert whose thread could not be read, or that the time budget did not reach,
+      is listed in failed_threads / not_read and Build Sync Jobs SKIPS it: the local-vs-portal comparison
+      is the loop prevention, so an alert is never pushed against an empty thread (only alerts in thread_read
+      are diffed). A missing portal alert only costs its drift check (failed_details).'
     params:
-      module: alerts
-      uuid: '{{ vars.item }}'
-    for_each:
-      item: '{{ vars.steps.Get_SOCaaS_Alerts | map(attribute=''sourceId'') | list }}'
-      condition: ''
+      alert_uuids: '{%- set out = [] -%}{%- for a in vars.steps.Get_SOCaaS_Alerts -%}{%- set d = ((a.status.itemValue
+        if a.status is mapping else a.status) | default('''', true) | string) -%}{%- set d = ('''' if
+        d.startswith(''/'') else d) -%}{%- if (not d) or ((d | lower) == ''open'') -%}{%- set _ = out.append(a.sourceId)
+        -%}{%- endif -%}{%- endfor -%}{{ out[:vars.max_alerts_per_run] | join('','') }}'
     mock_result:
-    - content: comment from the SOCaaS portal
-      tag: ''
-      create_user: soc-analyst@fortinet.example
-      created_date: '2026-03-06T19:39:55.411706Z'
-      alert_uuid: 3a90b295-c110-4333-a361-469789cb5b16
-    next: Get Portal Details
-  - name: Get Portal Details
-    type: connector
-    connector: fortinet-socaas
-    operation: get_alert_details
-    config: ''
-    comment: 'One GET per alert: the detail the whole non-comment diff reads (status, severity, name,
-      indicators, attachments, assets). ignore_errors ON PURPOSE, and the asymmetry with Get Portal Threads
-      is deliberate: a missed thread would corrupt the push dedup (duplicates), while a missed detail
-      only means no drift check for that alert this round.'
-    params:
-      alert_uuid: '{{ vars.item }}'
-    for_each:
-      item: '{{ vars.steps.Get_SOCaaS_Alerts | map(attribute=''sourceId'') | list }}'
-      condition: ''
-    ignore_errors: true
-    mock_result:
-      data:
-        uuid: 3a90b295-c110-4333-a361-469789cb5b16
+      threads:
+      - content: comment from the SOCaaS portal
+        tag: ''
+        create_user: soc-analyst@fortinet.example
+        created_date: '2026-03-06T19:39:55.411706Z'
+        alert_uuid: 3a90b295-c110-4333-a361-469789cb5b16
+      details:
+      - uuid: 3a90b295-c110-4333-a361-469789cb5b16
         id: 43871
         name: Sample SOCaaS alert
         status: Confirmed
@@ -632,6 +618,14 @@ playbooks:
         - portal_uuid: att-0001
           filename: evidence.zip
         alerts: []
+      thread_read:
+      - 3a90b295-c110-4333-a361-469789cb5b16
+      failed_threads: []
+      failed_details: []
+      not_read: []
+      requested: 1
+      rate_limited: false
+      seconds: 0.4
     next: Build Sync Jobs
   - name: Build Sync Jobs
     type: set_variable
@@ -642,59 +636,59 @@ playbooks:
       snapshot, so a re-run is a no-op until the portal moves. Alerts whose local comments are unreadable
       are skipped, not failed.'
     vars:
-      sync_jobs: '{%- set alerts = vars.steps.Get_SOCaaS_Alerts | default([], true) -%}{%- set threads
-        = vars.steps.Get_Portal_Threads | default([], true) -%}{%- set details = vars.steps.Get_Portal_Details
-        | default([], true) -%}{%- set pulls = [] -%}{%- set pushes = [] -%}{%- set updates = [] -%}{%-
-        set file_jobs = [] -%}{%- set pending_files = [] -%}{%- set dead_files = [] -%}{%- set asset_pairs
-        = [] -%}{%- set asset_names = [] -%}{%- set skipped = [] -%}{%- set opens = [] -%}{%- set untagged
-        = [] -%}{%- for t in threads %}{% for c in (t.data | default([], true)) %}{% if c is mapping and
+      sync_jobs: '{%- set alerts = vars.steps.Get_SOCaaS_Alerts | default([], true) -%}{%- set portal
+        = (vars.steps.Get_Portal_Data | default({}, true)).data | default({}, true) -%}{%- set threads
+        = portal.threads | default([], true) -%}{%- set details = portal.details | default([], true) -%}{%-
+        set thread_read = portal.thread_read | default([], true) -%}{%- set pulls = [] -%}{%- set pushes
+        = [] -%}{%- set updates = [] -%}{%- set file_jobs = [] -%}{%- set pending_files = [] -%}{%- set
+        dead_files = [] -%}{%- set asset_pairs = [] -%}{%- set asset_names = [] -%}{%- set skipped = []
+        -%}{%- set opens = [] -%}{%- set untagged = [] -%}{%- for c in threads %}{% if c is mapping and
         (c.alert_uuid | default('''', true) | string) == '''' %}{% set _ = untagged.append(1) %}{% endif
-        %}{% endfor %}{% endfor -%}{%- for a in alerts -%}{%- set disp = ((a.status.itemValue if a.status
-        is mapping else a.status) | default('''', true) | string) -%}{%- set disp = ('''' if disp.startswith(''/'')
+        %}{% endfor -%}{%- for a in alerts -%}{%- set disp = ((a.status.itemValue if a.status is mapping
+        else a.status) | default('''', true) | string) -%}{%- set disp = ('''' if disp.startswith(''/'')
         else disp) -%}{%- if (not disp) or ((disp | lower) == ''open'') -%}{%- set _ = opens.append(1)
-        -%}{%- set thread = [] -%}{%- for t in threads %}{% for c in (t.data | default([], true)) %}{%
-        if c is mapping and (c.alert_uuid | default('''', true) | string) == (a.sourceId | default('''',
-        true) | string) %}{% set _ = thread.append(c) %}{% endif %}{% endfor %}{% endfor -%}{%- set det
-        = {} -%}{%- for d in details %}{% if d.data is mapping and (d.data.uuid | default('''', true)
-        | string) == (a.sourceId | default('''', true) | string) %}{% set _ = det.update(d.data) %}{%
-        endif %}{% endfor -%}{%- set local = a.comments | default([], true) -%}{%- set bad = [] -%}{%-
+        -%}{%- set thread = [] -%}{%- for c in threads %}{% if c is mapping and (c.alert_uuid | default('''',
+        true) | string) == (a.sourceId | default('''', true) | string) %}{% set _ = thread.append(c) %}{%
+        endif %}{% endfor -%}{%- set det = {} -%}{%- for d in details %}{% if d is mapping and (d.uuid
+        | default('''', true) | string) == (a.sourceId | default('''', true) | string) %}{% set _ = det.update(d)
+        %}{% endif %}{% endfor -%}{%- set local = a.comments | default([], true) -%}{%- set bad = [] -%}{%-
         for l in local %}{% if l is not mapping or l.content is not defined %}{% set _ = bad.append(l)
         %}{% endif %}{% endfor -%}{%- set texts = [] -%}{%- for c in thread %}{% set _ = texts.append(c.content
-        | default('''', true) | striptags | trim) %}{% endfor -%}{%- if bad or untagged -%}{%- set _ =
-        skipped.append(a.sourceId | default('''', true) | string) -%}{%- else -%}{%- for c in thread -%}{%-
-        set ctext = c.content | default('''', true) | striptags | trim -%}{%- if ''From FortiSOAR ·''
-        not in ctext and ctext | length > 0 -%}{%- set marker = ''Synced from SOCaaS · '' ~ (c.create_user
-        | default(''unknown'', true) | string) ~ '' · '' ~ (c.created_date | default('''', true) | string)
-        -%}{%- set seen = [] -%}{%- for l in local %}{% if marker in (l.content | default('''', true)
-        | string) %}{% set _ = seen.append(l) %}{% endif %}{% endfor -%}{%- if not seen -%}{%- set _ =
-        pulls.append({''alert_iri'': a[''@id''], ''content'': ''<p><em>'' ~ (marker | e) ~ ''</em></p><p>''
-        ~ (ctext | e) ~ ''</p>''}) -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- for l in local -%}{%-
-        set lraw = l.content | default('''', true) | string -%}{%- set ltext = lraw | striptags | trim
-        -%}{%- set pushed = [] -%}{%- for t in texts %}{% if ltext | length > 0 and ((''From FortiSOAR
-        · '' ~ ltext) in t) %}{% set _ = pushed.append(t) %}{% endif %}{% endfor -%}{%- if ''Synced from
-        SOCaaS · '' not in lraw and ltext | length > 0 and not pushed -%}{%- set _ = pushes.append({''portal_uuid'':
-        a.sourceId | default('''', true) | string, ''content'': ''From FortiSOAR · '' ~ ltext}) -%}{%-
-        endif -%}{%- endfor -%}{%- if det -%}{%- set snap = {} -%}{%- set raw = a.sourcedata | default('''',
-        true) | string -%}{%- if raw.startswith(''{'') %}{% set snap = raw | from_json | default({}, true)
-        %}{% endif -%}{%- set merged = {} -%}{%- set _ = merged.update(snap) -%}{%- set _ = merged.update(det)
-        -%}{%- set _ = merged.update({''socaas_events'': det.events | default([], true), ''socaas_indicators'':
-        det.indicators | default([], true), ''socaas_assets'': det.assets | default([], true), ''socaas_endpoints'':
-        det.endpoints | default([], true), ''socaas_forensics'': det.forensic_analysis | default([], true),
-        ''socaas_attachments'': det.attachments | default([], true), ''socaas_detected_date'': det.detected_date
-        | default('''', true), ''socaas_escalation_date'': det.escalation_date | default('''', true),
-        ''socaas_comments'': thread, ''socaas_last_comment_date'': ((thread | map(attribute=''created_date'')
-        | list | max) if thread else '''')}) -%}{%- set flags = [] -%}{%- set oldstat = snap.status |
-        default('''', true) | string -%}{%- set newstat = det.status | default('''', true) | string -%}{%-
-        if oldstat and newstat and ((oldstat | lower) != (newstat | lower)) -%}{%- set _ = pulls.append({''alert_iri'':
-        a[''@id''], ''content'': ''<p><em>Synced from SOCaaS · status sync · '' ~ (det.modified_date |
-        default('''', true) | string | e) ~ ''</em></p><p>SOCaaS status changed from '' ~ (oldstat | e)
-        ~ '' to '' ~ (newstat | e) ~ ''.</p>''}) -%}{%- set _ = flags.append(''status'') -%}{%- endif
-        -%}{%- set dstat = newstat | lower -%}{%- set isclose = (dstat.startswith(''closed'') or dstat
-        == ''false positive'') -%}{%- if isclose %}{% set _ = flags.append(''close'') %}{% endif -%}{%-
-        set sevold = ((a.severity.itemValue if a.severity is mapping else a.severity) | default('''',
-        true) | string) -%}{%- set sevold = ('''' if sevold.startswith(''/'') else sevold) -%}{%- set
-        sevnew = det.severity | default('''', true) | string -%}{%- set sevchanged = (sevnew | length
-        > 0) and (sevold | length > 0) and ((sevold | lower) != (sevnew | lower)) -%}{%- if sevchanged
+        | default('''', true) | striptags | trim) %}{% endfor -%}{%- if bad or untagged or ((a.sourceId
+        | default('''', true) | string) not in thread_read) -%}{%- set _ = skipped.append(a.sourceId |
+        default('''', true) | string) -%}{%- else -%}{%- for c in thread -%}{%- set ctext = c.content
+        | default('''', true) | striptags | trim -%}{%- if ''From FortiSOAR ·'' not in ctext and ctext
+        | length > 0 -%}{%- set marker = ''Synced from SOCaaS · '' ~ (c.create_user | default(''unknown'',
+        true) | string) ~ '' · '' ~ (c.created_date | default('''', true) | string) -%}{%- set seen =
+        [] -%}{%- for l in local %}{% if marker in (l.content | default('''', true) | string) %}{% set
+        _ = seen.append(l) %}{% endif %}{% endfor -%}{%- if not seen -%}{%- set _ = pulls.append({''alert_iri'':
+        a[''@id''], ''content'': ''<p><em>'' ~ (marker | e) ~ ''</em></p><p>'' ~ (ctext | e) ~ ''</p>''})
+        -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- for l in local -%}{%- set lraw = l.content | default('''',
+        true) | string -%}{%- set ltext = lraw | striptags | trim -%}{%- set pushed = [] -%}{%- for t
+        in texts %}{% if ltext | length > 0 and ((''From FortiSOAR · '' ~ ltext) in t) %}{% set _ = pushed.append(t)
+        %}{% endif %}{% endfor -%}{%- if ''Synced from SOCaaS · '' not in lraw and ltext | length > 0
+        and not pushed -%}{%- set _ = pushes.append({''portal_uuid'': a.sourceId | default('''', true)
+        | string, ''content'': ''From FortiSOAR · '' ~ ltext}) -%}{%- endif -%}{%- endfor -%}{%- if det
+        -%}{%- set snap = {} -%}{%- set raw = a.sourcedata | default('''', true) | string -%}{%- if raw.startswith(''{'')
+        %}{% set snap = raw | from_json | default({}, true) %}{% endif -%}{%- set merged = {} -%}{%- set
+        _ = merged.update(snap) -%}{%- set _ = merged.update(det) -%}{%- set _ = merged.update({''socaas_events'':
+        det.events | default([], true), ''socaas_indicators'': det.indicators | default([], true), ''socaas_assets'':
+        det.assets | default([], true), ''socaas_endpoints'': det.endpoints | default([], true), ''socaas_forensics'':
+        det.forensic_analysis | default([], true), ''socaas_attachments'': det.attachments | default([],
+        true), ''socaas_detected_date'': det.detected_date | default('''', true), ''socaas_escalation_date'':
+        det.escalation_date | default('''', true), ''socaas_comments'': thread, ''socaas_last_comment_date'':
+        ((thread | map(attribute=''created_date'') | list | max) if thread else '''')}) -%}{%- set flags
+        = [] -%}{%- set oldstat = snap.status | default('''', true) | string -%}{%- set newstat = det.status
+        | default('''', true) | string -%}{%- if oldstat and newstat and ((oldstat | lower) != (newstat
+        | lower)) -%}{%- set _ = pulls.append({''alert_iri'': a[''@id''], ''content'': ''<p><em>Synced
+        from SOCaaS · status sync · '' ~ (det.modified_date | default('''', true) | string | e) ~ ''</em></p><p>SOCaaS
+        status changed from '' ~ (oldstat | e) ~ '' to '' ~ (newstat | e) ~ ''.</p>''}) -%}{%- set _ =
+        flags.append(''status'') -%}{%- endif -%}{%- set dstat = newstat | lower -%}{%- set isclose =
+        (dstat.startswith(''closed'') or dstat == ''false positive'') -%}{%- if isclose %}{% set _ = flags.append(''close'')
+        %}{% endif -%}{%- set sevold = ((a.severity.itemValue if a.severity is mapping else a.severity)
+        | default('''', true) | string) -%}{%- set sevold = ('''' if sevold.startswith(''/'') else sevold)
+        -%}{%- set sevnew = det.severity | default('''', true) | string -%}{%- set sevchanged = (sevnew
+        | length > 0) and (sevold | length > 0) and ((sevold | lower) != (sevnew | lower)) -%}{%- if sevchanged
         %}{% set _ = flags.append(''severity'') %}{% endif -%}{%- set sevcur = (sevold if (sevold | length
         > 0) else sevnew) -%}{%- set newname = det.name | default('''', true) | string -%}{%- set namechanged
         = (newname | length > 0) and (newname != (a.name | default('''', true) | string)) -%}{%- if namechanged

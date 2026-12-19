@@ -268,3 +268,30 @@ def test_get_alert_records_stops_enriching_on_the_rate_limit(ops, config, no_pac
     assert out["enriched"] == 0
     assert out["degraded"] == 1, "the rate limit stops the enrichment, it does not fail the window"
     assert all(alert["socaas_enriched"] is False for alert in out["alerts"])
+
+
+# -- get_sync_data: many alerts in one call ----------------------------------------
+
+def test_get_sync_data_reads_detail_and_thread_for_every_alert(fake, config, ops, no_pacing):
+    alerts = call(ops, config, "get_alert_list", {})
+    uuids = [a["uuid"] for a in alerts][:3]
+    out = call(ops, config, "get_sync_data", {"alert_uuids": ",".join(uuids)})
+    assert out["requested"] == len(uuids) and out["thread_read"] == uuids
+    assert out["failed_threads"] == [] and out["not_read"] == [] and out["rate_limited"] is False
+    assert {d["uuid"] for d in out["details"]} == set(uuids)
+    assert all(c["alert_uuid"] in uuids for c in out["threads"])
+
+
+def test_get_sync_data_records_a_missing_alert_without_failing(fake, config, ops, no_pacing):
+    real = call(ops, config, "get_alert_list", {})[0]["uuid"]
+    ghost = "00000000-0000-4000-8000-00000000dead"
+    out = call(ops, config, "get_sync_data", {"alert_uuids": [real, ghost]})
+    assert real in out["thread_read"] and real in {d["uuid"] for d in out["details"]}
+    assert ghost in out["failed_details"]
+    assert ghost not in {d["uuid"] for d in out["details"]}
+
+
+def test_get_sync_data_stops_at_the_time_budget(fake, config, ops, no_pacing):
+    uuids = [a["uuid"] for a in call(ops, config, "get_alert_list", {})][:3]
+    out = call(ops, config, "get_sync_data", {"alert_uuids": uuids, "time_budget": -1})
+    assert out["not_read"] == uuids and out["thread_read"] == [] and out["threads"] == []

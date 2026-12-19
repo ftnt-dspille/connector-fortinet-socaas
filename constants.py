@@ -100,6 +100,10 @@ RATE_LIMIT_POSTS_PER_MINUTE = 5
 ALERT_RECORD_ENRICH_LIMIT = 150
 ALERT_RECORD_GETS_PER_MINUTE = 80
 
+# get_sync_data (the Sync playbook's one-call read of many alerts): stop reading after this many
+# seconds and report the rest as not_read, so one call stays well inside the agent execution timeout.
+SYNC_DATA_TIME_BUDGET = 240
+
 # OAuth token lifetime as the IAM guide documents it (the example queries show
 # a longer value; the connector always honors the expires_in it receives).
 DEFAULT_TOKEN_TTL_SECONDS = 3660

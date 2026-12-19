@@ -6,6 +6,7 @@ Copyright end
 """
 
 import json
+import time
 
 import requests
 from connectors.core.connector import get_logger, ConnectorError
@@ -13,7 +14,8 @@ from connectors.core.connector import get_logger, ConnectorError
 from .constants import (ENDPOINTS, RESOURCE_BASE, ERROR_NAMES,
                         COMMENT_MODULES, FILE_MODULES, SERVICE_REQUEST_TYPES,
                         ALERT_UPDATE_STATUSES, RATE_LIMIT_POSTS_PER_MINUTE,
-                        ALERT_RECORD_ENRICH_LIMIT, ALERT_RECORD_GETS_PER_MINUTE)
+                        ALERT_RECORD_ENRICH_LIMIT, ALERT_RECORD_GETS_PER_MINUTE,
+                        SYNC_DATA_TIME_BUDGET)
 from .socaas_alerts import GetPacer, prepare_alert
 from .socaas_api_auth import SOCAAS
 
@@ -227,6 +229,70 @@ def get_alert_records(config, params, connector_info):
             records.append(prepare_alert(raw, detail, comments))
         return {'alerts': records, 'count': len(records), 'enriched': enriched,
                 'degraded': degraded, 'rate_limited': stopped}
+    except ConnectorError:
+        raise
+    except Exception as err:
+        logger.exception(err)
+        raise ConnectorError(str(err))
+
+
+def get_sync_data(config, params, connector_info):
+    """Read the detail and the comment thread of many alerts in ONE call.
+
+    The Sync playbook used to loop get_alert_details and get_comment_list once per alert, which on a
+    busy tenant meant hundreds of agent round trips per run. This reads them all inside one agent
+    call, paced under the SOCaaS GET limit and stopped at time_budget seconds. Per-alert failures do
+    not fail the call: the alert is listed in failed_threads / failed_details (a missing portal alert
+    is the usual cause) and alerts not reached before the budget ended are listed in not_read. thread_read lists the alerts
+    whose thread was read in full: the caller must act only on those and skip every other alert,
+    never pushing its local comments against a thread that was not read.
+    """
+    try:
+        uuids = params.get('alert_uuids')
+        if isinstance(uuids, str):
+            uuids = [u.strip() for u in uuids.replace('\n', ',').split(',')]
+        uuids = [u for u in (uuids or []) if u]
+        if not uuids:
+            raise ConnectorError('alert_uuids is required')
+        per_minute = params.get('gets_per_minute')
+        per_minute = ALERT_RECORD_GETS_PER_MINUTE if per_minute in (None, '') else max(1, int(per_minute))
+        budget = params.get('time_budget')
+        budget = SYNC_DATA_TIME_BUDGET if budget in (None, '') else int(budget)
+        pacer = GetPacer(per_minute)
+        started = time.monotonic()
+        threads, details, thread_read, failed_threads, failed_details, not_read = [], [], [], [], [], []
+        stopped = False
+        for index, alert_uuid in enumerate(uuids):
+            if stopped or time.monotonic() - started > budget:
+                not_read.append(alert_uuid)
+                continue
+            pacer.wait()
+            try:
+                thread = get_comment_list(config, {'module': 'alerts', 'uuid': alert_uuid}, connector_info)
+                threads.extend(item for item in (thread or []) if isinstance(item, dict))
+                thread_read.append(alert_uuid)
+            except ConnectorError as err:
+                if _rate_limited(err):
+                    stopped = True
+                    not_read.append(alert_uuid)
+                    continue
+                failed_threads.append(alert_uuid)
+            pacer.wait()
+            try:
+                detail = get_alert_details(config, {'alert_uuid': alert_uuid}, connector_info)
+                if isinstance(detail, dict):
+                    details.append(detail)
+                else:
+                    failed_details.append(alert_uuid)
+            except ConnectorError as err:
+                failed_details.append(alert_uuid)
+                if _rate_limited(err):
+                    stopped = True
+        return {'threads': threads, 'details': details,
+                'thread_read': thread_read,
+                'failed_threads': failed_threads, 'failed_details': failed_details,
+                'not_read': not_read, 'requested': len(uuids),
+                'rate_limited': stopped, 'seconds': round(time.monotonic() - started, 1)}
     except ConnectorError:
         raise
     except Exception as err:
@@ -536,6 +602,7 @@ operations = {
     'get_alert_list': get_alert_list,
     'get_alert_details': get_alert_details,
     'get_alert_records': get_alert_records,
+    'get_sync_data': get_sync_data,
     'update_alert_status': update_alert_status,
     'get_comment_list': get_comment_list,
     'create_comment': create_comment,

@@ -58,18 +58,24 @@ def _sync_vars(env, template, ctx):
     return json.loads(env.from_string(_final_expression_to_json(template)).render(**ctx))
 
 
-def _steps_ctx(alerts, threads, details, extra=None):
-    """vars context up to Build Sync Jobs, shaped the way the engine stores
-    step results (connector results as {data: ...} envelopes, find_record as
-    the bare record list)."""
+def _steps_ctx(alerts, threads, details, extra=None, unread=()):
+    """vars context up to Build Sync Jobs. The portal reads arrive as ONE get_sync_data
+    result: threads and details are given here in the old per-alert envelope shape
+    ({data: ...}) and flattened the way the operation returns them. Alerts in `unread`
+    were not read (failed, over the cap or past the time budget)."""
+    flat_threads = [c for t in threads for c in (t.get("data") or [])]
+    flat_details = [d["data"] for d in details if isinstance(d.get("data"), dict)]
+    read = [a.get("sourceId") for a in alerts if a.get("sourceId") and a.get("sourceId") not in unread]
     ctx = {
         "vars": {
             "max_files_per_run": 10,
             "max_indicators_per_note": 25,
             "steps": {
                 "Get_SOCaaS_Alerts": alerts,
-                "Get_Portal_Threads": threads,
-                "Get_Portal_Details": details,
+                "Get_Portal_Data": {"data": {
+                    "threads": flat_threads, "details": flat_details, "thread_read": read,
+                    "failed_threads": list(unread), "failed_details": [], "not_read": [],
+                }},
             },
         },
     }
@@ -453,3 +459,12 @@ def test_a_thread_without_alert_ids_skips_the_diff_instead_of_guessing(steps, en
     jobs = _sync_vars(env, steps["Build Sync Jobs"]["vars"]["sync_jobs"],
                       _steps_ctx([ALERT], [untagged], [DETAIL]))
     assert jobs["pushes"] == [] and jobs["skipped"] == [ALERT["sourceId"]]
+
+
+def test_unread_alert_is_skipped_not_pushed(steps, env):
+    """An open alert the one-call read did not reach (failed, over the cap, past the budget)
+    must be skipped: its local comments are never pushed against a thread that was not read."""
+    jobs = _sync_vars(env, steps["Build Sync Jobs"]["vars"]["sync_jobs"],
+                      _steps_ctx([ALERT], [], [], unread=[ALERT["sourceId"]]))
+    assert jobs["pushes"] == [] and jobs["pulls"] == []
+    assert jobs["skipped"] == [ALERT["sourceId"]]

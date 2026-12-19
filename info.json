@@ -2,7 +2,7 @@
   "name": "fortinet-socaas",
   "title": "Fortinet FortiGuard SOCaaS",
   "label": "Fortinet FortiGuard SOCaaS",
-  "version": "1.1.17",
+  "version": "1.1.19",
   "description": "This connector facilitates automated interactions with the FortiGuard SOCaaS (Security Operations Center as a Service) Portal API. It ingests the SOC alerts the Fortinet SOC team escalates, reads alert details with their correlations, updates alert statuses, works comments and attachments, raises and tracks service requests, and downloads SOC reports. MSSP accounts can scope every operation to a client and submit client onboarding requests.",
   "category": "Threat Detection",
   "publisher": "Fortinet",
@@ -214,6 +214,79 @@
         "enriched": 0,
         "degraded": 0,
         "rate_limited": false
+      },
+      "enabled": true
+    },
+    {
+      "operation": "get_sync_data",
+      "title": "Get Sync Data",
+      "category": "collection",
+      "annotation": "get_sync_data",
+      "description": "Reads the detail and the comment thread of many alerts in one call, paced under the SOCaaS GET limit. The Sync playbook uses it in place of one detail call and one thread call per alert. Alerts that could not be read are listed in failed_threads, failed_details or not_read; they are never silently dropped.",
+      "parameters": [
+        {
+          "title": "Alert UUIDs",
+          "name": "alert_uuids",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "visible": true,
+          "description": "The SOCaaS alert UUIDs to read: a list, or a comma separated text.",
+          "tooltip": "The SOCaaS alert UUIDs to read: a list, or a comma separated text."
+        },
+        {
+          "title": "GETs per Minute",
+          "name": "gets_per_minute",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "value": 80,
+          "description": "Pacing under the SOCaaS limit of 100 GET requests per minute.",
+          "tooltip": "Pacing under the SOCaaS limit of 100 GET requests per minute (default 80)."
+        },
+        {
+          "title": "Time Budget (seconds)",
+          "name": "time_budget",
+          "type": "integer",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "value": 240,
+          "description": "Stop reading after this many seconds; the rest come back in not_read.",
+          "tooltip": "Stop reading after this many seconds; the alerts not reached come back in not_read (default 240)."
+        }
+      ],
+      "output_schema": {
+        "threads": [
+          {
+            "content": "",
+            "tag": "",
+            "create_user": "",
+            "created_date": "",
+            "alert_uuid": ""
+          }
+        ],
+        "details": [
+          {
+            "uuid": ""
+          }
+        ],
+        "failed_threads": [
+          ""
+        ],
+        "failed_details": [
+          ""
+        ],
+        "not_read": [
+          ""
+        ],
+        "requested": 0,
+        "rate_limited": false,
+        "seconds": 0.0,
+        "thread_read": [
+          ""
+        ]
       },
       "enabled": true
     },
