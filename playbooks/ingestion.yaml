@@ -99,7 +99,7 @@ playbooks:
       visible: true
       type: text
       name: backfill_days
-      value: '7'
+      value: '30'
       tooltip: How many days back the first run reads, before a last-pull-time watermark exists. Later
         runs read from the watermark.
     - title: Maximum Records Per Run
@@ -127,7 +127,7 @@ playbooks:
       the analyst's values here). The macro name is scoped to this playbook's UUID so two ingestion configurations
       never share a watermark.
     vars:
-      backfill_days: '7'
+      backfill_days: '30'
       max_items: '1000'
       FortinetFortiGuardSOCaaSMacroName: FortinetFortiGuardSOCaaSLastPullTime_{{vars['audit_info']['cyops_playbook_iri'].split('/')[-1].replace('-','_')}}
       client_uuid: ''

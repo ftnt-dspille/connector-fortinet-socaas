@@ -222,7 +222,7 @@ What the wizard leaves behind, end to end:
    orchestration between them, and **Sync** - the scheduled half that keeps
    every open alert current between wizard runs (see
    [Keep the open alerts current](#keep-the-open-alerts-current-sync-scheduled-hourly)).
-2. The first run backfills **7 days** of alerts (configurable in the Fetch
+2. The first run backfills **30 days** of alerts (configurable in the Fetch
    playbook's Configuration step). After that, every run reads from the
    last-pull-time watermark, minus a 5 minute overlap, so nothing is missed
    between runs.
