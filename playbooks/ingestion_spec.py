@@ -1041,7 +1041,7 @@ def build_spec(version: str) -> IngestionSpec:
         type_map=TYPE_MAP,
         create_only_fields=CREATE_ONLY_FIELDS,
         sample_record=SAMPLE_ALERT,
-        backfill_days=30,
+        backfill_days=7,
         max_items=1000,
         lag_seconds=300,
         version=version,

@@ -1,10 +1,5 @@
 # Release notes for Fortinet FortiGuard SOCaaS connector
 
-## version 1.1.21
-
-- Ingestion first-run backfill raised from 7 to 30 days. When the last-pull-time watermark is missing (a fresh install), the Fetch playbook now reads back 30 days of SOCaaS alerts instead of 7, so a tenant's existing escalations arrive in the first run. The default is still configurable in the Fetch playbook's Configuration step (Initial Backfill (Days)); scheduled runs are unaffected - they read from the watermark as before.
-- make setup also installs jinja2 and markupsafe, which tests/test_sync_diff.py imports; a clean checkout's make test otherwise failed at collection.
-
 ## version 1.1.20
 
 - New operation **Get Sync Data** (`get_sync_data`): reads the detail and the comment thread of many alerts in one call, paced under the portal GET limit and stopped at a time budget. The Sync playbook now makes this one call for the open alerts instead of one detail call and one thread call per alert, so a run no longer queues hundreds of agent round trips (runs sat in awaiting on a busy tenant). An alert whose thread was not read is skipped, never pushed against an empty thread. New Sync knob `max_alerts_per_run` (100).
