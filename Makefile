@@ -17,7 +17,7 @@ VENV ?= .venv
 PY ?= python3
 PYTHON := $(VENV)/bin/python
 PYFSR ?= pyfsr
-PYFSR_PY ?= $(HOME)/PycharmProjects/pyfsr/.venv/bin/python
+PYFSR_PY ?= $(HOME)/PycharmProjects/libs/pyfsr/.venv/bin/python
 INSTANCE ?=
 LIVE_ENV ?=
 ENVRUN := $(if $(LIVE_ENV),envrun $(LIVE_ENV) --,)
@@ -39,11 +39,11 @@ test: setup
 		$(PYTHON) -m pytest tests/ -q --cov=. --cov-config=.coveragerc --cov-report=term
 
 playbooks: setup
-	PYTHONPATH="$(FSR_FRAMEWORK):$(HOME)/PycharmProjects/pyfsr" \
+	PYTHONPATH="$(FSR_FRAMEWORK):$(HOME)/PycharmProjects/libs/pyfsr" \
 		$(FSR_FRAMEWORK)/.venv/bin/python playbooks/ingestion_spec.py
 	PATH="$(FSR_FRAMEWORK)/.venv/bin:$(PATH)" \
-		PYTHONPATH="$(HOME)/PycharmProjects/pyfsr" \
-		$(HOME)/PycharmProjects/pyfsr/.venv/bin/python playbooks/build.py
+		PYTHONPATH="$(HOME)/PycharmProjects/libs/pyfsr" \
+		$(HOME)/PycharmProjects/libs/pyfsr/.venv/bin/python playbooks/build.py
 	$(FSR_FRAMEWORK)/.venv/bin/fsrpb graph playbooks/ingestion.yaml
 	$(FSR_FRAMEWORK)/.venv/bin/fsrpb graph playbooks/playbooks.yaml
 
