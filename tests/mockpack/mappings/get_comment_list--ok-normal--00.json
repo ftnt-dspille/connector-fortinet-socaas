@@ -1,0 +1,177 @@
+{
+  "name": "get_comment_list ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/oauth/token/"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "jsonBody": {
+      "access_token": "REDACTED",
+      "expires_in": 3660,
+      "token_type": "Bearer",
+      "scope": "read write",
+      "refresh_token": "REDACTED",
+      "message": "successfully authenticated",
+      "status": "success"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_comment_list",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"username\":\"user-26f628a2\",\"password\":\"REDACTED\",\"client_id\":\"socaas\",\"grant_type\":\"password\"}"
+      },
+      "case_meta": {
+        "config": {
+          "server": "https://socaas.mss.person-d6059f28.com",
+          "username": "user-26f628a2",
+          "password": "REDACTED",
+          "client_id": "socaas",
+          "auth_base_url": "",
+          "config_id": "id-eaefa3fc0382",
+          "verify_ssl": true
+        },
+        "params": {
+          "module": "alerts",
+          "uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": [
+          {
+            "content": "text-4632c93e",
+            "tag": "",
+            "create_user": "person-9bba8020",
+            "created_date": "1970-01-01T22:02:15.741476Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-a386b880",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T18:33:16.469517Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-1208129d",
+            "tag": "",
+            "create_user": "person-9bba8020",
+            "created_date": "1970-01-01T18:33:57.467163Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-e0217afb",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T18:35:45.403909Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-f4827a7a",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T18:55:09.468639Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-f1a47214",
+            "tag": "",
+            "create_user": "person-dd3cb90c",
+            "created_date": "1970-01-01T19:00:56.902349Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-b8fad255",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T23:23:05.609966Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-010b1501",
+            "tag": "",
+            "create_user": "person-799054b8",
+            "created_date": "1970-01-01T23:26:21.003426Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-b8fad255",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T23:48:19.529755Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-de36487d",
+            "tag": "",
+            "create_user": "person-528e08eb",
+            "created_date": "1970-01-01T23:53:48.452594Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-4a7e0e48",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T13:21:06.437018Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-4a7e0e48",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T13:21:13.597362Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-54f82198",
+            "tag": "",
+            "create_user": "person-3fd18a11",
+            "created_date": "1970-01-01T13:32:11.912355Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-60c484d3",
+            "tag": "",
+            "create_user": "person-9bba8020",
+            "created_date": "1970-01-01T13:33:07.958618Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-af81f1b9",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T23:37:02.304274Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          },
+          {
+            "content": "text-af81f1b9",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T04:57:05.568744Z",
+            "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+          }
+        ],
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "get_comment_list--ok-normal",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

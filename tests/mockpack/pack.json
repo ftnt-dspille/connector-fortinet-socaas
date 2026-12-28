@@ -1,0 +1,39 @@
+{
+  "schema_version": "1",
+  "name": "fortinet-socaas",
+  "version": "0.1.0",
+  "vendor": "Fortinet",
+  "product": "FortiGuard SOCaaS",
+  "connector": "fortinet-socaas",
+  "operations": [
+    "get_alert_list",
+    "get_alert_records",
+    "get_sync_data",
+    "get_alert_details",
+    "update_alert_status",
+    "get_comment_list",
+    "create_comment",
+    "download_file",
+    "download_files",
+    "get_service_request_list",
+    "create_service_request",
+    "get_service_request_details",
+    "get_report_list",
+    "get_client_list",
+    "get_onboarding_info",
+    "create_onboarding_request"
+  ],
+  "data_class": "tenant",
+  "recorded_at": null,
+  "api_version": "",
+  "sources": [
+    {
+      "vendor": "Fortinet",
+      "api_version": "",
+      "docs": "https://docs.fortinet.com/product/socaas"
+    }
+  ],
+  "match": {
+    "query": "relaxed"
+  }
+}

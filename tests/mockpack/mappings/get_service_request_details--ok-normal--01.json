@@ -1,0 +1,67 @@
+{
+  "name": "get_service_request_details ok-normal step 1",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/socaasAPI/v1/service-request/071e75bc-1d80-5a82-b68a-e89bad917467"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "result": {
+        "status": 0,
+        "errorArr": [],
+        "data": {
+          "portal_uuid": "071e75bc-1d80-5a82-b68a-e89bad917467",
+          "fsr_uuid": "75eeec29-c9a5-54fe-a71b-c8b2caf864f9",
+          "id": 68955,
+          "name": "text-dd8b5a38",
+          "closure_notes": "text-1f036226",
+          "description": "text-6d3fe787",
+          "notification": "user-eaaef006@example.com",
+          "status": "Completed",
+          "type": "New Report Request",
+          "complete_date": "1970-01-01T20:49:57Z",
+          "created_date": "1970-01-01T21:27:09.188669Z",
+          "created_user": "person-0bb62511",
+          "modified_date": "1970-01-01T21:56:53.556781Z",
+          "attachments": [],
+          "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+          "client_name": "person-d6059f28",
+          "timeline": {
+            "status": "",
+            "onboarding_requested_on": "1970-01-01T00:00:00Z",
+            "device_onboarding_on": "1970-01-01T00:00:00Z",
+            "log_collection_on": "1970-01-01T00:00:00Z",
+            "log_analysis_on": "1970-01-01T00:00:00Z",
+            "onboarding_completed_on": "1970-01-01T00:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_service_request_details",
+      "case": "ok-normal",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_service_request_details--ok-normal",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

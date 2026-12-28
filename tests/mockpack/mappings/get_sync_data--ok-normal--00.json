@@ -1,0 +1,314 @@
+{
+  "name": "get_sync_data ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/oauth/token/"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "jsonBody": {
+      "access_token": "REDACTED",
+      "expires_in": 3660,
+      "token_type": "Bearer",
+      "scope": "read write",
+      "refresh_token": "REDACTED",
+      "message": "successfully authenticated",
+      "status": "success"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_sync_data",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"username\":\"user-26f628a2\",\"password\":\"REDACTED\",\"client_id\":\"socaas\",\"grant_type\":\"password\"}"
+      },
+      "case_meta": {
+        "config": {
+          "server": "https://socaas.mss.person-d6059f28.com",
+          "username": "user-26f628a2",
+          "password": "REDACTED",
+          "client_id": "socaas",
+          "auth_base_url": "",
+          "config_id": "id-eaefa3fc0382",
+          "verify_ssl": true
+        },
+        "params": {
+          "alert_uuids": "04d14e0a-5570-538c-b86e-1a09f857a932"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "threads": [
+            {
+              "content": "text-4632c93e",
+              "tag": "",
+              "create_user": "person-9bba8020",
+              "created_date": "1970-01-01T22:02:15.741476Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-a386b880",
+              "tag": "",
+              "create_user": "person-583d4b98",
+              "created_date": "1970-01-01T18:33:16.469517Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-1208129d",
+              "tag": "",
+              "create_user": "person-9bba8020",
+              "created_date": "1970-01-01T18:33:57.467163Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-e0217afb",
+              "tag": "",
+              "create_user": "person-583d4b98",
+              "created_date": "1970-01-01T18:35:45.403909Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-f4827a7a",
+              "tag": "",
+              "create_user": "person-583d4b98",
+              "created_date": "1970-01-01T18:55:09.468639Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-f1a47214",
+              "tag": "",
+              "create_user": "person-dd3cb90c",
+              "created_date": "1970-01-01T19:00:56.902349Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-b8fad255",
+              "tag": "",
+              "create_user": "person-583d4b98",
+              "created_date": "1970-01-01T23:23:05.609966Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-010b1501",
+              "tag": "",
+              "create_user": "person-799054b8",
+              "created_date": "1970-01-01T23:26:21.003426Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-b8fad255",
+              "tag": "",
+              "create_user": "person-583d4b98",
+              "created_date": "1970-01-01T23:48:19.529755Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-de36487d",
+              "tag": "",
+              "create_user": "person-528e08eb",
+              "created_date": "1970-01-01T23:53:48.452594Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-4a7e0e48",
+              "tag": "",
+              "create_user": "person-583d4b98",
+              "created_date": "1970-01-01T13:21:06.437018Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-4a7e0e48",
+              "tag": "",
+              "create_user": "person-583d4b98",
+              "created_date": "1970-01-01T13:21:13.597362Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-54f82198",
+              "tag": "",
+              "create_user": "person-3fd18a11",
+              "created_date": "1970-01-01T13:32:11.912355Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-60c484d3",
+              "tag": "",
+              "create_user": "person-9bba8020",
+              "created_date": "1970-01-01T13:33:07.958618Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-af81f1b9",
+              "tag": "",
+              "create_user": "person-583d4b98",
+              "created_date": "1970-01-01T23:37:02.304274Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            },
+            {
+              "content": "text-af81f1b9",
+              "tag": "",
+              "create_user": "person-583d4b98",
+              "created_date": "1970-01-01T04:57:05.568744Z",
+              "alert_uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+            }
+          ],
+          "details": [
+            {
+              "uuid": "04d14e0a-5570-538c-b86e-1a09f857a932",
+              "id": 450758,
+              "name": "text-a3c428fc",
+              "severity": "Medium",
+              "type": "Malware",
+              "status": "Closed (Resolved)",
+              "sla": "Met",
+              "closure_notes": "text-56a3bd6e",
+              "analysis_recommendation": "text-93549d3a",
+              "escalation_path": "text-5f64d93f",
+              "escalation_date": "1970-01-01T22:02:17Z",
+              "affected_endpoint": "text-299348d9",
+              "description": "text-d0b9c3c3",
+              "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+              "client_name": "person-d6059f28",
+              "fc_account_id": 840728,
+              "detected_date": "1970-01-01T21:28:48.428439Z",
+              "created_date": "1970-01-01T21:28:48.428439Z",
+              "modified_date": "1970-01-01T04:57:08.515941Z",
+              "events": [
+                {
+                  "uuid": "3c46a3b9-ec0c-54a9-96c9-8110773cae9e",
+                  "id": 9299059,
+                  "name": "text-f6750902",
+                  "hostname": "host-adaffd65",
+                  "type": "Malware",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "threat_id": "2172",
+                  "threat_name": "text-25d077c2",
+                  "threat_category": "",
+                  "threat_severity": "Medium",
+                  "threat_action": "",
+                  "source_ip": "host-adaffd65",
+                  "destination_ip": "198.51.100.12",
+                  "service": "",
+                  "domain_name": "",
+                  "event_created_date": "1970-01-01T18:20:28Z",
+                  "event_updated_date": "1970-01-01T18:20:35Z",
+                  "source_device_id": "id-a02607256b32",
+                  "source_device_name": "host-0b214554",
+                  "device_type": "FortiGate",
+                  "cve": "",
+                  "file_hash": "",
+                  "file_name": "text-e1985886",
+                  "http_referer": "",
+                  "http_xff": "",
+                  "url": "text-d28c75a0",
+                  "resolved_ip": "",
+                  "recipient_email": "",
+                  "sender_email": "",
+                  "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+                  "is_sase": false
+                }
+              ],
+              "indicators": [
+                {
+                  "uuid": "52104259-b86e-50e2-b175-d2cbaea47569",
+                  "id": 495207,
+                  "value": "text-9d5ddd51",
+                  "type": "FileHash-SHA256",
+                  "enrichment_status": "Enriched",
+                  "ioc_rating_confidence": "High",
+                  "kill_chain_phases": [
+                    "Installation"
+                  ],
+                  "web_filter_category": "",
+                  "anti_virus_category": "EICAR_TEST_FILE",
+                  "ioc_category": "",
+                  "spam_category": null,
+                  "description": ""
+                }
+              ],
+              "assets": [
+                {
+                  "uuid": "8ea290ed-1017-5b06-9f44-cceb7ee0ec00",
+                  "id": 271833,
+                  "hostname": "host-0b214554",
+                  "device_sn": "id-a02607256b32",
+                  "device_platform": "ELA Fortigate VM Post Pay",
+                  "location": "text-ade43e3d",
+                  "description": "text-81833ee2",
+                  "criticality": "Medium",
+                  "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+                  "is_sase": false
+                }
+              ],
+              "endpoints": [],
+              "event_users": [],
+              "attachments": [
+                {
+                  "portal_uuid": "de1ab873-9931-5989-8cb7-a6e37014fde6",
+                  "fsr_uuid": "de1ab873-9931-5989-8cb7-a6e37014fde6",
+                  "name": "text-7fdbae5c",
+                  "description": "text-4cda3cf3",
+                  "created_date": "1970-01-01T21:29:47.854957Z",
+                  "file": {
+                    "portal_uuid": "0dcf38c1-7b9e-5aca-9f0a-8e7eff86b9e2",
+                    "fsr_uuid": "4d961fee-e38b-5d2c-83ce-894e8ce5070c",
+                    "content_type": "application/json",
+                    "filename": "text-7fdbae5c",
+                    "upload_date": "1970-01-01T21:29:47.713838Z",
+                    "size": 2830
+                  }
+                },
+                {
+                  "portal_uuid": "5e91e329-0e67-5b13-9862-3f4e2b71a8a9",
+                  "fsr_uuid": "5e91e329-0e67-5b13-9862-3f4e2b71a8a9",
+                  "name": "text-b25a5025",
+                  "description": "text-30c6b150",
+                  "created_date": "1970-01-01T21:29:37.073345Z",
+                  "file": {
+                    "portal_uuid": "a50514eb-93a0-5f65-a560-16850231a0cb",
+                    "fsr_uuid": "884308aa-0f2b-584f-b421-f1efa21857f0",
+                    "content_type": "application/pdf",
+                    "filename": "text-b25a5025",
+                    "upload_date": "1970-01-01T21:29:36.709018Z",
+                    "size": 1057088
+                  }
+                }
+              ],
+              "alerts": [],
+              "forensic_analysis": []
+            }
+          ],
+          "thread_read": [
+            "04d14e0a-5570-538c-b86e-1a09f857a932"
+          ],
+          "failed_threads": [],
+          "failed_details": [],
+          "not_read": [],
+          "requested": 1,
+          "rate_limited": false,
+          "seconds": 1.5
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "get_sync_data--ok-normal",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

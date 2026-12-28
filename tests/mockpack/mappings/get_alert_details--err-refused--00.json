@@ -1,0 +1,66 @@
+{
+  "name": "get_alert_details err-refused step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/oauth/token/"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "jsonBody": {
+      "access_token": "REDACTED",
+      "expires_in": 3660,
+      "token_type": "Bearer",
+      "scope": "read write",
+      "refresh_token": "REDACTED",
+      "message": "successfully authenticated",
+      "status": "success"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_alert_details",
+      "case": "err-refused",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"username\":\"user-26f628a2\",\"password\":\"REDACTED\",\"client_id\":\"socaas\",\"grant_type\":\"password\"}"
+      },
+      "case_meta": {
+        "config": {
+          "server": "https://socaas.mss.person-d6059f28.com",
+          "username": "user-26f628a2",
+          "password": "REDACTED",
+          "client_id": "socaas",
+          "auth_base_url": "",
+          "config_id": "id-eaefa3fc0382",
+          "verify_ssl": true
+        },
+        "params": {
+          "alert_uuid": "id-eaefa3fc0382"
+        },
+        "variant": "refused",
+        "data_class": "tenant",
+        "note": "",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "SOCaaS error on get alert details: InvalidRequest (InvalidRequest (for example, changing the status of a closed alert))"
+        }
+      }
+    }
+  },
+  "scenarioName": "get_alert_details--err-refused",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

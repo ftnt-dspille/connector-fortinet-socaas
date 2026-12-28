@@ -1,0 +1,48 @@
+{
+  "name": "get_onboarding_info err-refused step 1",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/socaasAPI/v1/mssp-onboarding-info"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "result": {
+        "status": 2,
+        "errorArr": [
+          {
+            "code": 2,
+            "name": "Custom",
+            "desc": "text-0abf9bb8"
+          }
+        ],
+        "data": null
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_onboarding_info",
+      "case": "err-refused",
+      "step": 1,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_onboarding_info--err-refused",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

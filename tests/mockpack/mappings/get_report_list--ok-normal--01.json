@@ -1,0 +1,593 @@
+{
+  "name": "get_report_list ok-normal step 1",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/socaasAPI/v1/report"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "result": {
+        "status": 0,
+        "errorArr": [],
+        "data": [
+          {
+            "file": {
+              "portal_uuid": "975860f4-7b81-54c5-9132-c78a429a4f1e",
+              "content_type": "application/pdf",
+              "filename": "text-8ba5240a",
+              "upload_date": "1970-01-01T02:06:17.267368Z"
+            },
+            "category": "SOCaaS - FortiClient Weekly Report",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "bf75460a-7249-5e71-a47e-5fdd54b905c9",
+              "content_type": "application/pdf",
+              "filename": "text-d785a8e9",
+              "upload_date": "1970-01-01T01:11:37.241087Z"
+            },
+            "category": "FGT Health",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "db9aa3a4-b5b9-50ae-8802-d31371823423",
+              "content_type": "application/pdf",
+              "filename": "text-cc82df12",
+              "upload_date": "1970-01-01T01:10:34.39373Z"
+            },
+            "category": "FGT Application Control Insights",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "58d0524a-081e-5c52-acb3-b453497f21bf",
+              "content_type": "application/pdf",
+              "filename": "text-679b369c",
+              "upload_date": "1970-01-01T01:10:38.377703Z"
+            },
+            "category": "FGT Application Control Insights",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "926b7442-12e9-5c03-968f-7b77fb97a3be",
+              "content_type": "application/pdf",
+              "filename": "text-2f5df76f",
+              "upload_date": "1970-01-01T02:16:33.540316Z"
+            },
+            "category": "Logging Report",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "f83b9fdf-79a0-52c3-bb79-6644cc6d4076",
+              "content_type": "application/pdf",
+              "filename": "text-9b4a2124",
+              "upload_date": "1970-01-01T02:07:37.077591Z"
+            },
+            "category": "SOCaaS - FortiClient Weekly Report",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "610bcc3a-245f-518d-9285-7a073a3e21b8",
+              "content_type": "application/pdf",
+              "filename": "text-ba67eb17",
+              "upload_date": "1970-01-01T23:19:02.442445Z"
+            },
+            "category": "FGT Health",
+            "client_uuid": "fc62f215-9f91-55f2-ae15-83f258ae2928",
+            "client_name": "person-63240e7d"
+          },
+          {
+            "file": {
+              "portal_uuid": "d0c9dfaa-e8ea-58c6-ac54-9473da7789a6",
+              "content_type": "application/pdf",
+              "filename": "text-8fe88416",
+              "upload_date": "1970-01-01T00:37:23.29858Z"
+            },
+            "category": "FGT Configuration Tuning",
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149"
+          },
+          {
+            "file": {
+              "portal_uuid": "fafbaa60-af53-556f-a11a-2fdcdd67e02d",
+              "content_type": "application/pdf",
+              "filename": "text-58d04059",
+              "upload_date": "1970-01-01T02:05:54.131932Z"
+            },
+            "category": "FGT Health",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "2e43ff96-a0e4-52fe-a087-08cd1336f05a",
+              "content_type": "application/pdf",
+              "filename": "text-a633af27",
+              "upload_date": "1970-01-01T01:12:22.484835Z"
+            },
+            "category": "FGT Logging",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "d4087de9-e47c-506b-a273-838471b784ad",
+              "content_type": "application/pdf",
+              "filename": "text-61c8df43",
+              "upload_date": "1970-01-01T17:39:28.657996Z"
+            },
+            "category": "FGT Logging",
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149"
+          },
+          {
+            "file": {
+              "portal_uuid": "14b0dc79-adbc-5c17-a475-a4f7a65b4f12",
+              "content_type": "application/pdf",
+              "filename": "text-bd0a7f26",
+              "upload_date": "1970-01-01T00:40:32.64728Z"
+            },
+            "category": "FGT Logging",
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149"
+          },
+          {
+            "file": {
+              "portal_uuid": "4e82c077-6e9c-50c8-98cc-891ce01f6588",
+              "content_type": "application/octet-stream",
+              "filename": "text-f07e3b21",
+              "upload_date": "1970-01-01T09:27:17.205485Z"
+            },
+            "category": "SOC Monitoring",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "192cd83a-bb6e-5d8c-88cb-e1e13fb77fdd",
+              "content_type": "application/pdf",
+              "filename": "text-6cd0c744",
+              "upload_date": "1970-01-01T23:31:38.962031Z"
+            },
+            "category": "FGT Logging",
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149"
+          },
+          {
+            "file": {
+              "portal_uuid": "604e832f-ddd0-5b31-8e0d-213ad559243b",
+              "content_type": "application/pdf",
+              "filename": "text-b78c7cf7",
+              "upload_date": "1970-01-01T02:10:23.565418Z"
+            },
+            "category": "FGT Threat Protection",
+            "client_uuid": "552f08a0-92f6-50db-a92a-b81ed27e2d72",
+            "client_name": "person-cce3c7ff"
+          },
+          {
+            "file": {
+              "portal_uuid": "621f4955-d070-5a6b-ba25-50423306a60a",
+              "content_type": "application/pdf",
+              "filename": "text-e5acbe19",
+              "upload_date": "1970-01-01T03:34:36.093604Z"
+            },
+            "category": "SOCaaS - FortiClient Weekly Report",
+            "client_uuid": "552f08a0-92f6-50db-a92a-b81ed27e2d72",
+            "client_name": "person-cce3c7ff"
+          },
+          {
+            "file": {
+              "portal_uuid": "24b7c678-acc2-56e9-b1f3-fb21f317170c",
+              "content_type": "application/octet-stream",
+              "filename": "text-09793589",
+              "upload_date": "1970-01-01T10:31:24.745948Z"
+            },
+            "category": "SOC Monitoring",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "64c676c6-7dc0-5eee-827c-a41effab3ecb",
+              "content_type": "application/octet-stream",
+              "filename": "text-082cf627",
+              "upload_date": "1970-01-01T09:28:39.213211Z"
+            },
+            "category": "SOC Monitoring",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "1b0c1603-4e04-5b5b-9063-20a393e5257a",
+              "content_type": "application/pdf",
+              "filename": "text-e4b925f8",
+              "upload_date": "1970-01-01T02:08:38.333767Z"
+            },
+            "category": "FGT Logging",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "229c8b72-0fc1-58bb-a2a5-392674f4fb4d",
+              "content_type": "application/pdf",
+              "filename": "text-51301c4a",
+              "upload_date": "1970-01-01T13:01:12.9169Z"
+            },
+            "category": "FGT Threat Protection",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "ec99428f-c3fc-519f-b71c-df56543a00e7",
+              "content_type": "application/pdf",
+              "filename": "text-8ac7ba6a",
+              "upload_date": "1970-01-01T05:08:14.246634Z"
+            },
+            "category": "FGT Configuration Tuning",
+            "client_uuid": "fc62f215-9f91-55f2-ae15-83f258ae2928",
+            "client_name": "person-63240e7d"
+          },
+          {
+            "file": {
+              "portal_uuid": "b99b98df-3321-5cd2-a90a-bf81f7fbafd7",
+              "content_type": "application/pdf",
+              "filename": "text-60f92b8a",
+              "upload_date": "1970-01-01T02:09:23.827224Z"
+            },
+            "category": "FGT Health",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "82475c18-1370-5d76-9729-4a84936dc8bd",
+              "content_type": "application/pdf",
+              "filename": "text-1cfccc35",
+              "upload_date": "1970-01-01T02:06:26.502703Z"
+            },
+            "category": "FGT Threat Protection",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "ed66a789-12c3-5f6a-9618-31eef6c5a4fd",
+              "content_type": "application/pdf",
+              "filename": "text-3adc9292",
+              "upload_date": "1970-01-01T03:05:48.613092Z"
+            },
+            "category": "Logging Report",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "01c507ba-a0b7-5d67-9fa0-0f3d4c19212b",
+              "content_type": "application/pdf",
+              "filename": "text-057aac46",
+              "upload_date": "1970-01-01T06:06:49.135015Z"
+            },
+            "category": "FGT Health",
+            "client_uuid": "fc62f215-9f91-55f2-ae15-83f258ae2928",
+            "client_name": "person-63240e7d"
+          },
+          {
+            "file": {
+              "portal_uuid": "3ee1cd2c-8469-5104-a239-59deb6b9ed35",
+              "content_type": "application/pdf",
+              "filename": "text-ef716b84",
+              "upload_date": "1970-01-01T01:11:48.386772Z"
+            },
+            "category": "FGT Logging",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "a3f0171e-7f66-5a44-a145-f6adcd3f5eea",
+              "content_type": "application/pdf",
+              "filename": "text-9bbc22d0",
+              "upload_date": "1970-01-01T02:07:08.872064Z"
+            },
+            "category": "FGT Configuration Tuning",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "13d3d71a-2144-5732-a474-e7ec54801779",
+              "content_type": "application/pdf",
+              "filename": "text-95a944a1",
+              "upload_date": "1970-01-01T13:01:08.486473Z"
+            },
+            "category": "FGT Health",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "6eb1f72f-b3c7-56e6-b158-6d95f45f45ba",
+              "content_type": "application/pdf",
+              "filename": "text-f72ad17e",
+              "upload_date": "1970-01-01T02:36:23.491234Z"
+            },
+            "category": "FGT Threat Protection",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "a8a1a380-4bbc-5825-955f-4b020cb771d9",
+              "content_type": "application/octet-stream",
+              "filename": "text-b3ace930",
+              "upload_date": "1970-01-01T08:36:32.812915Z"
+            },
+            "category": "SOC Monitoring",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "00554d39-291a-5c55-83d1-b01154d6567a",
+              "content_type": "application/pdf",
+              "filename": "text-ef1f975f",
+              "upload_date": "1970-01-01T03:13:31.091664Z"
+            },
+            "category": "FGT Threat Protection",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "abc03234-200b-53e4-81c5-21985e7fd2c4",
+              "content_type": "application/pdf",
+              "filename": "text-be7d56d4",
+              "upload_date": "1970-01-01T13:01:08.878985Z"
+            },
+            "category": "FGT Logging",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "29a44751-18d7-52d0-b9aa-35c0f9db2a8c",
+              "content_type": "application/pdf",
+              "filename": "text-e9419c57",
+              "upload_date": "1970-01-01T20:19:43.375075Z"
+            },
+            "category": "FGT Health",
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149"
+          },
+          {
+            "file": {
+              "portal_uuid": "3569c17f-f768-5c4f-9426-0740c814c5ab",
+              "content_type": "application/pdf",
+              "filename": "text-0cb93621",
+              "upload_date": "1970-01-01T23:11:16.613991Z"
+            },
+            "category": "FGT Application Control Insights",
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149"
+          },
+          {
+            "file": {
+              "portal_uuid": "c9512231-e37c-567e-a1b2-d8f93ca89971",
+              "content_type": "application/pdf",
+              "filename": "text-45bc53a1",
+              "upload_date": "1970-01-01T01:14:31.315236Z"
+            },
+            "category": "FGT Health",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "a225561c-0e8b-50dc-a367-3f2032040e38",
+              "content_type": "application/octet-stream",
+              "filename": "text-4909fb9b",
+              "upload_date": "1970-01-01T08:10:00.438752Z"
+            },
+            "category": "SOC Monitoring",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "00cb374b-c523-5b68-95bd-10c7e93243e0",
+              "content_type": "application/octet-stream",
+              "filename": "text-97ad7cb6",
+              "upload_date": "1970-01-01T08:04:54.597715Z"
+            },
+            "category": "SOC Monitoring",
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149"
+          },
+          {
+            "file": {
+              "portal_uuid": "22072b9c-75a9-5770-a57b-fa65bc7b3a2c",
+              "content_type": "application/pdf",
+              "filename": "text-8c45721e",
+              "upload_date": "1970-01-01T00:18:21.511241Z"
+            },
+            "category": "FGT Logging",
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149"
+          },
+          {
+            "file": {
+              "portal_uuid": "c56373f7-276a-5e5a-b99e-77fa1fe3af75",
+              "content_type": "application/pdf",
+              "filename": "text-369b88d5",
+              "upload_date": "1970-01-01T02:33:05.014629Z"
+            },
+            "category": "FGT Application Control Insights",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "14fea599-94b1-5ab0-b1e5-e06c8ae1d09f",
+              "content_type": "application/pdf",
+              "filename": "text-9913025d",
+              "upload_date": "1970-01-01T02:06:16.588192Z"
+            },
+            "category": "FGT Health",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "97f341c4-f229-5e3f-b24e-1bc5de965603",
+              "content_type": "application/pdf",
+              "filename": "text-2f8f0e19",
+              "upload_date": "1970-01-01T02:29:31.055001Z"
+            },
+            "category": "FGT Configuration Tuning",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "2375b4c9-558b-5db1-a8ee-5278ec7f861d",
+              "content_type": "application/pdf",
+              "filename": "text-075b01fe",
+              "upload_date": "1970-01-01T02:07:22.310202Z"
+            },
+            "category": "FGT Configuration Tuning",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "5414f689-877b-5c93-b411-75b19777390d",
+              "content_type": "application/pdf",
+              "filename": "text-74087538",
+              "upload_date": "1970-01-01T02:06:12.123084Z"
+            },
+            "category": "Logging Report",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "68960bb0-a069-507d-9e53-6bb6370ea234",
+              "content_type": "application/pdf",
+              "filename": "text-f61ac480",
+              "upload_date": "1970-01-01T01:18:34.779654Z"
+            },
+            "category": "FGT Application Control Insights",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "98cd2ff3-1640-50f1-8c0a-5c6cd938eace",
+              "content_type": "application/octet-stream",
+              "filename": "text-1285772a",
+              "upload_date": "1970-01-01T09:33:52.791406Z"
+            },
+            "category": "SOC Monitoring",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28"
+          },
+          {
+            "file": {
+              "portal_uuid": "ac799029-00f7-5031-a869-00e3dfa06f72",
+              "content_type": "application/pdf",
+              "filename": "text-aba36e83",
+              "upload_date": "1970-01-01T05:18:42.284458Z"
+            },
+            "category": "Logging Report",
+            "client_uuid": "fc62f215-9f91-55f2-ae15-83f258ae2928",
+            "client_name": "person-63240e7d"
+          },
+          {
+            "file": {
+              "portal_uuid": "e7dce26b-8862-557c-9cf8-8e9cf3ed949f",
+              "content_type": "application/pdf",
+              "filename": "text-614ca9ab",
+              "upload_date": "1970-01-01T02:15:44.965121Z"
+            },
+            "category": "FGT Threat Protection",
+            "client_uuid": "552f08a0-92f6-50db-a92a-b81ed27e2d72",
+            "client_name": "person-cce3c7ff"
+          },
+          {
+            "file": {
+              "portal_uuid": "5d5a3d37-fa24-50a4-a732-fb43b069b3e9",
+              "content_type": "application/pdf",
+              "filename": "text-63e4a3f4",
+              "upload_date": "1970-01-01T19:15:43.646812Z"
+            },
+            "category": "FGT Application Control Insights",
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149"
+          },
+          {
+            "file": {
+              "portal_uuid": "bc51807a-84f0-5551-9cec-fafbc09f4d04",
+              "content_type": "application/pdf",
+              "filename": "text-bda29db2",
+              "upload_date": "1970-01-01T02:39:45.667832Z"
+            },
+            "category": "FGT Application Control Insights",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          },
+          {
+            "file": {
+              "portal_uuid": "6f360470-173c-5e13-aeae-e24e0502cd5b",
+              "content_type": "application/pdf",
+              "filename": "text-3a7c0106",
+              "upload_date": "1970-01-01T03:05:33.714796Z"
+            },
+            "category": "FGT Application Control Insights",
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf"
+          }
+        ]
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_report_list",
+      "case": "ok-normal",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_report_list--ok-normal",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

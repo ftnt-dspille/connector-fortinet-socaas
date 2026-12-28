@@ -1,0 +1,68 @@
+{
+  "name": "get_client_list ok-normal step 1",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/socaasAPI/v1/client"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "result": {
+        "status": 0,
+        "errorArr": [],
+        "data": [
+          {
+            "client_uuid": "51e092a5-9845-5f19-8360-53acb157bf5a",
+            "client_name": "person-9f6c4149",
+            "modify_date": "1970-01-01T17:55:16.418187Z"
+          },
+          {
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28",
+            "modify_date": "1970-01-01T22:00:20.215338Z"
+          },
+          {
+            "client_uuid": "535536fe-e3d9-5198-bfba-fe9a2ec97ece",
+            "client_name": "person-2cdbdccf",
+            "modify_date": "1970-01-01T17:55:17.141518Z"
+          },
+          {
+            "client_uuid": "552f08a0-92f6-50db-a92a-b81ed27e2d72",
+            "client_name": "person-cce3c7ff",
+            "modify_date": "1970-01-01T17:55:17.381088Z"
+          },
+          {
+            "client_uuid": "fc62f215-9f91-55f2-ae15-83f258ae2928",
+            "client_name": "person-63240e7d",
+            "modify_date": "1970-01-01T17:55:17.589949Z"
+          }
+        ]
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_client_list",
+      "case": "ok-normal",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_client_list--ok-normal",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

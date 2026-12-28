@@ -1,0 +1,142 @@
+{
+  "name": "get_alert_records ok-normal step 1",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/socaasAPI/v1/alert",
+    "queryParameters": {
+      "created_date_from": {
+        "equalTo": "1970-01-01T00:00:00Z"
+      },
+      "created_date_to": {
+        "equalTo": "1970-01-01T00:00:00Z"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "result": {
+        "status": 0,
+        "errorArr": [],
+        "data": [
+          {
+            "uuid": "04d14e0a-5570-538c-b86e-1a09f857a932",
+            "id": 450758,
+            "name": "text-a3c428fc",
+            "severity": "Medium",
+            "type": "Malware",
+            "status": "Closed (Resolved)",
+            "sla": "Met",
+            "description": "text-5e0fef6d",
+            "closure_notes": "text-56a3bd6e",
+            "analysis_recommendation": "text-6c6dbffd",
+            "escalation_path": "text-5f64d93f",
+            "affected_endpoint": "text-299348d9",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28",
+            "fc_account_id": 840728,
+            "fc_client_name": "person-d6059f28",
+            "created_date": "1970-01-01T22:02:17Z",
+            "modified_date": "1970-01-01T04:57:08.515941Z",
+            "self_fc_account_id": 840728,
+            "mssp_fc_account_id": 840728
+          },
+          {
+            "uuid": "50b6d64a-7e87-57cb-8261-d5ad818f8c93",
+            "id": 250043,
+            "name": "text-69a71123",
+            "severity": "High",
+            "type": "Brute Force",
+            "status": "Escalated",
+            "sla": "Met",
+            "description": "text-bc107e52",
+            "closure_notes": "",
+            "analysis_recommendation": "text-f0f6e234",
+            "escalation_path": "text-5f64d93f",
+            "affected_endpoint": "text-db20af8a",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28",
+            "fc_account_id": 840728,
+            "fc_client_name": "person-d6059f28",
+            "created_date": "1970-01-01T19:04:24Z",
+            "modified_date": "1970-01-01T19:04:34.667539Z",
+            "self_fc_account_id": 840728,
+            "mssp_fc_account_id": 840728
+          },
+          {
+            "uuid": "306858d7-bd22-5198-b177-435b7942abec",
+            "id": 973449,
+            "name": "text-03d664d6",
+            "severity": "High",
+            "type": "Logging",
+            "status": "Closed (Resolved)",
+            "sla": "Met",
+            "description": "text-0deffec3",
+            "closure_notes": "text-30c15282",
+            "analysis_recommendation": "text-2856d9ca",
+            "escalation_path": "text-79736ce4",
+            "affected_endpoint": "text-48e23fde",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28",
+            "fc_account_id": 840728,
+            "fc_client_name": "person-d6059f28",
+            "created_date": "1970-01-01T21:45:00Z",
+            "modified_date": "1970-01-01T22:00:26.398233Z",
+            "self_fc_account_id": 840728,
+            "mssp_fc_account_id": 840728
+          },
+          {
+            "uuid": "fbf8c2fb-b79d-5f32-8657-a83eb02c7aba",
+            "id": 123389,
+            "name": "text-03d664d6",
+            "severity": "High",
+            "type": "Logging",
+            "status": "Closed (Resolved)",
+            "sla": "Met",
+            "description": "text-b931387b",
+            "closure_notes": "text-70a9be33",
+            "analysis_recommendation": "text-e7a3893f",
+            "escalation_path": "text-5f64d93f",
+            "affected_endpoint": "text-8cc23498",
+            "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+            "client_name": "person-d6059f28",
+            "fc_account_id": 840728,
+            "fc_client_name": "person-d6059f28",
+            "created_date": "1970-01-01T16:36:24Z",
+            "modified_date": "1970-01-01T18:24:50.951882Z",
+            "self_fc_account_id": 840728,
+            "mssp_fc_account_id": 840728
+          }
+        ]
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_alert_records",
+      "case": "ok-normal",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "created_date_from": "1970-01-01T00:00:00Z",
+          "created_date_to": "1970-01-01T00:00:00Z"
+        },
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_alert_records--ok-normal",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

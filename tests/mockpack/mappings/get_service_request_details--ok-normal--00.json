@@ -1,0 +1,88 @@
+{
+  "name": "get_service_request_details ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/oauth/token/"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "jsonBody": {
+      "access_token": "REDACTED",
+      "expires_in": 3660,
+      "token_type": "Bearer",
+      "scope": "read write",
+      "refresh_token": "REDACTED",
+      "message": "successfully authenticated",
+      "status": "success"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_service_request_details",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"username\":\"user-26f628a2\",\"password\":\"REDACTED\",\"client_id\":\"socaas\",\"grant_type\":\"password\"}"
+      },
+      "case_meta": {
+        "config": {
+          "server": "https://socaas.mss.person-d6059f28.com",
+          "username": "user-26f628a2",
+          "password": "REDACTED",
+          "client_id": "socaas",
+          "auth_base_url": "",
+          "config_id": "id-eaefa3fc0382",
+          "verify_ssl": true
+        },
+        "params": {
+          "uuid": "071e75bc-1d80-5a82-b68a-e89bad917467"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "portal_uuid": "071e75bc-1d80-5a82-b68a-e89bad917467",
+          "fsr_uuid": "75eeec29-c9a5-54fe-a71b-c8b2caf864f9",
+          "id": 68955,
+          "name": "text-dd8b5a38",
+          "closure_notes": "text-1f036226",
+          "description": "text-6d3fe787",
+          "notification": "user-eaaef006@example.com",
+          "status": "Completed",
+          "type": "New Report Request",
+          "complete_date": "1970-01-01T20:49:57Z",
+          "created_date": "1970-01-01T21:27:09.188669Z",
+          "created_user": "person-0bb62511",
+          "modified_date": "1970-01-01T21:56:53.556781Z",
+          "attachments": [],
+          "client_uuid": "21d9de93-8e58-5cbe-9eac-890ca1c15fa3",
+          "client_name": "person-d6059f28",
+          "timeline": {
+            "status": "",
+            "onboarding_requested_on": "1970-01-01T00:00:00Z",
+            "device_onboarding_on": "1970-01-01T00:00:00Z",
+            "log_collection_on": "1970-01-01T00:00:00Z",
+            "log_analysis_on": "1970-01-01T00:00:00Z",
+            "onboarding_completed_on": "1970-01-01T00:00:00Z"
+          }
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "get_service_request_details--ok-normal",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

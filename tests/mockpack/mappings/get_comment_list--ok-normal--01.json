@@ -1,0 +1,150 @@
+{
+  "name": "get_comment_list ok-normal step 1",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/socaasAPI/v1/comment",
+    "queryParameters": {
+      "module": {
+        "equalTo": "alerts"
+      },
+      "uuid": {
+        "equalTo": "04d14e0a-5570-538c-b86e-1a09f857a932"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "result": {
+        "status": 0,
+        "errorArr": [],
+        "data": [
+          {
+            "content": "text-4632c93e",
+            "tag": "",
+            "create_user": "person-9bba8020",
+            "created_date": "1970-01-01T22:02:15.741476Z"
+          },
+          {
+            "content": "text-a386b880",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T18:33:16.469517Z"
+          },
+          {
+            "content": "text-1208129d",
+            "tag": "",
+            "create_user": "person-9bba8020",
+            "created_date": "1970-01-01T18:33:57.467163Z"
+          },
+          {
+            "content": "text-e0217afb",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T18:35:45.403909Z"
+          },
+          {
+            "content": "text-f4827a7a",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T18:55:09.468639Z"
+          },
+          {
+            "content": "text-f1a47214",
+            "tag": "",
+            "create_user": "person-dd3cb90c",
+            "created_date": "1970-01-01T19:00:56.902349Z"
+          },
+          {
+            "content": "text-b8fad255",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T23:23:05.609966Z"
+          },
+          {
+            "content": "text-010b1501",
+            "tag": "",
+            "create_user": "person-799054b8",
+            "created_date": "1970-01-01T23:26:21.003426Z"
+          },
+          {
+            "content": "text-b8fad255",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T23:48:19.529755Z"
+          },
+          {
+            "content": "text-de36487d",
+            "tag": "",
+            "create_user": "person-528e08eb",
+            "created_date": "1970-01-01T23:53:48.452594Z"
+          },
+          {
+            "content": "text-4a7e0e48",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T13:21:06.437018Z"
+          },
+          {
+            "content": "text-4a7e0e48",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T13:21:13.597362Z"
+          },
+          {
+            "content": "text-54f82198",
+            "tag": "",
+            "create_user": "person-3fd18a11",
+            "created_date": "1970-01-01T13:32:11.912355Z"
+          },
+          {
+            "content": "text-60c484d3",
+            "tag": "",
+            "create_user": "person-9bba8020",
+            "created_date": "1970-01-01T13:33:07.958618Z"
+          },
+          {
+            "content": "text-af81f1b9",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T23:37:02.304274Z"
+          },
+          {
+            "content": "text-af81f1b9",
+            "tag": "",
+            "create_user": "person-583d4b98",
+            "created_date": "1970-01-01T04:57:05.568744Z"
+          }
+        ]
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_comment_list",
+      "case": "ok-normal",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "module": "alerts",
+          "uuid": "04d14e0a-5570-538c-b86e-1a09f857a932"
+        },
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_comment_list--ok-normal",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

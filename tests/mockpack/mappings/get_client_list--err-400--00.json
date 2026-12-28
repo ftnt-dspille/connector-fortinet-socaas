@@ -1,0 +1,56 @@
+{
+  "name": "get_client_list err-400 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/oauth/token/"
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "jsonBody": {
+      "error": "invalid_grant",
+      "error_description": "Invalid credentials given."
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_client_list",
+      "case": "err-400",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"username\":\"user-26f628a2\",\"password\":\"REDACTED\",\"client_id\":\"socaas\",\"grant_type\":\"password\"}"
+      },
+      "case_meta": {
+        "config": {
+          "server": "https://socaas.mss.person-d6059f28.com",
+          "username": "user-26f628a2",
+          "password": "REDACTED",
+          "client_id": "socaas",
+          "auth_base_url": "",
+          "config_id": "id-eaefa3fc0382",
+          "verify_ssl": true
+        },
+        "params": {},
+        "variant": "400",
+        "data_class": "tenant",
+        "note": "",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Response 400: Bad Request \nError Message: Invalid credentials given."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "data_class": "tenant",
+  "connector_config": {
+    "server": "https://socaas.mss.fortinet.com",
+    "username": "$env:SOCAAS_API_USER",
+    "password": "$env:SOCAAS_PASSWORD",
+    "client_id": "socaas",
+    "auth_base_url": "",
+    "config_id": "00000000-0000-0000-0000-000000000000",
+    "verify_ssl": true
+  },
+  "cases": [
+    {
+      "operation": "get_client_list",
+      "case": "ok-normal",
+      "kind": "success",
+      "params": {},
+      "capture": {
+        "MP_CLIENT": "0.client_uuid"
+      }
+    },
+    {
+      "operation": "get_alert_list",
+      "case": "ok-normal",
+      "kind": "success",
+      "params": {
+        "created_date_from": "2026-12-01T00:00:00Z",
+        "created_date_to": "2026-12-27T00:00:00Z"
+      },
+      "capture": {
+        "MP_ALERT": "0.uuid"
+      }
+    },
+    {
+      "operation": "get_alert_list",
+      "case": "ok-empty",
+      "kind": "success",
+      "params": {
+        "created_date_from": "2020-01-01T00:00:00Z",
+        "created_date_to": "2020-01-02T00:00:00Z"
+      }
+    },
+    {
+      "operation": "get_alert_records",
+      "case": "ok-normal",
+      "kind": "success",
+      "params": {
+        "created_date_from": "2026-12-01T00:00:00Z",
+        "created_date_to": "2026-12-27T00:00:00Z",
+        "enrich_limit": 2
+      }
+    },
+    {
+      "operation": "get_alert_details",
+      "case": "ok-normal",
+      "kind": "success",
+      "params": {
+        "alert_uuid": "$env:MP_ALERT"
+      }
+    },
+    {
+      "operation": "get_sync_data",
+      "case": "ok-normal",
+      "kind": "success",
+      "params": {
+        "alert_uuids": "$env:MP_ALERT"
+      }
+    },
+    {
+      "operation": "get_comment_list",
+      "case": "ok-normal",
+      "kind": "success",
+      "params": {
+        "module": "alerts",
+        "uuid": "$env:MP_ALERT"
+      }
+    },
+    {
+      "operation": "get_service_request_list",
+      "case": "ok-normal",
+      "kind": "success",
+      "params": {},
+      "capture": {
+        "MP_SR": "0.uuid"
+      }
+    },
+    {
+      "operation": "get_service_request_details",
+      "case": "ok-normal",
+      "kind": "success",
+      "params": {
+        "uuid": "$env:MP_SR"
+      }
+    },
+    {
+      "operation": "get_report_list",
+      "case": "ok-normal",
+      "kind": "success",
+      "params": {}
+    },
+    {
+      "operation": "get_onboarding_info",
+      "case": "err-refused",
+      "kind": "error",
+      "variant": "refused",
+      "params": {}
+    },
+    {
+      "operation": "get_alert_details",
+      "case": "err-refused",
+      "kind": "error",
+      "variant": "refused",
+      "params": {
+        "alert_uuid": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    {
+      "operation": "get_client_list",
+      "case": "err-400",
+      "kind": "error",
+      "variant": "400",
+      "params": {},
+      "config": {
+        "password": "REDACTED-wrong-on-purpose"
+      }
+    }
+  ],
+  "fields": {
+    "method": "keep",
+    "type": "keep",
+    "status": "keep",
+    "state": "keep",
+    "severity": "keep",
+    "classification": "keep",
+    "category": "keep",
+    "action": "keep",
+    "version": "keep",
+    "os": "keep",
+    "platform": "keep",
+    "time": "keep",
+    "timezone": "keep",
+    "level": "keep",
+    "protocol": "keep",
+    "verify_ssl": "keep",
+    "sha256": "keep",
+    "sha1": "keep",
+    "md5": "keep",
+    "limit": "keep",
+    "offset": "keep",
+    "scope": "keep",
+    "token_type": "keep",
+    "kind": "keep",
+    "ip": "keep",
+    "ipaddress": "keep",
+    "ip_address": "keep",
+    "hostname": "host",
+    "host": "host",
+    "fqdn": "host",
+    "computername": "host",
+    "username": "user",
+    "user_name": "user",
+    "firstname": "person",
+    "lastname": "person",
+    "first_name": "person",
+    "last_name": "person",
+    "displayname": "person",
+    "macaddress": "mac",
+    "mac_address": "mac",
+    "macaddresses": "mac",
+    "id": "id",
+    "uuid": "id",
+    "uid": "id",
+    "module": "keep",
+    "closure_notes": "text",
+    "error": "keep",
+    "error_code": "keep",
+    "error_description": "keep",
+    "grant_type": "keep",
+    "server": "keep",
+    "created_date_from": "keep",
+    "created_date_to": "keep",
+    "priority": "keep",
+    "mitre": "keep",
+    "tactic": "keep",
+    "technique": "keep",
+    "source": "keep",
+    "enrich_limit": "keep",
+    "alert_closure_reason": "keep",
+    "alert_sla": "keep",
+    "alert_status": "keep",
+    "alert_type": "keep",
+    "anti_virus_category": "keep",
+    "content_type": "keep",
+    "criticality": "keep",
+    "destination_ip": "keep",
+    "device_platform": "keep",
+    "device_type": "keep",
+    "enrichment_status": "keep",
+    "escalationreason": "keep",
+    "hostip": "keep",
+    "ioc_rating_confidence": "keep",
+    "kill_chain_phases": "keep",
+    "message": "keep",
+    "notification": "keep",
+    "sla": "keep",
+    "source_ip": "keep",
+    "sourcetool": "keep",
+    "subsource": "keep",
+    "threat_severity": "keep",
+    "affected_endpoint": "text",
+    "alert_uuid": "id",
+    "client_id": "keep",
+    "client_uuid": "id",
+    "config_id": "id",
+    "fsr_uuid": "id",
+    "portal_uuid": "id",
+    "instanceid": "id",
+    "ticketid": "id",
+    "source_device_id": "id",
+    "device_sn": "id",
+    "client_name": "person",
+    "fc_client_name": "person",
+    "create_user": "person",
+    "source_device_name": "host",
+    "analysis_recommendation": "text",
+    "attachmentnames": "text",
+    "closurenotes": "text",
+    "content": "text",
+    "desc": "text",
+    "description": "text",
+    "escalation_path": "text",
+    "file_name": "text",
+    "filename": "text",
+    "location": "text",
+    "name": "text",
+    "socaas_description": "text",
+    "threat_name": "text",
+    "url": "text",
+    "value": "text",
+    "alert_uuids": "id",
+    "created_user": "person",
+    "thread_read": "keep"
+  }
+}

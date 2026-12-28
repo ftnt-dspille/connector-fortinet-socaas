@@ -1,0 +1,53 @@
+{
+  "name": "get_alert_list ok-empty step 1",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/socaasAPI/v1/alert",
+    "queryParameters": {
+      "created_date_from": {
+        "equalTo": "1970-01-01T00:00:00Z"
+      },
+      "created_date_to": {
+        "equalTo": "1970-01-01T00:00:00Z"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "result": {
+        "status": 0,
+        "errorArr": [],
+        "data": []
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_alert_list",
+      "case": "ok-empty",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "created_date_from": "1970-01-01T00:00:00Z",
+          "created_date_to": "1970-01-01T00:00:00Z"
+        },
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_alert_list--ok-empty",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

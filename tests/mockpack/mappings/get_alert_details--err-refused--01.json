@@ -1,0 +1,48 @@
+{
+  "name": "get_alert_details err-refused step 1",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/socaasAPI/v1/alert/id-eaefa3fc0382"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "result": {
+        "status": 14,
+        "errorArr": [
+          {
+            "code": 14,
+            "name": "text-cd9cf1f5",
+            "desc": "text-2fb495e5"
+          }
+        ],
+        "data": null
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_alert_details",
+      "case": "err-refused",
+      "step": 1,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_alert_details--err-refused",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}
