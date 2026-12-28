@@ -24,8 +24,8 @@
       "case": "ok-normal",
       "kind": "success",
       "params": {
-        "created_date_from": "2026-12-01T00:00:00Z",
-        "created_date_to": "2026-12-27T00:00:00Z"
+        "created_date_from": "2025-01-01T00:00:00Z",
+        "created_date_to": "2025-01-31T00:00:00Z"
       },
       "capture": {
         "MP_ALERT": "0.uuid"
@@ -45,8 +45,8 @@
       "case": "ok-normal",
       "kind": "success",
       "params": {
-        "created_date_from": "2026-12-01T00:00:00Z",
-        "created_date_to": "2026-12-27T00:00:00Z",
+        "created_date_from": "2025-01-01T00:00:00Z",
+        "created_date_to": "2025-01-31T00:00:00Z",
         "enrich_limit": 2
       }
     },
